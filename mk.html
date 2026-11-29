@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BO GATTI | Мастерская МК — журнальные обложки</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BO GATTI | Мастерская МК — журнальные обложки</title><script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--ink:#302d29;--muted:#77716a;--paper:#fffdf9;--cream:#f6f2ec;--line:#e7e0d8;--accent:#87947e;--accent-light:#e9eee6;--shadow:0 18px 50px rgba(60,47,35,.08)}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,'Helvetica Neue',sans-serif;background:var(--cream);color:var(--ink);font-size:14px}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit}h1,h2,h3,p{margin-top:0}.serif{font-family:Georgia,'Times New Roman',serif}.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}.sidebar{background:#eeebe5;border-right:1px solid var(--line);padding:28px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}.brand{font:26px Georgia,serif;letter-spacing:.09em}.subtitle{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-top:9px}.nav{margin-top:45px;display:grid;gap:9px}.nav button{border:0;background:none;color:#716b64;text-align:left;padding:14px 13px;border-radius:10px;display:flex;align-items:center;gap:13px;width:100%;font-weight:500}.nav button.active{background:#fffdf9;color:#30382d;box-shadow:0 2px 8px #00000008}.nav .num{width:24px;height:24px;border:1px solid #c4c3b8;border-radius:50%;display:grid;place-items:center;font-size:11px}.nav button.active .num{background:var(--accent);color:white;border-color:var(--accent)}.smallnote{margin-top:auto;color:#8a857d;font-size:12px;line-height:1.6}.workspace{padding:28px 38px 60px;min-width:0;max-width:1500px;width:100%;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:38px}.eyebrow{font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:var(--accent);font-weight:700}.top-actions{display:flex;gap:9px;flex-wrap:wrap}.btn{background:white;border:1px solid #dcd5ca;color:var(--ink);border-radius:9px;padding:11px 15px;font-size:12px;font-weight:700}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn:hover{filter:brightness(.96)}.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.page-title{font:40px Georgia,serif;letter-spacing:-.03em;font-weight:400;margin-bottom:9px}.lead{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:28px;max-width:800px}.columns{display:grid;grid-template-columns:minmax(340px,1fr) minmax(290px,.84fr);gap:24px;align-items:start}.panel{background:rgba(255,255,255,.74);border:1px solid var(--line);border-radius:15px;padding:25px;box-shadow:0 7px 25px #4f473708}.panel h2{font:23px Georgia,serif;font-weight:400;margin-bottom:8px}.panel .help{color:var(--muted);font-size:12px;line-height:1.65;margin-bottom:21px}.field{margin-bottom:17px}.field label{display:block;font-weight:700;font-size:12px;margin-bottom:8px;color:#48433d}.field input,.field textarea,.field select{width:100%;padding:11px 12px;border:1px solid #ddd7cc;background:#fffefa;border-radius:8px;outline:none;color:var(--ink)}textarea{resize:vertical;min-height:95px;line-height:1.55}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:13px}.hint{font-size:11px;color:#938a80;margin-top:6px;line-height:1.5}.section{display:none}.section.active{display:block}.preview-frame{background:#ddd8cf;padding:22px;border-radius:14px;position:sticky;top:18px}.sheet{width:100%;aspect-ratio:1/1.414;background:#fffdf9;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}.sheet-hero{height:64%;position:relative;background:#eee6db}.sheet-hero img{width:100%;height:100%;object-fit:cover}.sheet-placeholder{width:100%;height:100%;display:grid;place-items:center;text-align:center;padding:25px;color:#91867a;font:italic 18px Georgia,serif}.sheet-bottom{padding:8%;display:flex;flex:1;flex-direction:column;justify-content:space-between}.sheet-tag{color:var(--accent);text-transform:uppercase;letter-spacing:.18em;font-size:9px}.sheet-title{font:clamp(19px,2.8vw,39px) Georgia,serif;line-height:1.15;margin:10px 0;color:var(--ink)}.sheet-foot{border-top:1px solid var(--line);padding-top:13px;font-size:10px;letter-spacing:.15em}.filesgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px}.upload{border:1px dashed #b5b8ad;background:#f8faf5;border-radius:12px;padding:21px;text-align:center;cursor:pointer;display:block;color:#56614f}.upload input{display:none}.thumb{position:relative;border:1px solid var(--line);border-radius:10px;background:white;padding:5px;min-height:150px}.thumb img{height:112px;width:100%;object-fit:cover;border-radius:6px}.thumb small{display:block;overflow-wrap:anywhere;padding:5px;color:#77716a}.thumb button{position:absolute;top:8px;right:8px;background:#fff;border:0;border-radius:50%;width:25px;height:25px}.tool-row{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}.subpanel{border:1px solid var(--line);background:#fffcf8;border-radius:12px;padding:16px;margin:12px 0}.subpanel h3{font:18px Georgia,serif;font-weight:400;margin-bottom:12px}.mini-actions{display:flex;gap:8px;justify-content:flex-end}.tiny{font-size:11px;background:white;border:1px solid #ddd3c8;border-radius:7px;padding:8px 10px}.tiny.danger{color:#a04d42}.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{border-bottom:1px solid var(--line);text-align:left;padding:8px}.tbl th{color:var(--muted);font-size:11px}.tbl input{min-width:0;width:100%;border:1px solid #ded8cf;background:white;border-radius:6px;padding:9px}.colorrow{display:flex;flex-wrap:wrap;gap:14px}.color-option{display:flex;align-items:center;gap:8px;padding:7px 0}.color-option input[type=color]{width:37px;height:37px;border:0;cursor:pointer;background:none}.notice{border-left:3px solid var(--accent);padding:12px 16px;background:var(--accent-light);line-height:1.65;color:#545c4f;border-radius:0 8px 8px 0;font-size:12px}.progress{height:6px;background:#e3ddd2;border-radius:100px;overflow:hidden;margin:15px 0 7px}.progress>div{height:100%;background:var(--accent);transition:width .2s}.doc{background:white;box-shadow:var(--shadow);max-width:740px;margin:auto;padding:58px 64px;min-height:800px}.doc h1{font:44px Georgia,serif;font-weight:400}.doc h2{font:27px Georgia,serif;font-weight:400;margin-top:26px;border-bottom:1px solid var(--line);padding-bottom:8px}.doc p,.doc li{line-height:1.75;white-space:pre-wrap}.doc .hero{width:100%;max-height:570px;object-fit:contain;margin:20px 0}.doc table{border-collapse:collapse;width:100%;margin:16px 0}.doc td,.doc th{border:1px solid #d6d1c9;padding:9px;font-size:12px}.doc th{background:var(--accent-light)}.doc img.section-image{max-width:100%;max-height:500px;object-fit:contain;display:block;margin:14px auto}.doc .step{break-inside:avoid-page}.doc .tagline{letter-spacing:.2em;font-size:11px;color:var(--accent);text-transform:uppercase}.doc .divider{height:2px;background:var(--accent);width:70px;margin:23px 0}.doc .muted{color:#888078}.doc .cover{text-align:center;min-height:850px;display:flex;flex-direction:column;justify-content:center;break-after:page}.doc .cover img{max-height:510px}.doc .cover .small{font-size:12px;letter-spacing:.16em}.doc .pagebreak{break-before:page}.doc .video-list{font-size:12px;color:#746b62}.doc .warning{background:#fcf5e9;padding:10px 12px;border:1px solid #dfd0b2;font-size:12px}.doc-cover{margin-bottom:0}.hidden{display:none!important}.toast{position:fixed;bottom:22px;right:22px;background:#34372f;color:white;padding:12px 17px;border-radius:9px;z-index:10;max-width:380px;box-shadow:var(--shadow)}@media(max-width:980px){.shell{grid-template-columns:1fr}.sidebar{height:auto;position:static;padding:15px 20px}.brand{font-size:23px}.subtitle,.smallnote{display:none}.nav{margin-top:17px;display:flex;overflow:auto;gap:5px}.nav button{min-width:max-content;padding:10px}.workspace{padding:18px}.columns{grid-template-columns:1fr}.preview-frame{position:static}.page-title{font-size:32px}.doc{padding:30px}}@media(max-width:520px){.top{margin-bottom:22px}.twocol{grid-template-columns:1fr}.panel{padding:17px}.page-title{font-size:27px}.workspace{padding:13px}.sheet-title{font-size:26px}.doc{padding:18px}.top-actions .btn{padding:9px 10px;font-size:11px}}@media print{@page{size:A4;margin:16mm}body{background:white!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.shell,.toast{display:none!important}#printRoot{display:block!important}.doc{box-shadow:none;max-width:none;padding:0;min-height:0}.doc .cover{min-height:252mm}.doc h1{font-size:36px}.doc h2{font-size:23px}.doc img{max-width:100%}.doc .step{break-inside:avoid-page}.doc section{break-inside:auto}}
@@ -223,7 +223,7 @@ body{background:var(--cream);color:var(--ink);font-family:Arial,'Helvetica Neue'
 @media(max-width:720px){.mk-overlay-heading{align-items:flex-start}.mk-overlay-return{font-size:12px;max-width:100%;min-height:44px}}
 @media print{.mk-overlay-heading{display:none!important}}
 </style></head><body>
-<div class="shell"><aside class="sidebar"><div class="mk-brand-row"><div class="brand">BO GATTI</div><button class="btn mk-home-return" id="mkHomeReturn" type="button">← В Мой маленький бизнес</button></div><div class="subtitle">Мастерская МК · версия 2.8</div><nav class="nav" id="nav"></nav><div class="smallnote">Ваши расчёты остаются вашими.<br>Этот редактор не придумывает технологию вязания.</div></aside><main class="workspace"><div class="top"><div class="top-heading"><div class="eyebrow">Редактор авторских мастер-классов</div></div><div class="top-actions"><button class="btn" id="cloudTopButton" type="button">♙ Личный кабинет</button><button class="btn" id="projectsBtn">⌂ Мои проекты</button><button class="btn" id="newProjectBtn">＋ Новый МК</button><span id="saveIndicator" class="save-indicator" role="status">● Подготовка сохранения</span><button class="btn" id="saveBtn">↓ Сохранить проект</button><button class="btn" id="loadBtn">↑ Открыть проект</button><button class="btn primary" id="printBtn">↗ Скачать PDF</button></div></div><div id="materialsQuick"><button class="btn mk-home-return" id="openMaterialsQuick" type="button">＋ Мои материалы · фото, голос, записи</button></div><div id="screen"></div></main></div><div class="mobile-stepbar" id="mobileStepbar" aria-label="Переход по разделам"><button class="btn" id="mobilePrev">← Назад</button><span class="mobile-position" id="mobilePosition">1 / 7</span><button class="btn primary" id="mobileNext">Далее →</button></div><div id="projectsHome" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="homeHeading"><div class="home-card"><div class="mk-overlay-heading"><div class="home-kicker">BO GATTI · МАСТЕРСКАЯ МК</div><button class="btn mk-home-return mk-overlay-return" id="mkProjectsReturn" type="button">← В Мой маленький бизнес</button></div><h1 class="start-title" id="homeHeading">Мои проекты</h1><p class="start-intro">Продолжайте оформление с того места, где остановились. Изменения сохраняются автоматически на устройстве. После подключения PocketBase вы сможете синхронизировать проекты с личным кабинетом.</p><div id="cloudHomeBar" class="cloud-account"><div class="cloud-meta">Облако пока не подключено. Проекты сохраняются на этом устройстве.</div><button class="btn" type="button" id="cloudHomeAction" style="margin-top:9px">Настроить личный кабинет</button></div><div id="homeProjects" class="home-projects"></div><div class="home-actions"><button type="button" class="btn primary" id="homeNew">＋ Создать новый мастер-класс</button><button type="button" class="btn" id="homeClose">Вернуться в редактор</button></div><p class="home-warning">Без подключения PocketBase локальное сохранение не является облачной копией. Не удаляйте данные браузера и регулярно скачивайте резервную копию проекта. На другом устройстве эти проекты пока не появятся.</p></div></div><div id="newStart" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="startHeading">
+<div class="shell"><aside class="sidebar"><div class="mk-brand-row"><div class="brand">BO GATTI</div><button class="btn mk-home-return" id="mkHomeReturn" type="button">← В Мой маленький бизнес</button></div><div class="subtitle">Мастерская МК · версия 3.0</div><nav class="nav" id="nav"></nav><div class="smallnote">Ваши расчёты остаются вашими.<br>Этот редактор не придумывает технологию вязания.</div></aside><main class="workspace"><div class="top"><div class="top-heading"><div class="eyebrow">Редактор авторских мастер-классов</div></div><div class="top-actions"><button class="btn" id="cloudTopButton" type="button">☁️ Облачное сохранение</button><button class="btn" id="projectsBtn">⌂ Мои проекты</button><button class="btn" id="newProjectBtn">＋ Новый МК</button><span id="saveIndicator" class="save-indicator" role="status">● Подготовка сохранения</span><button class="btn" id="saveBtn">↓ Сохранить проект</button><button class="btn" id="loadBtn">↑ Открыть проект</button><button class="btn primary" id="printBtn">↗ Скачать PDF</button></div></div><div id="materialsQuick"><button class="btn mk-home-return" id="openMaterialsQuick" type="button">＋ Мои материалы · фото, голос, записи</button></div><div id="screen"></div></main></div><div class="mobile-stepbar" id="mobileStepbar" aria-label="Переход по разделам"><button class="btn" id="mobilePrev">← Назад</button><span class="mobile-position" id="mobilePosition">1 / 7</span><button class="btn primary" id="mobileNext">Далее →</button></div><div id="projectsHome" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="homeHeading"><div class="home-card"><div class="mk-overlay-heading"><div class="home-kicker">BO GATTI · МАСТЕРСКАЯ МК</div><button class="btn mk-home-return mk-overlay-return" id="mkProjectsReturn" type="button">← В Мой маленький бизнес</button></div><h1 class="start-title" id="homeHeading">Мои проекты</h1><p class="start-intro">Продолжайте оформление с того места, где остановились. Изменения сохраняются автоматически на устройстве. При запуске внутри Telegram ваши проекты смогут синхронизироваться через Supabase через защищённую функцию Supabase.</p><div id="cloudHomeBar" class="cloud-account"><div class="cloud-meta">Проверяем подключение к защищённому облаку…</div><button class="btn" type="button" id="cloudHomeAction" style="margin-top:9px">Проверить синхронизацию</button></div><div id="homeProjects" class="home-projects"></div><div class="home-actions"><button type="button" class="btn primary" id="homeNew">＋ Создать новый мастер-класс</button><button type="button" class="btn" id="homeClose">Вернуться в редактор</button></div><p class="home-warning">Пока не появится статус «☁️ Черновик сохранён», локальное сохранение не является облачной копией. Не удаляйте данные браузера и регулярно скачивайте резервную копию проекта. На другом устройстве эти проекты пока не появятся.</p></div></div><div id="newStart" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="startHeading">
 <div class="start-card">
  <div class="mk-overlay-heading"><button class="btn mk-home-return mk-overlay-return" id="mkStartReturn" type="button">← В Мой маленький бизнес</button></div><div class="start-top"><div><div class="start-kicker">BO GATTI · Мастерская МК</div><h1 class="start-title" id="startHeading">Создать новый мастер-класс</h1><p class="start-intro">Начните с названия и фотографии изделия. Все мерки, схемы и расчёты можно будет добавить позже, а оформление изменить в любой момент.</p></div><button type="button" class="start-close" id="startX" aria-label="Закрыть">×</button></div>
  <h2 class="mode-heading">Как хотите начать?</h2>
@@ -268,28 +268,14 @@ body{background:var(--cream);color:var(--ink);font-family:Arial,'Helvetica Neue'
  <p class="helper" style="margin-top:12px">Ваш предыдущий проект останется в разделе «Мои проекты», если автосохранение успешно завершено. Для надёжности регулярно скачивайте резервную копию.</p><div class="start-buttons"><button class="btn" type="button" id="startCancel">Вернуться в редактор</button><button class="btn primary" type="button" id="startCreate">Создать проект →</button></div>
 </div></div>
 <div id="cloudAuth" class="cloud-auth hidden" role="dialog" aria-modal="true" aria-labelledby="cloudHeading">
- <div class="cloud-card">
- <div class="home-kicker">BO GATTI · МАСТЕРСКАЯ МК</div><h2 id="cloudHeading">Личный кабинет</h2>
- <p class="cloud-meta" id="cloudIntro">Войдите, чтобы сохранять проекты в облаке и продолжать работу с другого устройства.</p>
- <div id="cloudOfflineNotice" class="import-warning hidden"><strong>Облако ещё не настроено.</strong> Для подключения владелец приложения должен указать адрес PocketBase в файле config.js. Сам редактор и локальное сохранение работают без сервера.</div>
- <div id="cloudLoginPanel">
- <label for="cloudEmail">Электронная почта</label><input type="email" id="cloudEmail" autocomplete="email" placeholder="name@example.ru" />
- <label for="cloudPassword">Пароль</label><input type="password" id="cloudPassword" autocomplete="current-password" placeholder="Не меньше 8 символов" />
- <div class="cloud-buttons"><button class="btn primary" id="cloudLogin" type="button">Войти</button><button class="btn" id="cloudRegister" type="button">Зарегистрироваться</button></div>
- </div>
- <div id="cloudSignedPanel" class="hidden">
- <p class="cloud-badge" id="cloudSignedName"></p>
- <p class="cloud-meta">Нажмите «Синхронизировать», чтобы перенести ваши проекты из облака на это устройство и сохранить текущий проект. Уже синхронизированные проекты обновляются автоматически.</p>
- <button type="button" class="btn primary" id="cloudSyncNow">↻ Синхронизировать</button>
- <button type="button" class="btn" id="cloudLogout">Выйти</button>
- </div>
+ <div class="cloud-card"><div class="home-kicker">BO GATTI · МАСТЕРСКАЯ МК</div>
+ <h2 id="cloudHeading">Облачное сохранение</h2>
+ <p class="cloud-meta" id="cloudIntro">В Telegram проекты сохраняются в Supabase после проверки подлинности входа. На устройстве также остаётся локальная копия.</p>
  <div class="cloud-error" id="cloudError" role="status"></div>
- <div class="cloud-buttons"><button type="button" class="btn" id="cloudClose">Продолжить без облака</button></div>
- <p class="cloud-meta" style="margin-top:15px">Не сохраняйте пароль в заметках и не сообщайте его владельцу приложения. До включения облака скачивайте резервные копии проекта.</p>
- </div>
-</div>
+ <div class="cloud-buttons"><button type="button" class="btn primary" id="cloudSyncNow">↻ Проверить синхронизацию</button><button type="button" class="btn" id="cloudClose">Закрыть</button></div>
+ </div></div>
 <div id="printRoot" class="hidden"></div><input type="file" id="importFile" class="hidden" accept=".json,application/json"><div id="toast" class="toast hidden"></div>
-<script src="config.js"></script>
+
 <script>
 (function(){'use strict';
 const initial={title:'Кардиган «Луна»',type:'Кардиган для малыша',author:'BO GATTI',subtitle:'Авторский мастер-класс по вязанию',description:'Уютный детский кардиган с продуманной посадкой и аккуратными деталями.',level:'Средний',size:'0–6 месяцев',yarn:'Пряжа: название, состав, метраж и расход',tools:'Спицы: номер и длина лески; маркеры, игла, пуговицы',gauge:'Укажите плотность петель и рядов на 10 × 10 см после ВТО',construction:'Добавьте описание конструкции изделия, особенностей реглана, ростка, застёжки.',notes:'',columns:['Размер','Обхват груди, см','Длина, см','Рукав, см'],rows:[['0–3 месяца','56','28','24'],['3–6 месяцев','62','31','26']],steps:[{title:'Подготовка',text:'Опишите, что нужно сделать перед набором петель. Укажите обязательные замеры и особенности образца.',photo:''},{title:'Начало вязания',text:'Вставьте свои авторские расчёты: количество петель, распределение, прибавки и последовательность действий.',photo:''}],images:[],videos:[],scratchNotes:[],voiceNotes:[],accent:'#795047',ink:'#302d29',background:'#fffdf9',coverTemplate:'scandi',coverTheme:'milk',coverFont:'editorial',coverDetails:['',''],watermark:'© BO GATTI',textStyle:'classic',launch:'',price:'',terms:'Этот материал предназначен для личного использования покупателем. Условия использования и перепродажи определяет автор.'};
@@ -354,7 +340,7 @@ function dbGet(id){return new Promise((resolve,reject)=>{const tx=dbInstance.tra
 function dbAll(){return new Promise((resolve,reject)=>{const tx=dbInstance.transaction(STORE_NAME,'readonly');const r=tx.objectStore(STORE_NAME).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
 function timeLabel(timestamp){return new Date(timestamp).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 function saveDraft(){if(!storeReady||!activeProjectId)return;setSaveStatus('● Сохраняем…',false,true);clearTimeout(saveTimer);saveTimer=setTimeout(()=>{void flushSave()},700)}
-function flushSave(){if(!storeReady||!activeProjectId)return Promise.resolve();clearTimeout(saveTimer);saveTimer=null;const id=activeProjectId,snapshot=structuredClone(data);const record={id,data:snapshot,title:snapshot.title||'Без названия',updatedAt:Date.now(),lastScreen:current};saveQueue=saveQueue.catch(()=>{}).then(async()=>{await dbPut(record);if(typeof cloudSchedulePush==='function')cloudSchedulePush(record);try{localStorage.setItem('bogatti_mk_last_id',id)}catch(e){}if(id===activeProjectId)setSaveStatus('✓ Сохранено · '+timeLabel(record.updatedAt))}).catch(err=>{setSaveStatus('⚠ Не сохранено — скачайте копию',true);console.error('Autosave:',err)});return saveQueue}
+function flushSave(){if(!storeReady||!activeProjectId)return Promise.resolve();clearTimeout(saveTimer);saveTimer=null;const id=activeProjectId,snapshot=structuredClone(data);const record={id,data:snapshot,title:snapshot.title||'Без названия',updatedAt:Date.now(),lastScreen:current};saveQueue=saveQueue.catch(()=>{}).then(async()=>{await dbPut(record);try{localStorage.setItem('bogatti_mk_last_id',id);const quick=JSON.stringify({projectId:id,record});if(quick.length<1800000)localStorage.setItem('bogatti_mk_quick_snapshot',quick)}catch(e){}if(typeof cloudSchedulePush==='function')cloudSchedulePush(record);if(id===activeProjectId)setSaveStatus('✓ На устройстве · '+timeLabel(record.updatedAt))}).catch(err=>{setSaveStatus('⚠ Не сохранено — скачайте копию',true);console.error('Autosave:',err)});return saveQueue}
 async function openProject(id){await flushSave();const item=await dbGet(id);if(!item)throw Error('Не удалось найти этот проект');activeProjectId=item.id;data=normalizeProject({...structuredClone(initial),...item.data});current=screens.some(s=>s[0]===item.lastScreen)?item.lastScreen:'project';try{localStorage.setItem('bogatti_mk_last_id',id)}catch(e){}render();setSaveStatus('✓ Сохранено · '+timeLabel(item.updatedAt));$('#projectsHome').classList.add('hidden');window.scrollTo(0,0)}
 async function showProjects(){if(!storeReady){setSaveStatus('⚠ Автосохранение недоступно',true);toast('Используйте кнопку «Сохранить проект» для резервной копии');return}await flushSave();const items=(await dbAll()).sort((a,b)=>b.updatedAt-a.updatedAt);const root=$('#homeProjects');root.innerHTML=items.length?items.map(p=>{const image=p.data?.images?.find(im=>im.id===p.data.coverId)||p.data?.images?.[0];const photo=image?`<img class="home-cover" src="${image.src}" alt="Обложка">`:'<div class="home-cover">Ваш МК</div>';const count=(p.data?.steps||[]).length;return `<div class="home-project">${photo}<div class="home-project-detail"><h3>${esc(p.title)}</h3><p>Последние изменения: ${timeLabel(p.updatedAt)}</p><p>${count} этапов · ${p.data?.images?.length||0} фото и схем</p></div><button class="btn primary" data-resume="${esc(p.id)}">Продолжить →</button></div>`}).join(''):'<div class="home-empty">Пока нет сохранённых проектов. Создайте первый мастер-класс.</div>';root.querySelectorAll('[data-resume]').forEach(b=>b.onclick=async()=>{try{await openProject(b.dataset.resume)}catch(e){toast(e.message)}});$('#projectsHome').classList.remove('hidden'); $('#projectsHome').scrollTop=0; if(typeof cloudRefreshUI==='function')cloudRefreshUI()}
 window.bogattiShowProjects=showProjects;
@@ -521,104 +507,166 @@ function bind(){
   const recordStop=document.getElementById('recordStop');if(recordStop)recordStop.onclick=stopAudioRecording;
   document.querySelectorAll('[data-key]').forEach(el=>{el.oninput=()=>{data[el.dataset.key]=el.value;saveDraft();if(['title','subtitle','author','size','level'].includes(el.dataset.key)){document.querySelectorAll('[data-key="'+el.dataset.key+'"]').forEach(other=>{if(other!==el)other.value=el.value});refreshCoverPreviews()}};});document.querySelectorAll('[data-ai-step]').forEach(b=>b.onclick=()=>polishStep(Number(b.dataset.aiStep)));document.querySelectorAll('[data-ai-undo]').forEach(b=>{const i=Number(b.dataset.aiUndo);const item=data.steps[i];if(item&&aiUndo.get(item)&&item.text===aiUndo.get(item).after)b.classList.remove('hidden');b.onclick=()=>undoAi(i)});const imginput=$('#imageInput');if(imginput)imginput.onchange=async ev=>{let count=0;for(const file of Array.from(ev.target.files)){if(!['image/png','image/jpeg','image/webp'].includes(file.type)){toast('Поддерживаются JPG, PNG, WebP');continue}if(file.size>8*1024*1024){toast('Файл больше 8 МБ. Уменьшите изображение.');continue}const src=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});const id='im'+Date.now()+'_'+count++;data.images.push({id,name:file.name,src});if(!data.coverId)data.coverId=id}saveDraft();render()};document.querySelectorAll('[data-delete-image]').forEach(x=>x.onclick=()=>{data.images=data.images.filter(im=>im.id!==x.dataset.deleteImage);if(data.coverId===x.dataset.deleteImage)data.coverId=data.images[0]?.id;data.steps.forEach(s=>{if(s.photo===x.dataset.deleteImage)s.photo='' });saveDraft();render()});document.querySelectorAll('[data-cover]').forEach(x=>x.onclick=()=>{data.coverId=x.dataset.cover;saveDraft();render()});const addVideo=$('#addVideo');if(addVideo)addVideo.onclick=()=>{data.videos.push({title:'Видео этапа',url:''});render()};document.querySelectorAll('[data-video]').forEach(x=>x.oninput=()=>{data.videos[+x.dataset.video][x.dataset.prop]=x.value;saveDraft()});document.querySelectorAll('[data-del-video]').forEach(x=>x.onclick=()=>{data.videos.splice(+x.dataset.delVideo,1);render()});const addRow=$('#addRow');if(addRow)addRow.onclick=()=>{data.rows.push(data.columns.map(()=>''));saveDraft();render()};const addColumn=$('#addColumn');if(addColumn)addColumn.onclick=()=>{data.columns.push('Новая мерка, см');data.rows.forEach(r=>r.push(''));saveDraft();render();const names=document.querySelectorAll('[data-column-name]');names[names.length-1]?.focus();names[names.length-1]?.select()};document.querySelectorAll('[data-column-name]').forEach(x=>x.oninput=()=>{data.columns[+x.dataset.columnName]=x.value;document.querySelectorAll(`[data-column-name="${x.dataset.columnName}"]`).forEach(other=>{if(other!==x)other.value=x.value});saveDraft()});document.querySelectorAll('[data-del-column]').forEach(x=>x.onclick=()=>{const j=+x.dataset.delColumn;if(j===0)return;const name=data.columns[j];if(!confirm('Удалить столбец «'+name+'» и все его значения?'))return;data.columns.splice(j,1);data.rows.forEach(r=>r.splice(j,1));saveDraft();render()});document.querySelectorAll('[data-row]').forEach(x=>x.oninput=()=>{data.rows[+x.dataset.row][+x.dataset.col]=x.value;document.querySelectorAll(`[data-row="${x.dataset.row}"][data-col="${x.dataset.col}"]`).forEach(other=>{if(other!==x)other.value=x.value});saveDraft()});document.querySelectorAll('[data-del-row]').forEach(x=>x.onclick=()=>{data.rows.splice(+x.dataset.delRow,1);saveDraft();render()});const addStep=$('#addStep');if(addStep)addStep.onclick=()=>{data.steps.push({title:'Новый этап',text:'',photo:''});render()};document.querySelectorAll('[data-step]').forEach(x=>x.oninput=()=>{data.steps[+x.dataset.step][x.dataset.prop]=x.value;saveDraft()});document.querySelectorAll('[data-del-step]').forEach(x=>x.onclick=()=>{if(!confirm('Удалить этот этап?'))return;data.steps.splice(+x.dataset.delStep,1);render()});document.querySelectorAll('[data-palette]').forEach(x=>x.onclick=()=>{const p={sage:['#87947e','#302d29','#fffdf9'],taupe:['#9b887b','#352f2c','#fdf9f4'],rose:['#b88f94','#442e33','#fffbfb'],blue:['#798fa2','#263b4b','#f7fbfd']}[x.dataset.palette];[data.accent,data.ink,data.background]=p;render()});document.querySelectorAll('[data-copy]').forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText($('#'+x.dataset.copy).value);toast('Текст скопирован')}catch{ $('#'+x.dataset.copy).select();toast('Текст выделен — нажмите Ctrl+C или ⌘C')}});['promoProduct','promoReels','promoStories'].forEach(key=>{const el=$('#'+key);if(el)el.oninput=()=>{data[key]=el.value;saveDraft()}})}
 function toast(t){const x=$('#toast');x.textContent=t;x.classList.remove('hidden');setTimeout(()=>x.classList.add('hidden'),3500)}
-document.getElementById('openMaterialsQuick').onclick=()=>{if(!activeProjectId){toast('Сначала создайте или откройте проект');return}stopDictation();current='materials';render();window.scrollTo(0,0)};$('#saveBtn').onclick=()=>{const content=JSON.stringify({format:'BO-GATTI-MK-v1',data},null,2);const blob=new Blob([content],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='BO_GATTI_проект_МК.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);toast('Резервная копия проекта скачана вместе с фотографиями')};$('#loadBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(obj.format!=='BO-GATTI-MK-v1'||!obj.data||!Array.isArray(obj.data.steps)||!Array.isArray(obj.data.rows))throw Error('Неверный формат');await flushSave();activeProjectId=makeId();data=normalizeProject({...structuredClone(initial),...obj.data});render();await flushSave();toast('Проект импортирован и сохранён')}catch(err){alert('Не удалось открыть проект BO GATTI. '+err.message)}e.target.value=''};$('#printBtn').onclick=()=>{$('#printRoot').innerHTML=docHtml();window.print()};window.addEventListener('beforeprint',()=>{$('#printRoot').innerHTML=docHtml()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')void flushSave()});window.addEventListener('pagehide',()=>{void flushSave()});render();(async()=>{try{dbInstance=await dbOpen();storeReady=true;let items=await dbAll();if(items.length===0){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('bogatti_mk_autosave')||'null')}catch(e){}if(legacy&&Array.isArray(legacy.steps)){const id=makeId();await dbPut({id,data:normalizeProject({...structuredClone(initial),...legacy}),title:legacy.title||'Старый черновик',updatedAt:Date.now(),lastScreen:'project'});items=await dbAll()}}const lastId=localStorage.getItem('bogatti_mk_last_id');const item=items.find(p=>p.id===lastId)||items.sort((a,b)=>b.updatedAt-a.updatedAt)[0];if(item){activeProjectId=item.id;data=normalizeProject({...structuredClone(initial),...item.data});current='project';render();setSaveStatus('✓ Данные восстановлены')}else{setSaveStatus('Новый проект · не сохранён')}await showProjects()}catch(err){console.error(err);setSaveStatus('⚠ Автосохранение недоступно — скачайте копию',true);$('#newStart').classList.remove('hidden')}/* BO GATTI 1.8: PocketBase opt-in cloud; frontend keys are never embedded. */
-const CLOUD_BASE = String(window.BOGATTI_POCKETBASE_URL || '').replace(/\/+$/, '');
-let cloudToken = '', cloudUser = null;
-const cloudRecordMap = new Map();
-const cloudTimers = new Map();
-const cloudErrorEl = document.getElementById('cloudError');
-function cloudShowError(message=''){cloudErrorEl.textContent=message;}
-function cloudRefreshUI(){
- const registered = !!(cloudToken && cloudUser);
- const msg = document.querySelector('#cloudHomeBar .cloud-meta');
- if(msg)msg.textContent = !CLOUD_BASE ? 'Облако не подключено. Сейчас всё сохраняется только на этом устройстве.' : registered ? 'Вы вошли: '+cloudUser.email+'. В облако автоматически сохраняются только синхронизированные проекты.' : 'Войдите в личный кабинет, чтобы синхронизировать проекты. Пока они хранятся только на этом устройстве.';
- const action = document.getElementById('cloudHomeAction');if(action)action.textContent=registered?'Открыть мой кабинет':'Войти / зарегистрироваться';
- document.getElementById('cloudLoginPanel').classList.toggle('hidden', registered);
- document.getElementById('cloudSignedPanel').classList.toggle('hidden', !registered);
- document.getElementById('cloudSignedName').textContent=registered?'✓ '+cloudUser.email:'';
- document.getElementById('cloudOfflineNotice').classList.toggle('hidden', !!CLOUD_BASE);
- document.getElementById('cloudLogin').disabled=!CLOUD_BASE;
- document.getElementById('cloudRegister').disabled=!CLOUD_BASE;
+document.getElementById('openMaterialsQuick').onclick=()=>{if(!activeProjectId){toast('Сначала создайте или откройте проект');return}stopDictation();current='materials';render();window.scrollTo(0,0)};$('#saveBtn').onclick=()=>{const content=JSON.stringify({format:'BO-GATTI-MK-v1',data},null,2);const blob=new Blob([content],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='BO_GATTI_проект_МК.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);toast('Резервная копия проекта скачана вместе с фотографиями')};$('#loadBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(obj.format!=='BO-GATTI-MK-v1'||!obj.data||!Array.isArray(obj.data.steps)||!Array.isArray(obj.data.rows))throw Error('Неверный формат');await flushSave();activeProjectId=makeId();data=normalizeProject({...structuredClone(initial),...obj.data});render();await flushSave();toast('Проект импортирован и сохранён')}catch(err){alert('Не удалось открыть проект BO GATTI. '+err.message)}e.target.value=''};$('#printBtn').onclick=()=>{$('#printRoot').innerHTML=docHtml();window.print()};window.addEventListener('beforeprint',()=>{$('#printRoot').innerHTML=docHtml()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')void flushSave()});window.addEventListener('pagehide',()=>{void flushSave()});
+// Instant local preview while IndexedDB opens; IndexedDB remains the source of truth.
+try{const quick=JSON.parse(localStorage.getItem('bogatti_mk_quick_snapshot')||'null');if(quick?.record?.data&&Array.isArray(quick.record.data.steps)){data=normalizeProject({...structuredClone(initial),...quick.record.data});activeProjectId=quick.projectId||quick.record.id||'';current='project'}}catch(_){ }
+render();(async()=>{try{dbInstance=await dbOpen();storeReady=true;let items=await dbAll();if(items.length===0){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('bogatti_mk_autosave')||'null')}catch(e){}if(legacy&&Array.isArray(legacy.steps)){const id=makeId();await dbPut({id,data:normalizeProject({...structuredClone(initial),...legacy}),title:legacy.title||'Старый черновик',updatedAt:Date.now(),lastScreen:'project'});items=await dbAll()}}const lastId=localStorage.getItem('bogatti_mk_last_id');const item=items.find(p=>p.id===lastId)||items.sort((a,b)=>b.updatedAt-a.updatedAt)[0];if(item){activeProjectId=item.id;data=normalizeProject({...structuredClone(initial),...item.data});current='project';render();setSaveStatus('✓ Данные восстановлены')}else{setSaveStatus('Новый проект · не сохранён')}await showProjects();void supaStart().catch(err=>supaError(err))}catch(err){console.error(err);setSaveStatus('⚠ Автосохранение недоступно — скачайте копию',true);$('#newStart').classList.remove('hidden')}/* BO GATTI 3.0: verified Telegram + Supabase PostgreSQL RPC */
+const SUPABASE_URL='https://ttclenylmmdwlmqrghae.supabase.co';
+const SUPABASE_KEY='sb_publishable_mkvvWhDDKRKM8eoMxVS3YA_8mJk9hiW';
+const supaClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+let supaInitData='',supaTelegramId='test_user',supaReady=false,supaBusy=false,supaPending=false,supaTimer=null,supaLastError='',supaRevision=0;
+const supaStateLabel=document.querySelector('#cloudHomeBar .cloud-meta');
+function supaNotice(label,isError=false){
+ if(supaStateLabel)supaStateLabel.textContent=label;
+ const el=document.getElementById('cloudError');if(el)el.textContent=label;
+ if(isError)console.warn('Supabase:',label);
 }
-function cloudOpen(){cloudRefreshUI();cloudShowError('');document.getElementById('cloudAuth').classList.remove('hidden')}
-function cloudClose(){document.getElementById('cloudAuth').classList.add('hidden')}
-async function cloudRequest(path, method='GET', body){
- if(!CLOUD_BASE) throw Error('Сервер PocketBase пока не подключён');
- let headers={'Accept':'application/json'};
- if(body!==undefined) headers['Content-Type']='application/json';
- if(cloudToken)headers['Authorization']=cloudToken;
- let resp;try{resp=await fetch(CLOUD_BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)})}catch(err){throw Error('Нет соединения с облаком. Локальная копия сохраняется. '+err.message)}
- let json=await resp.json().catch(()=>({}));
- if(!resp.ok){const validation=json.data&&Object.keys(json.data).map(k=>k+': '+json.data[k].message).join('; ');throw Error(validation||json.message||'Ошибка сервера '+resp.status)}
- return json;
+function supaError(err){
+ supaLastError=err?.message||String(err);
+ supaNotice('⚠ Облако недоступно: '+supaLastError+'. Копия остаётся на устройстве.',true);
+ setSaveStatus('✓ На устройстве · ⚠ Облако',true);
 }
-async function cloudLogin(mode){
- cloudShowError('');const identity=document.getElementById('cloudEmail').value.trim();const password=document.getElementById('cloudPassword').value;
- if(!identity.includes('@')||password.length<8){cloudShowError('Введите email и пароль длиной не менее 8 символов.');return}
- try{
-  if(mode==='register') await cloudRequest('/api/collections/users/records','POST',{email:identity,password,passwordConfirm:password});
-  const auth=await cloudRequest('/api/collections/users/auth-with-password','POST',{identity,password});
-  cloudToken=auth.token;cloudUser=auth.record;sessionStorage.setItem('bogatti_cloud_auth',JSON.stringify({token:auth.token,user:auth.record}));
-  cloudRecordMap.clear();await cloudPull();cloudRefreshUI();cloudShowError('Успешно! Облачные проекты загружены. Для отправки текущего проекта нажмите «Синхронизировать».');
- }catch(err){cloudShowError(err.message)}
-}
-async function cloudListAll(){let out=[],page=1,totalPages=1;do{const res=await cloudRequest('/api/collections/mk_projects/records?perPage=100&page='+page+'&sort=-updated');out.push(...res.items);totalPages=res.totalPages;page++}while(page<=totalPages);return out}
-async function cloudPull(){
- if(!cloudToken || !storeReady)return;
- const remote=await cloudListAll(); let count=0;
- for(const r of remote){
-  if(!r.client_id||!r.payload)continue;
-  // Preserve a possible different local project with the same ID (no silent overwrite).
-  let local=await dbGet(r.client_id),id=r.client_id;
-  if(local && JSON.stringify(local.data)!==JSON.stringify(r.payload)){
-   // Local edits take priority; do not silently overwrite with remote data.
-   cloudRecordMap.set(id,r.id);continue;
-  }
-  cloudRecordMap.set(id,r.id);
-  if(!local){await dbPut({id,data:normalizeProject({...structuredClone(initial),...r.payload}),title:r.title||r.payload.title||'МК из облака',updatedAt:new Date(r.updated).getTime()||Date.now(),lastScreen:r.last_screen||'project'});count++}
+// Raw Telegram initData is verified by the Supabase Edge Function, never by trusting initDataUnsafe.
+function supaIdentityFromTelegram(){
+ const own=window.Telegram?.WebApp;
+ let raw=own?.initData||'';
+ let id=own?.initDataUnsafe?.user?.id;
+ if(!raw&&window.parent!==window){
+  try{if(window.parent.location.origin===window.location.origin){
+   raw=window.parent.Telegram?.WebApp?.initData||'';
+   id=window.parent.Telegram?.WebApp?.initDataUnsafe?.user?.id||id;
+  }}catch(_){/* Cross-origin frame: request the signed data via postMessage. */}
  }
- if(count)await showProjects();
+ if(id)supaTelegramId=String(id);
+ if(raw)supaInitData=raw;
 }
-function cloudSchedulePush(record){
- if(!cloudToken||!cloudUser||!cloudRecordMap.has(record.id))return;
- clearTimeout(cloudTimers.get(record.id));
- cloudTimers.set(record.id,setTimeout(()=>{void cloudPush(record).catch(err=>{setSaveStatus('✓ На устройстве · ⚠ облако: '+err.message,true);cloudShowError(err.message)})},1600));
+window.addEventListener('message',e=>{
+ if(e.source!==window.parent||e.origin!==window.location.origin)return;
+ if(e.data?.type!=='mk_telegram_init_data'||typeof e.data.initData!=='string')return;
+ if(!e.data.initData||e.data.initData.length>10000)return;
+ supaInitData=e.data.initData;
+ void supaStart().catch(supaError);
+});
+function supaRequestParent(){
+ if(window.parent===window)return;
+ try{window.parent.postMessage({type:'mk_request_telegram_init_data'},window.location.origin)}catch(_){}
 }
-async function cloudPush(record){
- if(!cloudToken||!cloudUser)throw Error('Войдите в кабинет');
- const bytes=new Blob([JSON.stringify(record.data)]).size;
- if(bytes>7*1024*1024)throw Error('Проект больше 7 МБ. Сократите фотографии или скачайте резервную копию.');
- const payload={owner:cloudUser.id,client_id:record.id,title:record.title,payload:record.data,last_screen:record.lastScreen||'project'};
- const existing=cloudRecordMap.get(record.id);
- const result=existing
-   ?await cloudRequest('/api/collections/mk_projects/records/'+encodeURIComponent(existing),'PATCH',payload)
-   :await cloudRequest('/api/collections/mk_projects/records','POST',payload);
- cloudRecordMap.set(record.id,result.id);
- if(activeProjectId===record.id)setSaveStatus('✓ В облаке · '+timeLabel(Date.now()));
- return result;
+function supaLocalWarning(){
+ const msg=supaTelegramId==='test_user'?'Открыто вне Telegram: облако выключено, черновики хранятся на устройстве.':'Для облака нужны проверенные данные Telegram. Откройте МК из Telegram Mini App.';
+ supaNotice(msg);
 }
-async function cloudSyncNow(){
- if(!cloudToken)return cloudShowError('Сначала войдите в кабинет.');
- cloudShowError('Синхронизируем…');
- try{
-  await flushSave();await cloudPull();
-  if(activeProjectId){
-   if(!cloudRecordMap.has(activeProjectId) && !confirm('Отправить текущий проект в ваш личный кабинет? Убедитесь, что это ваш авторский материал.')){cloudShowError('Облачные проекты загружены. Текущий проект остался локальным.');return}
-   const p=await dbGet(activeProjectId);if(p)await cloudPush(p);
+async function supaCall(action,state,expectedRevision){
+ if(!supaClient)throw Error('Не загрузилась библиотека Supabase JS');
+ if(!supaInitData)throw Error('Нет подписанных данных Telegram');
+ const args={p_init_data:supaInitData,p_action:action};
+ if(action==='push'){
+  args.p_state=state;
+  args.p_expected_revision=expectedRevision;
+ }
+ const {data:response,error}=await supaClient.rpc('mk_sync',args);
+ if(error)throw Error(error.message||'Ошибка SQL-функции mk_sync');
+ if(!response||typeof response!=='object')throw Error('Сервер вернул неожиданный ответ');
+ if(response.telegram_id)supaTelegramId=String(response.telegram_id);
+ if(response.ok!==true && response.error!=='conflict')throw Error(response.error||'Ошибка синхронизации');
+ return response;
+}
+async function supaSnapshot(){
+ const projects=await dbAll();
+ return {version:1,projects,activeProjectId,updatedAt:Date.now()};
+}
+async function supaMerge(remote){
+ if(!remote||!Array.isArray(remote.projects))return false;
+ let changed=false;
+ for(const record of remote.projects){
+  if(!record||typeof record.id!=='string'||!record.data||!Array.isArray(record.data.steps))continue;
+  const local=await dbGet(record.id);
+  if(!local||Number(record.updatedAt)>Number(local.updatedAt||0)){
+   await dbPut({...record,data:normalizeProject({...structuredClone(initial),...record.data})});changed=true;
   }
-  await showProjects();cloudShowError('Синхронизация завершена.');
- }catch(err){cloudShowError('Не удалось синхронизировать: '+err.message+' Локальная копия не удалена.')}
+ }
+ if(changed){
+  const saved=await dbAll();
+  const currentRecord=saved.find(x=>x.id===activeProjectId);
+  if(currentRecord){data=normalizeProject({...structuredClone(initial),...currentRecord.data});render()}
+  if(!activeProjectId&&saved.length){activeProjectId=saved[0].id;data=normalizeProject({...structuredClone(initial),...saved[0].data});render()}
+  // Refresh cards without opening the projects overlay unnecessarily.
+  if(!document.getElementById('projectsHome').classList.contains('hidden'))await showProjects();
+ }
+ return changed;
 }
-function cloudLogout(){cloudToken='';cloudUser=null;cloudRecordMap.clear();sessionStorage.removeItem('bogatti_cloud_auth');cloudRefreshUI();cloudShowError('Вы вышли. Локальные проекты на этом устройстве остаются доступными. На общем устройстве рекомендуем очистить данные браузера после создания резервных копий.');}
-document.getElementById('cloudTopButton').onclick=cloudOpen;
-document.getElementById('cloudHomeAction').onclick=cloudOpen;
-document.getElementById('cloudClose').onclick=cloudClose;
-document.getElementById('cloudLogin').onclick=()=>cloudLogin('login');
-document.getElementById('cloudRegister').onclick=()=>cloudLogin('register');
-document.getElementById('cloudSyncNow').onclick=cloudSyncNow;
-document.getElementById('cloudLogout').onclick=cloudLogout;
-try{const remembered=JSON.parse(sessionStorage.getItem('bogatti_cloud_auth')||'null');if(remembered?.token&&remembered?.user){cloudToken=remembered.token;cloudUser=remembered.user;setTimeout(()=>{void cloudPull().then(()=>cloudRefreshUI()).catch(err=>cloudShowError('Облако: '+err.message))},500)}}catch(_){ }
-cloudRefreshUI();
+async function supaStart(){
+ supaIdentityFromTelegram();
+ if(!storeReady)return;
+ if(!supaInitData){supaReady=false;supaLocalWarning();supaRequestParent();return}
+ if(supaBusy)return;
+ supaBusy=true;
+ try{
+  supaNotice('☁️ Проверяем Telegram и загружаем проекты…');
+  const result=await supaCall('pull');
+  await supaMerge(result.state);
+  supaRevision=Number(result.revision)||0;
+  supaReady=true;
+  supaLastError='';
+  supaNotice('☁️ Облако подключено · Telegram '+supaTelegramId);
+  // После объединения локальных и облачных данных отправляем актуальную копию.
+  supaSchedule(true);
+ }finally{supaBusy=false}
+}
+// Every saved project gets a 1500 ms debounce. Never delete local data on a network error.
+function cloudSchedulePush(record){supaSchedule(false)}
+function supaSchedule(immediately=false){
+ if(!supaReady)return;
+ supaPending=true;
+ clearTimeout(supaTimer);
+ supaTimer=setTimeout(()=>{void supaPush().catch(supaError)},immediately?100:1500);
+ if(!immediately)supaNotice('☁️ Сохраняем черновик…');
+}
+async function supaPush(){
+ if(!supaReady||supaBusy){supaPending=true;return}
+ supaBusy=true;supaPending=false;
+ try{
+  // Сверяем ревизию, чтобы два устройства не перезаписали устаревший снимок.
+  let confirmed=false;
+  for(let attempt=0;attempt<3;attempt++){
+   const snapshot=await supaSnapshot();
+   const length=new Blob([JSON.stringify(snapshot)]).size;
+   if(length>6*1024*1024)throw Error('Черновики больше 6 МБ: для фотографий понадобится Supabase Storage. Скачайте резервную копию.');
+   const result=await supaCall('push',snapshot,supaRevision);
+   if(result.ok){
+    supaRevision=Number(result.revision)||supaRevision+1;
+    confirmed=true;
+    break;
+   }
+   if(result.error!=='conflict')throw Error(result.error||'Ошибка сохранения');
+   // Другой сеанс сохранил изменения. Объединяем проекты по времени изменения.
+   supaRevision=Number(result.revision)||0;
+   await supaMerge(result.state);
+  }
+  if(!confirmed)throw Error('Черновик изменён на другом устройстве. Повторите синхронизацию.');
+  supaNotice('☁️ Черновик сохранён');
+  setSaveStatus('☁️ Черновик сохранён');
+  supaLastError='';
+ }finally{
+  supaBusy=false;
+  if(supaPending){supaPending=false;supaSchedule(false)}
+ }
+}
+async function supaManual(){
+ try{
+  await flushSave();
+  if(!supaReady){await supaStart();return}
+  const result=await supaCall('pull');
+  await supaMerge(result.state);
+  supaRevision=Number(result.revision)||0;
+  await supaPush();
+ }catch(err){supaError(err)}
+}
+document.getElementById('cloudTopButton').onclick=()=>{document.getElementById('cloudAuth').classList.remove('hidden');supaNotice(supaReady?'☁️ Облако подключено. Для проверки нажмите кнопку ниже.':'Облачное сохранение доступно в Telegram после установки SQL-функции mk_sync.')};
+document.getElementById('cloudHomeAction').onclick=supaManual;
+document.getElementById('cloudSyncNow').onclick=supaManual;
+document.getElementById('cloudClose').onclick=()=>document.getElementById('cloudAuth').classList.add('hidden');
+supaIdentityFromTelegram();
+if(!supaInitData)supaLocalWarning();
 
 })();
 window.bogattiCreateNewProject=async function(payload){
