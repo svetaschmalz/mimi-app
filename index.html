@@ -60,11 +60,9 @@ html, body {
 @media(max-width:650px){#nav .mk-side{display:none}}
 #mk-panel{inset:0;margin:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;padding:0;border:0;border-radius:0;background:#faf7f2;overflow:hidden;box-sizing:border-box}
 #mk-panel:not([open]){display:none}#mk-panel[open]{display:flex;flex-direction:column}
-#mk-panel .mk-bar{flex:none;padding:calc(4px + env(safe-area-inset-top)) 14px 4px;border-bottom:1px solid #e9dfda;background:#fffaf5}
-#mk-panel .mk-bar button{min-height:40px;color:#714c43;font-weight:600;text-align:left}
 #mk-panel [role=status]:empty{display:none}#mk-panel [role=status]{margin:10px 14px}
 #mk-panel .mk-content{flex:1;min-height:0}#mk-frame{display:block}
-</style></head><body><aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><span>Маленькие шаги. Своё большое дело.</span><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Данные сохраняются в этом браузере. Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><div class="mk-bar"><button type="button">← Назад в Мой маленький бизнес</button></div><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><script>
+</style></head><body><aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><span>Маленькие шаги. Своё большое дело.</span><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Данные сохраняются в этом браузере. Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   window.Telegram.WebApp.expand();
@@ -904,8 +902,7 @@ async function restore(file){if(!file)return;try{let v=JSON.parse(await file.tex
   new ResizeObserver(()=>{const w=view.clientWidth;if(w&&w!==lastWidth){lastWidth=w;if(pdf&&reader.open)paint();}}).observe(view);
 })();
 const mkPanel=document.querySelector('#mk-panel'),mkFrame=document.querySelector('#mk-frame');
-const mkBack=mkPanel.querySelector('button');
-let mkReady=false,mkTrigger=null,mkBackWasVisible=false;
+let mkReady=false,mkBackWasVisible=false;
 const mkNativeBack=window.Telegram?.WebApp?.BackButton;
 function sendWorkshopContext(){
   if(!mkReady||!mkPanel.open||location.origin==='null')return;
@@ -918,20 +915,22 @@ function sendWorkshopContext(){
 function closeWorkshop(){
   if(mkPanel.open)mkPanel.close();
 }
-function openWorkshop(trigger){
-  mkTrigger=trigger;
+window.addEventListener('message',event=>{
+  if(!mkPanel.open||event.source!==mkFrame.contentWindow||event.origin!==location.origin)return;
+  if(event.data==='close_mk'||event.data?.type==='close_mk')closeWorkshop();
+});
+function openWorkshop(){
   mkBackWasVisible=!!mkNativeBack?.isVisible;
   mkNativeBack?.onClick(closeWorkshop);mkNativeBack?.show();
   mkPanel.showModal();
   if(!mkFrame.hasAttribute('src'))mkFrame.setAttribute('src','./mk.html');
   sendWorkshopContext();
-  mkBack.focus();
+  mkFrame.focus();
 }
-mkBack.addEventListener('click',closeWorkshop);
 mkPanel.addEventListener('close',()=>{
   mkNativeBack?.offClick(closeWorkshop);
   if(!mkBackWasVisible)mkNativeBack?.hide();
-  if(mkTrigger?.isConnected)mkTrigger.focus({preventScroll:true});
+  go('home');
 });
 mkFrame.addEventListener('load',()=>{
   mkReady=false;
@@ -941,6 +940,11 @@ mkFrame.addEventListener('load',()=>{
   const innerBack=doc.querySelector('#mkHomeReturn');
   if(!innerBack){
     mkPanel.querySelector('[role=status]').textContent='Мастерская не открылась. Проверьте, что файл mk.html лежит рядом с index.html.';
+    const retryBack=document.createElement('button');
+    retryBack.type='button';
+    retryBack.textContent='Вернуться на обзор';
+    retryBack.addEventListener('click',closeWorkshop);
+    mkPanel.querySelector('[role=status]').append(' ',retryBack);
     return;
   }
   mkPanel.querySelector('[role=status]').textContent='';
