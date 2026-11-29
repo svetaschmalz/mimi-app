@@ -62,7 +62,7 @@ html, body {
 #mk-panel:not([open]){display:none}#mk-panel[open]{display:flex;flex-direction:column}
 #mk-panel [role=status]:empty{display:none}#mk-panel [role=status]{margin:10px 14px}
 #mk-panel .mk-content{flex:1;min-height:0}#mk-frame{display:block}
-</style></head><body><aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><span>Маленькие шаги. Своё большое дело.</span><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Данные сохраняются в этом браузере. Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><script>
+</style><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><span>Маленькие шаги. Своё большое дело.</span><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer><button type="button" id="business-sync" aria-live="polite" style="color:inherit;font:inherit;padding:.3em .6em;border:1px solid #ddd1ca;border-radius:1em">На устройстве</button> Данные сохраняются в этом браузере. Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   window.Telegram.WebApp.expand();
@@ -77,7 +77,7 @@ let db;try{db=JSON.parse(localStorage.getItem(storageKey))}catch{}db=db||{orders
 let page='home',filter='Все',period='month',mode='physical',calcDraft={};
 const titles={home:['⌂','Обзор'],orders:['▤','Заказы'],expenses:['↗','Расходы'],calc:['⊞','Цена'],ideas:['✧','Контент'],notes:['▧','Заметки'],yarn:['◉','Склад пряжи'],settings:['☰','Ещё']};
 const statuses={orders:['Новый','В работе','Готов','Передан','Отменён'],expenses:['Оплачен','Запланирован'],ideas:['Идея','В работе','Опубликовано'],notes:['Активная','В архиве'],tasks:['Предстоит','Готово']};
-function persist(){try{localStorage.setItem(storageKey,JSON.stringify(db));return true}catch{alert('Не удалось сохранить данные. Сделайте резервную копию в разделе «Ещё».');return false}}
+function persist(){try{storeBusinessValue(storageKey,JSON.stringify(db));return true}catch{alert('Не удалось сохранить данные. Сделайте резервную копию в разделе «Ещё».');return false}}
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',2500)}
 function go(p){page=p;filter='Все';render();window.scrollTo(0,0)}
 function heading(t,s,button=''){return `<div class="heading"><div><h1>${t}</h1><div class="subtitle">${s}</div></div>${button}</div>`}
@@ -160,7 +160,7 @@ function mountWorkTimer(form, orderId) {
     try{fn();}catch{q('[data-message]').textContent='Не удалось прочитать или сохранить таймер на устройстве.';}
   }
   select.onchange=()=>guarded(()=>{
-    selected=select.value;localStorage.setItem(lastKey,selected);
+    selected=select.value;storeBusinessValue(lastKey,selected);
     q('[data-message]').textContent='';refresh();if(selected==='new')name.focus();
   });
   box.onclick=e=>guarded(()=>{
@@ -170,8 +170,8 @@ function mountWorkTimer(form, orderId) {
     if(button.hasAttribute('data-add')){
       const title=name.value.trim();if(!title){name.focus();return;}
       const id='project:'+crypto.randomUUID();
-      localStorage.setItem(prefix+id,JSON.stringify({title,startTime:null,accumulatedSeconds:0}));
-      localStorage.setItem(lastKey,id);fill(id);name.value='';refresh();return;
+      storeBusinessValue(prefix+id,JSON.stringify({title,startTime:null,accumulatedSeconds:0}));
+      storeBusinessValue(lastKey,id);fill(id);name.value='';refresh();return;
     }
     const r=read(selected),seconds=elapsed(r);
     if(button.hasAttribute('data-price')){
@@ -191,7 +191,7 @@ function mountWorkTimer(form, orderId) {
       r.accumulatedSeconds=0;r.startTime=null;
     }
     r.title=select.selectedOptions[0].text;
-    localStorage.setItem(prefix+selected,JSON.stringify(r));localStorage.setItem(lastKey,selected);refresh();
+    storeBusinessValue(prefix+selected,JSON.stringify(r));storeBusinessValue(lastKey,selected);refresh();
   });
   name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q('[data-add]').click();}};
   function tick(){
@@ -524,7 +524,7 @@ const qty = n => n.toLocaleString('ru-RU',{maximumFractionDigits:6});
 const stock = () => db.yarn || [];
 const yarnLabel = y => y.name + (y.color ? ' ('+y.color+')' : '');
 function commit(next) {
-  try { localStorage.setItem(storageKey, JSON.stringify(next)); }
+  try { storeBusinessValue(storageKey, JSON.stringify(next)); }
   catch { alert('Не удалось сохранить. Возможно, память заполнена. Попробуйте сохранить без фото.'); return false; }
   db = next;
   return true;
@@ -804,7 +804,7 @@ async function restore(file){if(!file)return;try{let v=JSON.parse(await file.tex
   }
   function save(){
     if(!pdf)return;
-    try{localStorage.setItem(key,JSON.stringify(state));}catch{status.textContent='Память устройства недоступна. Прогресс сохранится только до закрытия.';}
+    try{storeBusinessValue(key,JSON.stringify(state));}catch{status.textContent='Память устройства недоступна. Прогресс сохранится только до закрытия.';}
   }
   function mark(){
     line.hidden=!ready||!state.show;
@@ -909,7 +909,7 @@ function sendWorkshopContext(){
   mkFrame.contentWindow.postMessage({
     type:'little-business:context',
     user:window.Telegram?.WebApp?.initDataUnsafe?.user??null,
-    tariff:db.tariff??null
+    tariff:cloudMeta.tariff??null
   },location.origin);
 }
 function closeWorkshop(){
@@ -962,6 +962,115 @@ mkFrame.addEventListener('load',()=>{
   mkReady=true;sendWorkshopContext();
 });
 
+// Локальные записи остаются доступными, пока облако отвечает.
+const cloudId=String(telegramId??'test_user');
+const cloudMetaKey=storageKey+':cloud-v1';
+let cloudMeta={revision:null,dirty:false,tariff:null};
+try{Object.assign(cloudMeta,JSON.parse(localStorage.getItem(cloudMetaKey))||{});}catch{}
+const syncBadge=document.getElementById('business-sync');
+let client,cloudTimer,cloudBusy=false,cloudLoaded=false,cloudConflict=false,changes=0;
+function cloudStatus(text){syncBadge.textContent=text;}
+function saveCloudMeta(){localStorage.setItem(cloudMetaKey,JSON.stringify(cloudMeta));}
+function scheduleCloud(delay=1000){clearTimeout(cloudTimer);cloudTimer=setTimeout(syncCloud,delay);}
+function storeBusinessValue(key,value){
+  localStorage.setItem(key,value);
+  changes++;cloudMeta.dirty=true;saveCloudMeta();
+  if(!cloudConflict){cloudStatus('⏳ Сохраняю…');scheduleCloud();}
+}
+function isExtra(s){return s===':last-work-timer'||s.startsWith(':work-timer:')||s.startsWith(':pdf-reader:');}
+function extras(){
+  const result={};
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key?.startsWith(storageKey)&&isExtra(key.slice(storageKey.length)))result[key.slice(storageKey.length)]=localStorage.getItem(key);
+  }
+  return result;
+}
+function snapshot(){const data={...db};delete data.tariff;return {db:data,extras:extras()};}
+function unpack(state){
+  const data=state?.db??state;
+  if(!data||!['orders','expenses','ideas','notes','tasks','templates'].every(k=>Array.isArray(data[k])))throw Error('format');
+  const extra=state?.extras??{};
+  if(Object.entries(extra).some(([key,value])=>!isExtra(key)||typeof value!=='string'))throw Error('format');
+  return {db:data,extras:extra};
+}
+function restoreCloud(state){
+  const restored=unpack(state);
+  for(const [k,v] of Object.entries(restored.extras))localStorage.setItem(storageKey+k,v);
+  for(const k of Object.keys(extras()))if(!(k in restored.extras))localStorage.removeItem(storageKey+k);
+  localStorage.setItem(storageKey,JSON.stringify(restored.db));
+  db=restored.db;render();
+}
+async function cloudRequest(state=null,revision=null){
+  if(!client)client=window.supabase.createClient('https://ttclenylmmdwlmqrghae.supabase.co',
+    'sb_publishable_mkvvWhDDKRKM8eoMxVS3YA_8mJk9hiW',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const raw=telegram?.initData;
+  let secret=null;
+  if(!raw){
+    if(telegramId!=null||telegram?.platform&&telegram.platform!=='unknown')throw Error('reopen_telegram');
+    const key=storageKey+':browser-secret';
+    secret=localStorage.getItem(key);
+    if(!secret){
+      secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+      localStorage.setItem(key,secret);
+    }
+  }
+  const {data,error}=await client.rpc('business_sync',{identity_data:raw?Object.fromEntries(new URLSearchParams(raw)):null,
+    user_key:cloudId,browser_secret:secret,expected_revision:revision,new_state:state});
+  if(error)throw error;
+  if(!data||(!data.conflict&&!Number.isSafeInteger(data.revision)))throw Error('response');
+  return data;
+}
+function setConflict(){cloudConflict=true;cloudLoaded=false;cloudStatus('⚠ Две версии · выбрать');}
+async function syncCloud(choice=null){
+  clearTimeout(cloudTimer);
+  if(cloudBusy||cloudConflict&&!choice)return;
+  cloudBusy=true;
+  try{
+    cloudStatus('⏳ Синхронизация…');
+    if(!cloudLoaded){
+      const remote=await cloudRequest();
+      const hasLocal=!!localStorage.getItem(storageKey)||Object.keys(extras()).length>0;
+      cloudMeta.tariff=remote.tariff;
+      sendWorkshopContext();
+      if(remote.state!=null){
+        const differs=JSON.stringify(unpack(remote.state))!==JSON.stringify(snapshot());
+        const divergent=differs&&((cloudMeta.revision===null&&hasLocal)||(cloudMeta.dirty&&remote.revision!==cloudMeta.revision));
+        if(divergent&&!choice){setConflict();return;}
+        if(choice==='cloud'||(!cloudMeta.dirty&&choice!=='local')){
+          if(differs&&document.querySelector('dialog[open]')){cloudStatus('Обновлю после закрытия окна');scheduleCloud(1200);return;}
+          if(differs)restoreCloud(remote.state);
+          cloudMeta.dirty=false;
+        }
+      }else cloudMeta.dirty=true;
+      cloudConflict=false;cloudMeta.revision=remote.revision;saveCloudMeta();cloudLoaded=true;
+    }
+    if(cloudMeta.dirty){
+      const version=changes;
+      const reply=await cloudRequest(snapshot(),cloudMeta.revision);
+      if(reply.conflict){cloudLoaded=false;scheduleCloud(0);return;}
+      cloudMeta.revision=reply.revision;cloudMeta.tariff=reply.tariff;
+      cloudMeta.dirty=version!==changes;saveCloudMeta();sendWorkshopContext();
+    }
+    cloudStatus(cloudMeta.dirty?'⏳ Сохраняю…':'☁️ Сохранено');
+    if(cloudMeta.dirty)scheduleCloud();
+  }catch(e){
+    cloudStatus(String(e.message).includes('reopen_telegram')?'Откройте приложение заново в Telegram':'На устройстве · повторить');
+    cloudLoaded=false;scheduleCloud(30000);
+  }finally{cloudBusy=false;}
+}
+syncBadge.onclick=()=>{
+  if(!cloudConflict){scheduleCloud(0);return;}
+  const choice=prompt('Есть две версии данных. Введите 1, чтобы взять облачную, или 2, чтобы сохранить эту версию с устройства. Отмена оставит обе версии.');
+  if(choice==='1'||choice==='2')syncCloud(choice==='1'?'cloud':'local');
+};
+window.addEventListener('online',()=>scheduleCloud(0));
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){cloudLoaded=false;scheduleCloud(0);}
+  else if(cloudMeta.dirty)scheduleCloud(0);
+});
+window.addEventListener('pageshow',()=>scheduleCloud(0));
+scheduleCloud(0);
 render();
 
 </script><dialog id="story-dialog" aria-labelledby="story-title"><h2 id="story-title">Мои вязальные итоги</h2>
