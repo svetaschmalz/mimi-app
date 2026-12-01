@@ -27,9 +27,9 @@
  .workspace{padding:15px 14px 104px;width:100%;overflow:clip}
  .top{margin:0 0 20px;display:block}
  .top .eyebrow{font-size:10px;margin-bottom:10px}
- .top-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .top-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .top-actions .btn{min-height:43px;white-space:normal;line-height:1.3;font-size:12px;padding:9px 7px}
- .top-actions #newProjectBtn{grid-column:1 / -1}
+ .top-actions #newProjectBtn{grid-column:auto}
  .page-title{font-size:29px;line-height:1.12;margin-bottom:10px}
  .lead{font-size:13px;line-height:1.55;margin-bottom:16px}
  .columns{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -72,7 +72,7 @@
 /* BO GATTI 1.7 — экран продолжения и индикатор автосохранения */
 .save-indicator{align-self:center;padding:9px 10px;font-size:11px;color:#66735f;background:#f1f4ed;border-radius:8px;max-width:100%;white-space:nowrap}.save-indicator.error{background:#fff0ec;color:#9c4939}.save-indicator.pending{background:#fff8e8;color:#806b43}
 .home-card{width:min(760px,100%);background:#f7f3ed;border-radius:19px;padding:31px;box-shadow:0 30px 90px #251d172b;margin:0 auto}.home-kicker{color:#87947e;letter-spacing:.18em;font-size:11px;font-weight:700}.home-projects{display:grid;gap:12px;margin:24px 0}.home-project{display:flex;align-items:center;gap:14px;background:#fffdf9;border:1px solid #e6dfd5;padding:13px;border-radius:14px}.home-cover{flex:0 0 74px;width:74px;height:89px;border-radius:7px;background:#eae7df;object-fit:cover;display:grid;place-items:center;font:italic 12px Georgia,serif;text-align:center;color:#888176}.home-project-detail{flex:1;min-width:0}.home-project-detail h3{font:normal 20px Georgia,serif;margin:0 0 7px;overflow-wrap:anywhere}.home-project-detail p{font-size:11px;color:#82796f;margin:0 0 5px}.home-project button{flex-shrink:0}.home-actions{display:flex;gap:9px;flex-wrap:wrap}.home-warning{font-size:12px;color:#85776d;line-height:1.55;border-top:1px solid #e6dfd4;padding-top:15px;margin-top:22px}.home-empty{padding:26px;text-align:center;border:1px dashed #d0c8ba;border-radius:12px;background:#fffdf9;color:#756d64}
-@media(max-width:720px){.home-card{border-radius:0;min-height:100vh;padding:26px 17px}.home-project{flex-wrap:wrap}.home-project button{width:100%}.home-cover{flex-basis:67px;width:67px;height:76px}.home-actions{display:grid}.save-indicator{order:4;width:100%;text-align:center}.top-actions{width:100%}.top-actions .btn{flex:1}}
+@media(max-width:720px){.home-card{border-radius:0;min-height:100vh;padding:26px 17px}.home-project{flex-wrap:wrap}.home-project button{width:100%}.home-cover{flex-basis:67px;width:67px;height:76px}.home-actions{display:grid}.save-indicator{order:initial;width:100%;text-align:center}.top-actions{width:100%}.top-actions .btn{flex:initial}}
 @media print{#projectsHome,.save-indicator{display:none!important}}
 
 /* BO GATTI 1.7: выбор режима и импорт авторских материалов */
@@ -253,7 +253,7 @@ body{background:var(--cream);color:var(--ink);font-family:Arial,'Helvetica Neue'
 .mk-sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.mk-sheet-head h2{font:normal 30px Georgia,serif;margin:8px 0 12px}
 .mk-sheet-help{font-size:13px;color:#80766f;line-height:1.55;margin:9px 0 16px}.mk-sheet-actions{display:grid;grid-template-columns:1fr;gap:10px}
 .mk-sheet-actions .btn{width:100%;min-height:48px;text-align:center;border-radius:13px;font-size:14px}.mk-pdf-status{padding:12px;background:#f4f1e9;border-radius:11px;color:#645b54;margin:10px 0 14px;line-height:1.5}
-.mk-more-bottom{display:none!important}.mk-pdf-canvas-stage{position:fixed;left:-20000px;top:0;width:794px;z-index:-1;pointer-events:none;opacity:1;background:white}
+.mk-more-bottom{display:none!important}.mk-pdf-canvas-stage{position:fixed;left:0;top:0;width:794px;z-index:0;pointer-events:none;opacity:1;background:white}
 .mk-pdf-canvas-stage .doc{max-width:none;width:794px;min-height:0;padding:40px 58px;box-shadow:none;background:white;overflow:visible}
 .mk-pdf-canvas-stage .doc .print-watermark{display:none!important}
 .mk-pdf-canvas-stage .doc .print-cover{padding:0!important;margin:0!important;min-height:0;display:block;page-break-after:always;break-after:page}
@@ -265,8 +265,15 @@ body{background:var(--cream);color:var(--ink);font-family:Arial,'Helvetica Neue'
 .mobile-stepbar{gap:7px}.mobile-stepbar button{font-size:12px;min-width:0}.mobile-stepbar .mobile-position{min-width:33px}
 .mk-sheet-overlay{padding:0;align-items:flex-end}.mk-sheet-panel{border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}}
 @media print{.mk-sheet-overlay,.mk-pdf-canvas-stage{display:none!important}}
+
+/* BO GATTI 3.0.7: четыре основных действия в сетке 2×2 */
+.top-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,720px)}
+.top-actions #projectsBtn,.top-actions #newProjectBtn,.top-actions #saveBtn,.top-actions #printBtn{grid-column:auto;min-width:0;min-height:50px;border-radius:13px;font-size:14px;line-height:1.35;padding:12px 10px}
+.top-actions #saveIndicator{grid-column:1 / -1;justify-self:start;order:initial;width:auto;max-width:100%;padding:8px 11px}
+.top-actions #mkMoreTop{grid-column:1/-1;justify-self:start;min-height:38px}
+@media (max-width:720px){.top-actions{width:100%}.top-actions #projectsBtn,.top-actions #newProjectBtn,.top-actions #saveBtn,.top-actions #printBtn{font-size:13px}.top-actions #mkMoreTop{display:none!important}}
 </style></head><body>
-<div class="shell"><aside class="sidebar"><div class="mk-brand-row"><div class="brand">BO GATTI</div><button class="btn mk-home-return" id="mkHomeReturn" type="button">← В Мой маленький бизнес</button></div><div class="subtitle">Мастерская МК · версия 3.0.6</div><nav class="nav" id="nav"></nav><div class="smallnote">Ваши расчёты остаются вашими.<br>Этот редактор не придумывает технологию вязания.</div></aside><main class="workspace"><div class="top"><div class="top-heading"><div class="eyebrow">Редактор авторских мастер-классов</div></div><div class="top-actions"><button class="btn" id="projectsBtn">⌂ Мои проекты</button><button class="btn" id="newProjectBtn">＋ Новый МК</button><span id="saveIndicator" class="save-indicator" role="status">● Подготовка сохранения</span><button class="btn" id="saveBtn" type="button">✓ Сохранить проект</button><button class="btn" id="loadBtn">↑ Открыть проект</button><button class="btn primary" id="printBtn">↗ Скачать PDF</button><button class="btn" id="mkMoreTop" type="button">⋯ Ещё</button></div></div><div id="materialsQuick"><button class="btn mk-home-return" id="openMaterialsQuick" type="button">＋ Мои материалы · фото, голос, записи</button></div><div id="screen"></div></main></div><div class="mobile-stepbar" id="mobileStepbar" aria-label="Переход по разделам"><button class="btn" id="mobilePrev">← Назад</button><span class="mobile-position" id="mobilePosition">1 / 7</span><button class="btn primary" id="mobileNext">Далее →</button><button class="btn mk-more-bottom" id="mkMoreBottom" type="button">⋯ Ещё</button></div><div id="projectsHome" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="homeHeading"><div class="home-card"><div class="mk-overlay-heading"><div class="home-kicker">BO GATTI · МАСТЕРСКАЯ МК</div><button class="btn mk-home-return mk-overlay-return" id="mkProjectsReturn" type="button">← В Мой маленький бизнес</button></div><h1 class="start-title" id="homeHeading">Мои проекты</h1><p class="start-intro">Продолжайте оформление с того места, где остановились. Изменения сохраняются автоматически на устройстве. При запуске внутри Telegram ваши проекты смогут синхронизироваться через Supabase через защищённую функцию Supabase.</p><div id="cloudHomeBar" class="cloud-account"><div class="cloud-meta">Проверяем подключение к защищённому облаку…</div><button class="btn" type="button" id="cloudHomeAction" style="margin-top:9px">Проверить синхронизацию</button></div><div id="homeProjects" class="home-projects"></div><div class="home-actions"><button type="button" class="btn primary" id="homeNew">＋ Создать новый мастер-класс</button><button type="button" class="btn" id="homeClose">Вернуться в редактор</button></div><p class="home-warning">Пока не появится статус «☁️ Черновик сохранён», локальное сохранение не является облачной копией. Не удаляйте данные браузера и регулярно скачивайте резервную копию проекта. На другом устройстве эти проекты пока не появятся.</p></div></div><div id="newStart" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="startHeading">
+<div class="shell"><aside class="sidebar"><div class="mk-brand-row"><div class="brand">BO GATTI</div><button class="btn mk-home-return" id="mkHomeReturn" type="button">← В Мой маленький бизнес</button></div><div class="subtitle">Мастерская МК · версия 3.0.7</div><nav class="nav" id="nav"></nav><div class="smallnote">Ваши расчёты остаются вашими.<br>Этот редактор не придумывает технологию вязания.</div></aside><main class="workspace"><div class="top"><div class="top-heading"><div class="eyebrow">Редактор авторских мастер-классов</div></div><div class="top-actions"><button class="btn" id="projectsBtn">⌂ Мои проекты</button><button class="btn" id="newProjectBtn">＋ Новый МК</button><button class="btn" id="saveBtn" type="button">✓ Сохранить проект</button><button class="btn primary" id="printBtn">↗ Скачать PDF</button><span id="saveIndicator" class="save-indicator" role="status">● Подготовка сохранения</span><button class="btn" id="mkMoreTop" type="button">⋯ Ещё</button></div></div><div id="materialsQuick"><button class="btn mk-home-return" id="openMaterialsQuick" type="button">＋ Мои материалы · фото, голос, записи</button></div><div id="screen"></div></main></div><div class="mobile-stepbar" id="mobileStepbar" aria-label="Переход по разделам"><button class="btn" id="mobilePrev">← Назад</button><span class="mobile-position" id="mobilePosition">1 / 7</span><button class="btn primary" id="mobileNext">Далее →</button><button class="btn mk-more-bottom" id="mkMoreBottom" type="button">⋯ Ещё</button></div><div id="projectsHome" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="homeHeading"><div class="home-card"><div class="mk-overlay-heading"><div class="home-kicker">BO GATTI · МАСТЕРСКАЯ МК</div><button class="btn mk-home-return mk-overlay-return" id="mkProjectsReturn" type="button">← В Мой маленький бизнес</button></div><h1 class="start-title" id="homeHeading">Мои проекты</h1><p class="start-intro">Продолжайте оформление с того места, где остановились. Изменения сохраняются автоматически на устройстве. При запуске внутри Telegram ваши проекты смогут синхронизироваться через Supabase через защищённую функцию Supabase.</p><div id="cloudHomeBar" class="cloud-account"><div class="cloud-meta">Проверяем подключение к защищённому облаку…</div><button class="btn" type="button" id="cloudHomeAction" style="margin-top:9px">Проверить синхронизацию</button></div><div id="homeProjects" class="home-projects"></div><div class="home-actions"><button type="button" class="btn primary" id="homeNew">＋ Создать новый мастер-класс</button><button type="button" class="btn" id="homeClose">Вернуться в редактор</button></div><p class="home-warning">Пока не появится статус «☁️ Черновик сохранён», локальное сохранение не является облачной копией. Не удаляйте данные браузера и регулярно скачивайте резервную копию проекта. На другом устройстве эти проекты пока не появятся.</p></div></div><div id="newStart" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="startHeading">
 <div class="start-card">
  <div class="mk-overlay-heading"><button class="btn mk-home-return mk-overlay-return" id="mkStartReturn" type="button">← В Мой маленький бизнес</button></div><div class="start-top"><div><div class="start-kicker">BO GATTI · Мастерская МК</div><h1 class="start-title" id="startHeading">Создать новый мастер-класс</h1><p class="start-intro">Начните с названия и фотографии изделия. Все мерки, схемы и расчёты можно будет добавить позже, а оформление изменить в любой момент.</p></div><button type="button" class="start-close" id="startX" aria-label="Закрыть">×</button></div>
  <h2 class="mode-heading">Как хотите начать?</h2>
@@ -320,7 +327,7 @@ body{background:var(--cream);color:var(--ink);font-family:Arial,'Helvetica Neue'
 <div id="mkMoreDialog" class="mk-sheet-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mkMoreHeading">
  <div class="mk-sheet-panel"><div class="mk-sheet-head"><div><div class="home-kicker">BO GATTI · МАСТЕРСКАЯ МК</div><h2 id="mkMoreHeading">Ещё</h2></div><button class="btn" id="mkMoreClose" type="button" aria-label="Закрыть">✕</button></div>
  <p class="mk-sheet-help">Настройки сохранения и резервные копии проекта.</p>
- <div class="mk-sheet-actions"><button class="btn" id="cloudTopButton" type="button">☁️ Облачное сохранение</button><button class="btn" id="backupBtn" type="button">↓ Резервная копия</button></div>
+ <div class="mk-sheet-actions"><button class="btn" id="cloudTopButton" type="button">☁️ Облачное сохранение</button><button class="btn" id="backupBtn" type="button">↓ Резервная копия</button><button class="btn" id="loadBtn" type="button">↑ Открыть проект из файла</button></div>
  <p class="mk-sheet-help">Черновики сохраняются автоматически. Резервная копия — отдельный JSON-файл для восстановления проекта.</p></div>
 </div>
 <div id="mkPdfDialog" class="mk-sheet-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mkPdfHeading">
@@ -938,7 +945,7 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
 })();
 </script>
 <script>
-/* BO GATTI v3.0.6: меню «Ещё» и автономный PDF-экспорт без навигации iframe */
+/* BO GATTI v3.0.7: меню «Ещё» и автономный PDF-экспорт без навигации iframe */
 (()=>{'use strict';
  const more=document.getElementById('mkMoreDialog');
  const pdfDialog=document.getElementById('mkPdfDialog');
@@ -948,7 +955,7 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
  document.getElementById('mkMoreBottom').addEventListener('click',showMore);
  document.getElementById('mkMoreClose').addEventListener('click',closeMore);
  more.addEventListener('click',e=>{if(e.target===more)closeMore()});
- for(const id of ['cloudTopButton','backupBtn'])document.getElementById(id).addEventListener('click',closeMore);
+ for(const id of ['cloudTopButton','backupBtn','loadBtn'])document.getElementById(id).addEventListener('click',closeMore);
  document.getElementById('mkPdfClose').addEventListener('click',()=>pdfDialog.classList.add('hidden'));
  pdfDialog.addEventListener('click',e=>{if(e.target===pdfDialog)pdfDialog.classList.add('hidden')});
  const status=document.getElementById('mkPdfStatus'),share=document.getElementById('mkPdfShare'),open=document.getElementById('mkPdfOpen');
@@ -991,18 +998,39 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
    await Promise.all([...stage.querySelectorAll('img')].map(imageLoaded));
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
    const element=stage.querySelector('.doc');if(!element)throw new Error('Не удалось создать макет PDF');
-   // A4 PDF, без навигации по blob URL внутри iframe Telegram.
-   const worker=window.html2pdf().set({
+   // Экспорт сначала с безопасными настройками страницы, затем с упрощённой версткой.
+   const pdfOptions={
     margin:[10,9,19,9],
     filename:baseName(),
-    image:{type:'jpeg',quality:.96},
-    html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',windowWidth:1200,scrollY:0},
+    image:{type:'jpeg',quality:.94},
+    html2canvas:{scale:1.65,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',windowWidth:794,scrollX:0,scrollY:0,logging:false},
     jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
-    pagebreak:{mode:['css','legacy'],before:'.pagebreak',avoid:['.step','figure','tr']}
-   }).from(element).toPdf();
-   const pdf=await worker.get('pdf');
+    pagebreak:{mode:['css','legacy'],before:'.pagebreak'}
+   };
+   let pdf,primaryError=null;
+   try{
+     const worker=window.html2pdf().set(pdfOptions).from(element);
+     await worker.toPdf();
+     pdf=await worker.get('pdf');
+   }catch(firstError){
+     primaryError=firstError;
+     // Второй способ: без CSS-разрывов; текст, фото и обложка остаются в макете.
+     stage.style.width='794px';
+     element.style.width='794px';
+     element.querySelectorAll('.pagebreak,.print-cover').forEach(node=>{
+       node.style.breakBefore='auto';node.style.breakAfter='auto';node.style.pageBreakBefore='auto';node.style.pageBreakAfter='auto';
+     });
+     try{
+       const worker=window.html2pdf().set({...pdfOptions,pagebreak:{mode:[]},html2canvas:{...pdfOptions.html2canvas,scale:1.1}}).from(element);
+       await worker.toPdf();
+       pdf=await worker.get('pdf');
+     }catch(fallbackError){
+       throw new Error('Основной способ: '+(firstError?.message||String(firstError))+'; повторная попытка: '+(fallbackError?.message||String(fallbackError)));
+     }
+   }
+   if(!pdf||typeof pdf.output!=='function')throw new Error('Библиотека не вернула PDF-документ');
    const wmark=element.querySelector('.print-watermark')?.textContent?.trim()||'';
-   watermark(pdf,wmark);
+   try{watermark(pdf,wmark);}catch(wErr){console.warn('Не удалось добавить водяной знак:',wErr);}
    const blob=pdf.output('blob');
    if(!blob || blob.size<1000)throw new Error('Получился пустой PDF');
    pdfFile=new File([blob],baseName(),{type:'application/pdf'});
