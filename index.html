@@ -912,11 +912,19 @@ function sendWorkshopContext(){
     tariff:cloudMeta.tariff??null
   },location.origin);
 }
+function sendWorkshopInitData(type){
+  if(location.origin==='null'||!mkFrame.contentWindow)return;
+  const initData=window.Telegram?.WebApp?.initData||'';
+  mkFrame.contentWindow.postMessage({type,initData},location.origin);
+}
 function closeWorkshop(){
   if(mkPanel.open)mkPanel.close();
 }
 window.addEventListener('message',event=>{
-  if(!mkPanel.open||event.source!==mkFrame.contentWindow||event.origin!==location.origin)return;
+  if(event.source!==mkFrame.contentWindow||event.origin!==location.origin)return;
+  if(event.data?.type==='request_tg_init_data')return sendWorkshopInitData('tg_init_data');
+  if(event.data?.type==='mk_request_telegram_init_data')return sendWorkshopInitData('mk_telegram_init_data');
+  if(!mkPanel.open)return;
   if(event.data==='close_mk'||event.data?.type==='close_mk')closeWorkshop();
 });
 function openWorkshop(){
@@ -933,6 +941,10 @@ mkPanel.addEventListener('close',()=>{
   go('home');
 });
 mkFrame.addEventListener('load',()=>{
+  if(mkFrame.hasAttribute('src')){
+    sendWorkshopInitData('tg_init_data');
+    sendWorkshopInitData('mk_telegram_init_data');
+  }
   mkReady=false;
   const child=mkFrame.contentWindow,doc=mkFrame.contentDocument;
   if(!doc)return;
