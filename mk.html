@@ -1058,7 +1058,8 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
   let stage=null;
   try{
    if(typeof window.bogattiPdfHtml!=='function')throw new Error('Редактор ещё не готов. Откройте проект и повторите.');
-   await ensureLibrary();
+   // In a nested Telegram WebView, avoid html2pdf Worker and its temporary iframe.
+   if(window.parent===window)await ensureLibrary();
    stage=document.createElement('div');stage.className='mk-pdf-canvas-stage';stage.innerHTML=window.bogattiPdfHtml();document.body.appendChild(stage);
    await Promise.all([...stage.querySelectorAll('img')].map(imageLoaded));
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -1075,9 +1076,14 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
    let pdf;
    let firstError;
    try{
-     const worker=window.html2pdf().set(pdfOptions).from(element);
-     await worker.toPdf();
-     pdf=await worker.get('pdf');
+     if(window.parent!==window){
+       // Generate the PDF directly from canvases instead of html2pdf iframe navigation.
+       pdf=await renderPdfIndependently(stage);
+     }else{
+       const worker=window.html2pdf().set(pdfOptions).from(element);
+       await worker.toPdf();
+       pdf=await worker.get('pdf');
+     }
    }catch(error){
      firstError=error;
      status.textContent='Основная сборка не удалась. Пробуем другой способ создания PDF…';
@@ -1096,12 +1102,23 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
    pdfFile=new File([blob],baseName(),{type:'application/pdf'});
    pdfUrl=URL.createObjectURL(blob);
    status.textContent='PDF готов ('+(blob.size/1024/1024).toFixed(1)+' МБ). Выберите, куда его сохранить.';
-   share.classList.remove('hidden');open.classList.remove('hidden');
+   if(window.parent!==window && window.location.origin!=='null'){
+     // Blob is structured-cloned to the main app. No navigation of the editor iframe.
+     window.parent.postMessage({type:'mk_pdf_ready',blob,filename:pdfFile.name},window.location.origin);
+     status.textContent='PDF готов. Открылось меню сохранения в основном приложении.';
+   }else{
+     share.classList.remove('hidden');open.classList.remove('hidden');
+   }
   }catch(err){console.error('BO GATTI PDF:',err);status.textContent='Не удалось создать PDF: '+(err.message||'ошибка генерации')+'. Можно попробовать «Печать в браузере».';}
   finally{stage?.remove();busy=false;}
  };
  share.addEventListener('click',async()=>{
   if(!pdfFile)return;
+  if(window.parent!==window&&window.location.origin!=='null'){
+    window.parent.postMessage({type:'mk_pdf_ready',blob:pdfFile,filename:pdfFile.name},window.location.origin);
+    status.textContent='Открылось меню сохранения PDF в основном приложении.';
+    return;
+  }
   try{
    if(typeof navigator.share==='function' && (!navigator.canShare||navigator.canShare({files:[pdfFile]}))){
     await navigator.share({files:[pdfFile],title:'Мастер-класс BO GATTI'});
@@ -1113,6 +1130,11 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
  });
  open.addEventListener('click',()=>{
   if(!pdfUrl)return;
+  if(window.parent!==window&&window.location.origin!=='null'){
+    window.parent.postMessage({type:'mk_pdf_ready',blob:pdfFile,filename:pdfFile.name},window.location.origin);
+    status.textContent='Открылось меню сохранения PDF в основном приложении.';
+    return;
+  }
   // В iOS приложение внутри iframe может запрещать скачивание, но не подменяем текущий экран JSON/Blob.
   const a=document.createElement('a');a.href=pdfUrl;a.download=pdfFile?.name||'BO_GATTI_МК.pdf';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
   status.textContent='Если Telegram не открыл PDF, воспользуйтесь кнопкой «Поделиться / Сохранить PDF» или откройте мастерскую в Safari.';
