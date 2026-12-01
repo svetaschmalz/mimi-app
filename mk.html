@@ -333,8 +333,8 @@ body{background:var(--cream);color:var(--ink);font-family:Arial,'Helvetica Neue'
 <div id="mkPdfDialog" class="mk-sheet-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mkPdfHeading">
  <div class="mk-sheet-panel"><div class="mk-sheet-head"><div><div class="home-kicker">BO GATTI · МАСТЕРСКАЯ МК</div><h2 id="mkPdfHeading">Ваш PDF</h2></div><button class="btn" id="mkPdfClose" type="button" aria-label="Закрыть">✕</button></div>
  <div class="mk-pdf-status" id="mkPdfStatus" role="status">Подготовка документа…</div>
- <div class="mk-sheet-actions"><button class="btn primary hidden" id="mkPdfShare" type="button">↗ Поделиться / Сохранить PDF</button><button class="btn hidden" id="mkPdfOpen" type="button">↓ Открыть PDF</button><button class="btn" id="mkPdfPrint" type="button">Печать в браузере</button></div>
- <p class="mk-sheet-help" id="mkPdfHelp">В Telegram на iPhone используйте «Поделиться / Сохранить PDF», затем выберите «Сохранить в Файлы». На компьютере можно также распечатать документ.</p></div>
+ <div class="mk-sheet-actions"><button class="btn primary hidden" id="mkPdfShare" type="button">↗ Сохранить или отправить PDF</button><button class="btn hidden" id="mkPdfOpen" type="button">↓ Открыть PDF</button><button class="btn hidden" id="mkPdfPrint" type="button" style="display:none!important">Печать в браузере</button></div>
+ <p class="mk-sheet-help" id="mkPdfHelp">PDF сначала создаётся в приложении, но не сохраняется автоматически. Нажмите «Сохранить или отправить PDF», затем выберите «Сохранить в Файлы».</p></div>
 </div>
 <div id="printRoot" class="hidden"></div><input type="file" id="importFile" class="hidden" accept=".json,application/json"><div id="toast" class="toast hidden"></div>
 
@@ -959,6 +959,13 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
  document.getElementById('mkPdfClose').addEventListener('click',()=>pdfDialog.classList.add('hidden'));
  pdfDialog.addEventListener('click',e=>{if(e.target===pdfDialog)pdfDialog.classList.add('hidden')});
  const status=document.getElementById('mkPdfStatus'),share=document.getElementById('mkPdfShare'),open=document.getElementById('mkPdfOpen');
+ window.addEventListener('message',event=>{
+   if(event.source!==window.parent || event.origin!==window.location.origin)return;
+   if(event.data?.type==='mk_pdf_received'){
+     pdfDialog.classList.add('hidden');
+     status.textContent='PDF создан. Для сохранения используйте кнопку в основном приложении.';
+   }
+ });
  let pdfFile=null,pdfUrl=null,busy=false;
  const baseName=()=>{
    const title=(document.querySelector('#homeProjects .home-project h3')?.textContent||'').trim();
@@ -1105,18 +1112,19 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
    if(window.parent!==window && window.location.origin!=='null'){
      // Blob is structured-cloned to the main app. No navigation of the editor iframe.
      window.parent.postMessage({type:'mk_pdf_ready',blob,filename:pdfFile.name},window.location.origin);
-     status.textContent='PDF готов. Открылось меню сохранения в основном приложении.';
+     status.textContent='PDF подготовлен, ожидаем кнопку сохранения в основном приложении…';
+     share.classList.remove('hidden');open.classList.remove('hidden');
    }else{
      share.classList.remove('hidden');open.classList.remove('hidden');
    }
-  }catch(err){console.error('BO GATTI PDF:',err);status.textContent='Не удалось создать PDF: '+(err.message||'ошибка генерации')+'. Можно попробовать «Печать в браузере».';}
+  }catch(err){console.error('BO GATTI PDF:',err);status.textContent='Не удалось создать PDF: '+(err.message||'ошибка генерации')+'. Проверьте соединение и попробуйте ещё раз.';}
   finally{stage?.remove();busy=false;}
  };
  share.addEventListener('click',async()=>{
   if(!pdfFile)return;
   if(window.parent!==window&&window.location.origin!=='null'){
     window.parent.postMessage({type:'mk_pdf_ready',blob:pdfFile,filename:pdfFile.name},window.location.origin);
-    status.textContent='Открылось меню сохранения PDF в основном приложении.';
+    status.textContent='Ожидаем меню сохранения в основном приложении…';
     return;
   }
   try{
@@ -1132,7 +1140,7 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
   if(!pdfUrl)return;
   if(window.parent!==window&&window.location.origin!=='null'){
     window.parent.postMessage({type:'mk_pdf_ready',blob:pdfFile,filename:pdfFile.name},window.location.origin);
-    status.textContent='Открылось меню сохранения PDF в основном приложении.';
+    status.textContent='Ожидаем меню сохранения в основном приложении…';
     return;
   }
   // В iOS приложение внутри iframe может запрещать скачивание, но не подменяем текущий экран JSON/Blob.
