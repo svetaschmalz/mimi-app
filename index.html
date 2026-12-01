@@ -920,11 +920,45 @@ function sendWorkshopInitData(type){
 function closeWorkshop(){
   if(mkPanel.open)mkPanel.close();
 }
+// PDF is delivered to the main Telegram window, never opened as a page inside mk-frame.
+let mkPdfBlobUrl=null, mkPdfReceivedFile=null;
+function presentWorkshopPdf(blob, filename){
+  if(!(blob instanceof Blob)||blob.type!=='application/pdf'||blob.size<100||blob.size>45*1024*1024)return;
+  if(mkPdfBlobUrl)URL.revokeObjectURL(mkPdfBlobUrl);
+  mkPdfBlobUrl=URL.createObjectURL(blob);
+  const safeName=String(filename||'BO_GATTI_MK.pdf').replace(/[\\/:*?"<>|\x00-\x1f]/g,'').slice(0,100)||'BO_GATTI_MK.pdf';
+  mkPdfReceivedFile=new File([blob],safeName.endsWith('.pdf')?safeName:safeName+'.pdf',{type:'application/pdf'});
+  let dialog=document.getElementById('mk-pdf-host');
+  if(!dialog){
+    dialog=document.createElement('dialog');dialog.id='mk-pdf-host';
+    dialog.style.cssText='width:min(440px,92vw);max-width:92vw;border:0;border-radius:20px;padding:24px;background:#fffdfa;color:#332c29;box-shadow:0 12px 50px #332c2930';
+    dialog.innerHTML='<h2 style="font:30px Georgia,serif;margin:0 0 12px">Ваш PDF готов</h2><p style="line-height:1.55;color:#776b65">Документ создан. Для сохранения на iPhone нажмите «Поделиться PDF» и выберите «Сохранить в Файлы».</p><div style="display:grid;gap:10px"><button type="button" data-pdf-share class="btn">↗ Поделиться PDF</button><button type="button" data-pdf-download class="btn light">↓ Скачать / открыть файл</button><button type="button" data-pdf-close class="btn light">Вернуться к мастерской</button></div><p data-pdf-feedback role="status" style="font-size:12px;line-height:1.5;color:#776b65"></p>';
+    document.body.appendChild(dialog);
+    const notice=dialog.querySelector('[data-pdf-feedback]');
+    dialog.querySelector('[data-pdf-share]').addEventListener('click',async()=>{
+      if(!mkPdfReceivedFile)return;
+      try{
+        if(!navigator.share||(navigator.canShare&&!navigator.canShare({files:[mkPdfReceivedFile]}))){notice.textContent='Поделиться файлом здесь нельзя. Попробуйте «Скачать / открыть файл».';return;}
+        await navigator.share({files:[mkPdfReceivedFile],title:'Мастер-класс BO GATTI'});
+        notice.textContent='Выберите «Сохранить в Файлы», если хотите сохранить PDF.';
+      }catch(e){if(e?.name!=='AbortError')notice.textContent='Telegram не открыл меню файлов. Попробуйте кнопку скачивания или откройте приложение в Safari.';}
+    });
+    dialog.querySelector('[data-pdf-download]').addEventListener('click',()=>{
+      if(!mkPdfBlobUrl||!mkPdfReceivedFile)return;
+      const a=document.createElement('a');a.href=mkPdfBlobUrl;a.download=mkPdfReceivedFile.name;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+      notice.textContent='Если Telegram не сохранил файл, используйте «Поделиться PDF» или откройте приложение в Safari.';
+    });
+    dialog.querySelector('[data-pdf-close]').addEventListener('click',()=>dialog.close());
+  }
+  dialog.querySelector('[data-pdf-feedback]').textContent='';
+  if(!dialog.open)dialog.showModal();
+}
 window.addEventListener('message',event=>{
   if(event.source!==mkFrame.contentWindow||event.origin!==location.origin)return;
   if(event.data?.type==='request_tg_init_data')return sendWorkshopInitData('tg_init_data');
   if(event.data?.type==='mk_request_telegram_init_data')return sendWorkshopInitData('mk_telegram_init_data');
   if(!mkPanel.open)return;
+  if(event.data?.type==='mk_pdf_ready'){presentWorkshopPdf(event.data.blob,event.data.filename);return;}
   if(event.data==='close_mk'||event.data?.type==='close_mk')closeWorkshop();
 });
 function openWorkshop(){
@@ -936,6 +970,7 @@ function openWorkshop(){
   mkFrame.focus();
 }
 mkPanel.addEventListener('close',()=>{
+  const exportDialog=document.getElementById('mk-pdf-host');if(exportDialog?.open)exportDialog.close();
   mkNativeBack?.offClick(closeWorkshop);
   if(!mkBackWasVisible)mkNativeBack?.hide();
   go('home');
