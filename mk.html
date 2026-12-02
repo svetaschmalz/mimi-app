@@ -295,8 +295,18 @@ body{background:var(--cream);color:var(--ink);font-family:Arial,'Helvetica Neue'
 .journal-measures .measure-edit-button{flex:0 0 32px;width:32px;height:36px;border:1px solid #dfd1ca;border-radius:9px;background:#f1e4df;color:#65463f;font-size:19px;line-height:1;cursor:pointer}
 .journal-measures .measure-edit-button:focus-visible{outline:2px solid #795047;outline-offset:2px}
 @media(max-width:650px){.table-scroll.journal-measures{display:block!important;visibility:visible!important}.journal-measures .measure-sticky{min-width:165px;width:165px;max-width:165px}.journal-measures .measure-edit-button{flex-basis:34px;width:34px;height:40px}}
+
+/* BO GATTI 3.1.4 — редактор результатов OCR, без изменения исходных фото */
+.mk-ocr-tool{margin-top:14px;padding:15px;border:1px solid #e0d5cc;background:#fffdfa;border-radius:14px}
+.mk-ocr-tool .btn{min-height:44px}
+.mk-ocr-message{margin:10px 0 0;color:#786d68;font-size:13px;line-height:1.55;white-space:pre-wrap}
+#mkOcrResult{margin-top:14px;border-top:1px solid #e6ddd7;padding-top:12px}
+#mkOcrResult textarea{width:100%;margin-top:9px;min-height:200px;font-size:16px;line-height:1.55}
+.mk-ocr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mk-ocr-actions .btn{flex:1 1 190px}
+.mk-ocr-tool button:disabled{opacity:.6;cursor:progress}
 </style></head><body>
-<div class="shell"><aside class="sidebar"><div class="mk-brand-row"><div class="brand">BO GATTI</div><button class="btn mk-home-return" id="mkHomeReturn" type="button">← В Мой маленький бизнес</button></div><div class="subtitle">Мастерская МК · версия 3.1.2</div><nav class="nav" id="nav"></nav><div class="smallnote">Ваши расчёты остаются вашими.<br>Этот редактор не придумывает технологию вязания.</div></aside><main class="workspace"><div class="top"><div class="top-heading"><div class="eyebrow">Редактор авторских мастер-классов</div></div><div class="top-actions"><button class="btn" id="projectsBtn">⌂ Мои проекты</button><button class="btn" id="newProjectBtn">＋ Новый МК</button><button class="btn" id="saveBtn" type="button">✓ Сохранить проект</button><button class="btn primary" id="printBtn">↗ Скачать PDF</button><span id="saveIndicator" class="save-indicator" role="status">● Подготовка сохранения</span><button class="btn" id="mkMoreTop" type="button">⋯ Ещё</button></div></div><div id="materialsQuick"><button class="btn mk-home-return" id="openMaterialsQuick" type="button">＋ Мои материалы · фото, голос, записи</button></div><div id="screen"></div></main></div><div class="mobile-stepbar" id="mobileStepbar" aria-label="Переход по разделам"><button class="btn" id="mobilePrev">← Назад</button><span class="mobile-position" id="mobilePosition">1 / 7</span><button class="btn primary" id="mobileNext">Далее →</button><button class="btn mk-more-bottom" id="mkMoreBottom" type="button">⋯ Ещё</button></div><div id="projectsHome" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="homeHeading"><div class="home-card"><div class="mk-overlay-heading"><div class="home-kicker">BO GATTI · МАСТЕРСКАЯ МК</div><button class="btn mk-home-return mk-overlay-return" id="mkProjectsReturn" type="button">← В Мой маленький бизнес</button></div><h1 class="start-title" id="homeHeading">Мои проекты</h1><p class="start-intro">Продолжайте оформление с того места, где остановились. Изменения сохраняются автоматически на устройстве. При запуске внутри Telegram ваши проекты смогут синхронизироваться через Supabase через защищённую функцию Supabase.</p><div id="cloudHomeBar" class="cloud-account"><div class="cloud-meta">Проверяем подключение к защищённому облаку…</div><button class="btn" type="button" id="cloudHomeAction" style="margin-top:9px">Проверить синхронизацию</button></div><div id="homeProjects" class="home-projects"></div><div class="home-actions"><button type="button" class="btn primary" id="homeNew">＋ Создать новый мастер-класс</button><button type="button" class="btn" id="homeClose">Вернуться в редактор</button></div><p class="home-warning">Пока не появится статус «☁️ Черновик сохранён», локальное сохранение не является облачной копией. Не удаляйте данные браузера и регулярно скачивайте резервную копию проекта. На другом устройстве эти проекты пока не появятся.</p></div></div><div id="newStart" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="startHeading">
+<div class="shell"><aside class="sidebar"><div class="mk-brand-row"><div class="brand">BO GATTI</div><button class="btn mk-home-return" id="mkHomeReturn" type="button">← В Мой маленький бизнес</button></div><div class="subtitle">Мастерская МК · версия 3.1.4</div><nav class="nav" id="nav"></nav><div class="smallnote">Ваши расчёты остаются вашими.<br>Этот редактор не придумывает технологию вязания.</div></aside><main class="workspace"><div class="top"><div class="top-heading"><div class="eyebrow">Редактор авторских мастер-классов</div></div><div class="top-actions"><button class="btn" id="projectsBtn">⌂ Мои проекты</button><button class="btn" id="newProjectBtn">＋ Новый МК</button><button class="btn" id="saveBtn" type="button">✓ Сохранить проект</button><button class="btn primary" id="printBtn">↗ Скачать PDF</button><span id="saveIndicator" class="save-indicator" role="status">● Подготовка сохранения</span><button class="btn" id="mkMoreTop" type="button">⋯ Ещё</button></div></div><div id="materialsQuick"><button class="btn mk-home-return" id="openMaterialsQuick" type="button">＋ Мои материалы · фото, голос, записи</button></div><div id="screen"></div></main></div><div class="mobile-stepbar" id="mobileStepbar" aria-label="Переход по разделам"><button class="btn" id="mobilePrev">← Назад</button><span class="mobile-position" id="mobilePosition">1 / 7</span><button class="btn primary" id="mobileNext">Далее →</button><button class="btn mk-more-bottom" id="mkMoreBottom" type="button">⋯ Ещё</button></div><div id="projectsHome" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="homeHeading"><div class="home-card"><div class="mk-overlay-heading"><div class="home-kicker">BO GATTI · МАСТЕРСКАЯ МК</div><button class="btn mk-home-return mk-overlay-return" id="mkProjectsReturn" type="button">← В Мой маленький бизнес</button></div><h1 class="start-title" id="homeHeading">Мои проекты</h1><p class="start-intro">Продолжайте оформление с того места, где остановились. Изменения сохраняются автоматически на устройстве. При запуске внутри Telegram ваши проекты смогут синхронизироваться через Supabase через защищённую функцию Supabase.</p><div id="cloudHomeBar" class="cloud-account"><div class="cloud-meta">Проверяем подключение к защищённому облаку…</div><button class="btn" type="button" id="cloudHomeAction" style="margin-top:9px">Проверить синхронизацию</button></div><div id="homeProjects" class="home-projects"></div><div class="home-actions"><button type="button" class="btn primary" id="homeNew">＋ Создать новый мастер-класс</button><button type="button" class="btn" id="homeClose">Вернуться в редактор</button></div><p class="home-warning">Пока не появится статус «☁️ Черновик сохранён», локальное сохранение не является облачной копией. Не удаляйте данные браузера и регулярно скачивайте резервную копию проекта. На другом устройстве эти проекты пока не появятся.</p></div></div><div id="newStart" class="start-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="startHeading">
 <div class="start-card">
  <div class="mk-overlay-heading"><button class="btn mk-home-return mk-overlay-return" id="mkStartReturn" type="button">← В Мой маленький бизнес</button></div><div class="start-top"><div><div class="start-kicker">BO GATTI · Мастерская МК</div><h1 class="start-title" id="startHeading">Создать новый мастер-класс</h1><p class="start-intro">Начните с названия и фотографии изделия. Все мерки, схемы и расчёты можно будет добавить позже, а оформление изменить в любой момент.</p></div><button type="button" class="start-close" id="startX" aria-label="Закрыть">×</button></div>
  <h2 class="mode-heading">Как хотите начать?</h2>
@@ -309,9 +319,19 @@ body{background:var(--cream);color:var(--ink);font-family:Arial,'Helvetica Neue'
   <p class="import-info">Начните с фотографий рукописных расчётов, таблиц, схем и процесса. Они сохранятся в разделе «Материалы». Пояснения — в заметках проекта.</p>
   <label class="import-files">＋ Добавить фото записей, эскизы и схемы<input type="file" id="importImages" accept="image/png,image/jpeg,image/webp" multiple></label>
   <div class="import-manifest" id="importManifest">Фотографии ещё не выбраны · до 8 МБ каждая</div>
+  <div class="mk-ocr-tool" id="mkOcrTool">
+    <button class="btn primary" id="mkOcrRead" type="button">✨ Распознать фото с ИИ</button>
+    <p class="mk-ocr-message" id="mkOcrStatus" role="status" aria-live="polite">Выберите фотографии своих записей. ИИ попробует переписать их в текст без изменения чисел.</p>
+    <div id="mkOcrResult" class="hidden">
+      <label for="mkOcrText"><strong>Результат ИИ — проверьте каждую цифру</strong></label>
+      <textarea id="mkOcrText" rows="9" placeholder="Здесь появится распознанный текст. Его можно исправить вручную."></textarea>
+      <div class="mk-ocr-actions"><button class="btn primary" id="mkOcrApply" type="button">✓ Перенести в пояснения МК</button><button class="btn" id="mkOcrDismiss" type="button">Оставить только фото</button></div>
+      <p class="mk-ocr-message">Это черновая расшифровка, а не проверенные расчёты. Схемы и символы сверяйте с оригиналом.</p>
+    </div>
+  </div>
   <div class="start-field" style="margin-top:14px"><label for="importNotes">Ваши пояснения и расчёты текстом</label><textarea id="importNotes" placeholder="Вставьте заметки из телефона: этапы, петли, ряды, прибавки, последовательность вязания…"></textarea></div>
   <div class="start-field"><label for="importVideo">Ссылка на видео процесса (необязательно)</label><input id="importVideo" type="url" placeholder="https://…"></div>
-  <div class="import-warning"><strong>ИИ-подготовка ещё не подключена.</strong> В этой версии мы переносим ваши материалы в редактор, но не распознаём рукописи и видео автоматически. Числа и схемы не изменяются.</div>
+  <div class="import-warning"><strong>Важно:</strong> ИИ может ошибиться в рукописных цифрах, петлях и условных обозначениях. Перед переносом проверьте результат по фотографии. Видео по ссылке пока не распознаётся.</div>
  </div>
  <div class="start-layout">
   <div class="start-panel"><h3>О вашем проекте</h3><p class="helper">Достаточно заполнить название и автора. Остальное можно изменить потом.</p>
@@ -940,6 +960,72 @@ importImagesInput.addEventListener('change',async e=>{
  document.getElementById('importManifest').textContent=sourceImages.length?'Выбрано фото: '+sourceImages.length+' · '+sourceImages.map(i=>i.name).join(', '):'Фотографии ещё не выбраны';
  e.target.value='';
 });
+// Image OCR through the existing AI proxy. Keep originals unchanged and require human review.
+const ocrButton=document.getElementById('mkOcrRead');
+const ocrStatus=document.getElementById('mkOcrStatus');
+const ocrPanel=document.getElementById('mkOcrResult');
+const ocrText=document.getElementById('mkOcrText');
+const ocrApply=document.getElementById('mkOcrApply');
+let ocrBusy=false;
+const OCR_PROMPT='Ты помощник автора мастер-классов по вязанию. Прочитай фотографию рукописных или печатных заметок. Дословно перенеси видимый русский текст и числа в редактируемый текст. НЕ рассчитывай, НЕ исправляй количество петель, рядов, размеры или порядок действий, НЕ придумывай отсутствующие фрагменты. Неразборчивое отмечай [НЕРАЗБОРЧИВО], сомнительные значения отмечай [ПРОВЕРИТЬ ПО ФОТО]. Таблицы переносись в строки с заголовками, не теряя подписей. Схемы петель не пытайся интерпретировать: напиши [СХЕМА: сверить по фотографии]. Отвечай только распознанным текстом.';
+async function ocrCompressedDataUrl(raw){
+ // Mobile photos are often several MB; downsize only the transmitted copy.
+ return await new Promise((resolve,reject)=>{
+  const im=new Image(); im.onload=()=>{
+   try{
+    const scale=Math.min(1,1500/Math.max(im.naturalWidth,im.naturalHeight));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(im.naturalWidth*scale));canvas.height=Math.max(1,Math.round(im.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');if(!ctx)throw Error('Не удалось подготовить изображение');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL('image/jpeg',.84));
+   }catch(err){reject(err)}
+  };im.onerror=()=>reject(Error('Не удалось прочитать фотографию'));im.src=raw;
+ });
+}
+async function ocrOnePhoto(src,filename){
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),65000);
+ try{
+  const jpeg=await ocrCompressedDataUrl(src);
+  const response=await fetch(AI_EDITOR_URL,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+   body:JSON.stringify({model:'gpt-4o-mini',max_tokens:2200,messages:[
+    {role:'system',content:OCR_PROMPT},
+    {role:'user',content:[{type:'text',text:'Распознай эту страницу авторских записей по вязанию. Имя фото: '+filename},{type:'image_url',image_url:{url:jpeg,detail:'high'}}]}
+   ]})});
+  let body;try{body=await response.json()}catch{throw Error('Прокси не вернул JSON')}
+  if(!response.ok){const error=body?.error?.message||body?.error||body?.message||('HTTP '+response.status);throw Error(typeof error==='string'?error:JSON.stringify(error))}
+  let output=body?.choices?.[0]?.message?.content;
+  if(Array.isArray(output))output=output.map(part=>typeof part==='string'?part:(part?.text||'')).join('');
+  if(typeof output!=='string'||!output.trim())throw Error('ИИ вернул пустой ответ. Возможно, прокси не поддерживает фото.');
+  return output.trim();
+ }finally{clearTimeout(timeout)}
+}
+ocrButton.addEventListener('click',async()=>{
+ if(ocrBusy)return;
+ if(!sourceImages.length){ocrStatus.textContent='Сначала нажмите «Добавить фото записей, эскизы и схемы» и выберите фотографию.';return}
+ const batch=sourceImages.slice(0,4);ocrBusy=true;ocrButton.disabled=true;ocrButton.textContent='⌛ ИИ читает фотографии…';
+ const pages=[];let failure='';
+ try{
+  for(let i=0;i<batch.length;i++){
+   ocrStatus.textContent='Распознаём фото '+(i+1)+' из '+batch.length+': '+batch[i].name+'. Это может занять время.';
+   try{pages.push('ФОТО '+(i+1)+': '+batch[i].name+'\n'+await ocrOnePhoto(batch[i].src,batch[i].name))}
+   catch(err){failure='Фото '+(i+1)+': '+(err?.name==='AbortError'?'превышено время ожидания':(err?.message||'ошибка сети'));break}
+  }
+  if(pages.length){
+   ocrText.value=(ocrText.value.trim()?ocrText.value.trim()+'\n\n':'')+pages.join('\n\n');
+   ocrPanel.classList.remove('hidden');
+   ocrStatus.textContent=(failure?'Часть фотографий не удалось прочитать: '+failure+'. ':'Готово. ')+
+    'Проверьте все числа и обозначения по оригиналу перед переносом в МК.'+
+    (sourceImages.length>4?' Распознаны первые 4 фотографии; остальные остались в проекте.':'');
+  }else ocrStatus.textContent='Не удалось распознать фотографии: '+(failure||'неизвестная ошибка')+'. Исходные фото сохранены. Если прокси принимает только текст, потребуется включить поддержку изображений в Cloudflare Worker.';
+ }finally{ocrBusy=false;ocrButton.disabled=false;ocrButton.textContent='✨ Распознать фото с ИИ'}
+});
+ocrApply.addEventListener('click',()=>{
+ const recognized=ocrText.value.trim();if(!recognized){ocrStatus.textContent='Нет текста для переноса.';return}
+ const note=document.getElementById('importNotes');note.value=[note.value.trim(),recognized].filter(Boolean).join('\n\n');
+ ocrText.value='';ocrPanel.classList.add('hidden');ocrStatus.textContent='Распознанный текст перенесён в «Ваши пояснения и расчёты». Проверьте числа и нажмите «Создать проект». Фото останутся в разделе «Материалы».';
+ note.focus({preventScroll:true});
+});
+document.getElementById('mkOcrDismiss').addEventListener('click',()=>{ocrText.value='';ocrPanel.classList.add('hidden');ocrStatus.textContent='Распознанный текст не перенесён. Исходные фотографии останутся в проекте.'});
 const update=()=>{
  const node=document.getElementById('newPreviewCover');
  if(typeof window.bogattiStartupCoverHTML==='function')node.innerHTML=window.bogattiStartupCoverHTML({title:t.value.trim(),author:author.value.trim(),subtitle:document.getElementById('newSubtitle').value.trim(),size:document.getElementById('newSizes').value.trim(),level:document.getElementById('newLevel').value,template:startCoverTemplate,theme:document.getElementById('startCoverTheme').value,font:document.getElementById('startCoverFont').value,photos:[photo?{id:'preview-main',src:photo,name:fileName}:null,...detailPhotos.map((p,i)=>p?{id:'preview-detail-'+i,src:p.src,name:p.name}:null)]});
