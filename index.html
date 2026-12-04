@@ -527,7 +527,7 @@ $('#app').innerHTML=heading('Мой маленький бизнес','Всё в�
 function completeTask(id){db.tasks.find(t=>t.id===id).status='Готово';persist();render();toast('Задача выполнена')}
 function showTasks(){page='tasks';filter='Все';list('tasks')}
 function list(type){let title={orders:'Заказы',expenses:'Расходы',ideas:'Идеи контента',notes:'Заметки',tasks:'Все задачи'}[type],sub={orders:'От первого сообщения до готового изделия.',expenses:'Чтобы знать, куда уходят деньги.',ideas:'Хорошая мысль больше не потеряется.',notes:'Ваши мысли, планы и маленькие открытия.',tasks:'Освободите голову — запишите следующий шаг.'}[type];let items=db[type].filter(x=>filter==='Все'||x.status===filter);
-$('#app').innerHTML=heading(title,sub,addBtn(type,'Добавить'))+`<div class="toolbar"><select aria-label="Фильтр по статусу" onchange="filter=this.value;list('${type}')">${['Все',...statuses[type]].map(s=>`<option ${s===filter?'selected':''}>${s}</option>`).join('')}</select><button class="btn light" onclick="templates('${type}')">▧ Шаблоны</button></div><div class="records">${items.map(x=>`<article class="card record"><div class="record-top"><div><h2>${esc(x.title)}</h2><p class="tiny">${esc(x.client||x.category||x.channel||'')} ${x.date?' · '+esc(x.date.split('-').reverse().join('.')):''}</p></div><span class="badge">${esc(x.status)}</span></div>${type==='orders'?`<div class="row"><span>Стоимость <strong>${money(x.price)}</strong></span><span>Получено ${money(x.paid)}<br><small>Осталось получить ${money(Math.max(0,x.price-x.paid))}</small></span></div><p class="help">Ожидаемая прибыль: ${money(Number(x.price)-Number(x.cost||0))} · затраты по заказу: ${money(x.cost||0)}</p>`:type==='expenses'?`<div class="value">${money(x.amount)}</div>`:''}${x.text?`<p>${esc(x.text)}</p>`:''}<div class="actions">${type==='orders'?`<button onclick="openRows('${x.id}')">Счётчик рядов</button><button onclick="openEstimate(db.orders.find(o=>o.id==='${x.id}'))">📄 Сформировать смету для клиента</button>`:''}<button onclick="edit('${type}','${x.id}')">Изменить</button><button onclick="saveTemplate('${type}','${x.id}')">В шаблоны</button><button class="delete" onclick="remove('${type}','${x.id}')">Удалить</button></div></article>`).join('')||`<section class="card">${empty(filter==='Все'?'Пока здесь чистый лист':'Нет записей с таким статусом','Нажмите «Добавить», чтобы начать.')}</section>`}</div>`;}
+$('#app').innerHTML=heading(title,sub,addBtn(type,'Добавить'))+`<div class="toolbar"><select aria-label="Фильтр по статусу" onchange="filter=this.value;list('${type}')">${['Все',...statuses[type]].map(s=>`<option ${s===filter?'selected':''}>${s}</option>`).join('')}</select><button class="btn light" onclick="templates('${type}')">▧ Шаблоны</button></div><div class="records">${items.map(x=>`<article class="card record"><div class="record-top"><div><h2>${esc(x.title)}</h2><p class="tiny">${esc(x.client||x.category||x.channel||'')} ${x.date?' · '+esc(x.date.split('-').reverse().join('.')):''}</p></div><span class="badge">${esc(x.status)}</span></div>${type==='orders'?`<div class="row"><span>Стоимость <strong>${money(x.price)}</strong></span><span>Получено ${money(x.paid)}<br><small>Осталось получить ${money(Math.max(0,x.price-x.paid))}</small></span></div><p class="help">Ожидаемая прибыль: ${money(Number(x.price)-Number(x.cost||0))} · затраты по заказу: ${money(x.cost||0)}</p>`:type==='expenses'?`<div class="value">${money(x.amount)}</div>`:''}${type==='orders'&&x.deliveryAddress?`<p class="help"><strong>Доставка:</strong> ${esc(x.deliveryAddress)}</p>`:''}${x.text?`<p>${esc(x.text)}</p>`:''}<div class="actions">${type==='orders'?`<button onclick="openRows('${x.id}')">Счётчик рядов</button><button onclick="openEstimate(db.orders.find(o=>o.id==='${x.id}'))">📄 Сформировать смету для клиента</button>`:''}<button onclick="edit('${type}','${x.id}')">Изменить</button><button onclick="saveTemplate('${type}','${x.id}')">В шаблоны</button><button class="delete" onclick="remove('${type}','${x.id}')">Удалить</button></div></article>`).join('')||`<section class="card">${empty(filter==='Все'?'Пока здесь чистый лист':'Нет записей с таким статусом','Нажмите «Добавить», чтобы начать.')}</section>`}</div>`;}
 function field(name,label,value='',type='text',extra=''){return `<label for="f-${name}">${label}</label><input id="f-${name}" name="${name}" type="${type}" value="${esc(value)}" ${extra}>`}
 const fibers = ['Шерсть','Меринос','Мохер','Хлопок','Полухлопок','Акрил','Смесовка','Вискоза','Лён','Полиамид','Полиэстер','Шёлк','Кашемир','Альпака'];
 const roundStock = n => Math.round(n * 1000000) / 1000000;
@@ -711,30 +711,104 @@ function ledgerMulti(previous,next){
     return delta?{...y,grams:roundStock(y.grams+delta)}:y;
   });
 }
+// Дополнительные материалы заказа: отдельные записи, без изменения старых заказов.
+function orderMaterialUses(order){ return Array.isArray(order?.materialUses)?order.materialUses.filter(Boolean):[]; }
+function materialUseRow(u={},i=0){
+  const stocked=u.source!=='manual';
+  const opts=otherStock().map(m=>`<option value="${esc(m.id)}" ${u.id===m.id?'selected':''}>${esc(m.name+(m.color?' · '+m.color:''))} — ${qty(m.amount)} ${esc(m.unit||'шт.')}</option>`).join('');
+  return `<div class="yarn-use-row" data-mat-row><div class="yarn-use-head"><strong>Материал ${i+1}</strong><button type="button" class="btn light" data-remove-mat>Удалить</button></div>
+  <label>Как добавить<select data-mat-source><option value="stock" ${stocked?'selected':''}>Выбрать со склада</option><option value="manual" ${!stocked?'selected':''}>Ввести вручную</option></select></label>
+  <div data-mat-stock ${!stocked?'hidden':''}><label>Позиция со склада<select data-mat-id><option value="">Выберите материал</option>${opts}</select></label></div>
+  <div data-mat-manual ${stocked?'hidden':''}><label>Название материала<input data-mat-name maxlength="150" value="${esc(u.name||'')}" placeholder="Например, помпон"></label><label>Единица измерения<input data-mat-unit maxlength="20" value="${esc(u.unit||'шт.')}" placeholder="шт."></label><label>Цена за единицу, ₽<input data-mat-price type="number" min="0" step="0.01" value="${esc(u.unitPrice??0)}"></label></div>
+  <label>Количество<input data-mat-quantity type="number" min="0.01" step="0.01" value="${esc(u.quantity??'')}"></label><p class="help" data-mat-line></p></div>`;
+}
+function materialUseFields(order){
+  const entries=orderMaterialUses(order);
+  return `<fieldset class="y-usage"><legend>Фурнитура и другие материалы</legend><p class="help">Добавьте материалы со склада или вручную. Для каждой позиции укажите количество; складские остатки будут списаны при сохранении заказа.</p><div id="material-use-rows">${entries.map((u,i)=>materialUseRow(u,i)).join('')}</div><button type="button" class="btn light" id="material-add-row">＋ Добавить материал</button><p class="help" id="material-subtotal"></p><p id="material-error" role="status" aria-live="polite"></p><p class="help">Стоимость материалов показывается отдельно для проверки. В поле «Все затраты на заказ» внесите итоговую сумму расходов самостоятельно, чтобы не посчитать их дважды.</p></fieldset>`;
+}
+function readMaterialUses(){
+  return [...document.querySelectorAll('#material-use-rows [data-mat-row]')].map(el=>{
+    const source=el.querySelector('[data-mat-source]').value;
+    const quantity=el.querySelector('[data-mat-quantity]').valueAsNumber;
+    if(source==='stock'){
+      const id=el.querySelector('[data-mat-id]').value;
+      return {source,id,quantity};
+    }
+    return {source:'manual',name:el.querySelector('[data-mat-name]').value.trim(),unit:el.querySelector('[data-mat-unit]').value.trim()||'шт.',unitPrice:el.querySelector('[data-mat-price]').valueAsNumber,quantity};
+  });
+}
+function materialUsageError(previous,next){
+  const byId=new Map(otherStock().map(m=>[m.id,m]));
+  const was=new Map(),requested=new Map();
+  for(const u of previous)if(u.source==='stock'&&u.id)was.set(u.id,roundStock((was.get(u.id)||0)+Number(u.quantity||0)));
+  for(const u of next){
+    if(!(Number.isFinite(u.quantity)&&u.quantity>0))return 'Укажите положительное количество каждого материала.';
+    if(u.source==='manual'){
+      if(!u.name)return 'Укажите название материала, добавленного вручную.';
+      if(!(Number.isFinite(u.unitPrice)&&u.unitPrice>=0))return 'Проверьте цену материала.';
+    }else{
+      if(!u.id)return 'Выберите материал со склада.';
+      if(!byId.has(u.id))return 'Материал не найден на складе.';
+      requested.set(u.id,roundStock((requested.get(u.id)||0)+u.quantity));
+    }
+  }
+  for(const [id,n] of requested){
+    const m=byId.get(id),available=roundStock(Number(m.amount||0)+(was.get(id)||0));
+    if(n>available+0.000001)return `Не хватает «${m.name}»: доступно ${qty(available)} ${m.unit||'шт.'}, нужно ${qty(n)}.`;
+  }
+  return '';
+}
+function materialLedger(previous,next){
+  const was=new Map(),current=new Map();
+  for(const u of previous)if(u.source==='stock'&&u.id)was.set(u.id,roundStock((was.get(u.id)||0)+Number(u.quantity||0)));
+  for(const u of next)if(u.source==='stock'&&u.id)current.set(u.id,roundStock((current.get(u.id)||0)+Number(u.quantity||0)));
+  return otherStock().map(m=>({...m,amount:roundStock(Number(m.amount||0)+(was.get(m.id)||0)-(current.get(m.id)||0))}));
+}
+function refreshMaterialUses(previous){
+  const rows=[...document.querySelectorAll('#material-use-rows [data-mat-row]')];
+  rows.forEach((el,i)=>{
+    el.querySelector('strong').textContent='Материал '+(i+1);
+    const manual=el.querySelector('[data-mat-source]').value==='manual';
+    el.querySelector('[data-mat-stock]').hidden=manual;
+    el.querySelector('[data-mat-manual]').hidden=!manual;
+    el.querySelectorAll('[data-mat-stock] select,[data-mat-manual] input').forEach(input=>input.disabled=manual?input.closest('[data-mat-stock]')!==null:input.closest('[data-mat-manual]')!==null);
+    const m=otherStock().find(a=>a.id===el.querySelector('[data-mat-id]').value);
+    const quantity=el.querySelector('[data-mat-quantity]').valueAsNumber;
+    const price=manual?Number(el.querySelector('[data-mat-price]').value||0):Number(m?.unitPrice||0);
+    el.querySelector('[data-mat-line]').textContent=(m&&!manual?'Цена: '+money(price)+' за '+(m.unit||'шт.')+' · ':'')+(Number.isFinite(quantity)&&quantity>0?'Стоимость: '+money(price*quantity):'');
+  });
+  const next=readMaterialUses(),error=materialUsageError(previous,next);
+  $('#material-error').textContent=error;
+  $('#material-subtotal').textContent='Всего материалы: '+money(next.reduce((sum,u)=>sum+(u.source==='stock'?Number(otherStock().find(m=>m.id===u.id)?.unitPrice||0):Number(u.unitPrice||0))*(Number.isFinite(u.quantity)?u.quantity:0),0));
+  return !error;
+}
 function saveOrder(order,previous){
   const prev=orderYarnUses(previous),next=readUsages();
   const error=validateUsages(prev,next);
   if(error){$('#y-error').textContent=error;return false;}
+  const prevMaterials=orderMaterialUses(previous),nextMaterials=readMaterialUses();
+  const mError=materialUsageError(prevMaterials,nextMaterials);
+  if(mError){$('#material-error').textContent=mError;return false;}
   const day=today(),prevById=new Map(prev.map(u=>[u.id,u]));
   const yarnUses=next.map(u=>storyUsage(prevById.get(u.id),u,day,previous?.date));
   const completedOn=storyDone(order.status)?(storyDone(previous?.status)?(previous.completedOn??previous.date??''):day):'';
-  order={...previous,...order,completedOn,yarnUse:null,yarnUses};
-  return commit({...db,yarn:ledgerMulti(prev,next),orders:previous?db.orders.map(o=>o.id===order.id?order:o):[order,...db.orders]});
+  order={...previous,...order,completedOn,yarnUse:null,yarnUses,materialUses:nextMaterials};
+  return commit({...db,yarn:ledgerMulti(prev,next),materials:materialLedger(prevMaterials,nextMaterials),orders:previous?db.orders.map(o=>o.id===order.id?order:o):[order,...db.orders]});
 }
 function deleteYarnOrder(order){
   const form=$('#form');
-  form.innerHTML='<h2>Вернуть списанную пряжу обратно на склад?</h2><p>Заказ будет удалён. Можно вернуть все виды пряжи либо удалить заказ без возврата.</p><div class="form-actions"><button type="button" class="btn light" data-action="cancel">Отмена</button><button type="button" class="btn light" data-action="keep">Не возвращать</button><button type="button" class="btn" data-action="return">Вернуть всю пряжу</button></div>';
+  form.innerHTML='<h2>Вернуть списанные материалы обратно на склад?</h2><p>Заказ будет удалён. Можно вернуть всю пряжу и фурнитуру либо удалить заказ без возврата.</p><div class="form-actions"><button type="button" class="btn light" data-action="cancel">Отмена</button><button type="button" class="btn light" data-action="keep">Не возвращать</button><button type="button" class="btn" data-action="return">Вернуть всю пряжу</button></div>';
   form.onsubmit=e=>e.preventDefault();
   form.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{
     if(b.dataset.action==='cancel'){$('#modal').close();return;}
-    if(commit({...db,orders:db.orders.filter(o=>o.id!==order.id),yarn:b.dataset.action==='return'?ledgerMulti(orderYarnUses(order),[]):stock()})){
+    if(commit({...db,orders:db.orders.filter(o=>o.id!==order.id),yarn:b.dataset.action==='return'?ledgerMulti(orderYarnUses(order),[]):stock(),materials:b.dataset.action==='return'?materialLedger(orderMaterialUses(order),[]):otherStock()})){
       $('#modal').close();list('orders');toast('Заказ удалён');
     }
   });
   $('#modal').showModal();
 }
 
-function edit(type,id,preset){let x=preset||db[type].find(x=>x.id===id)||{},numeric=(n,l,v=0)=>field(n,l,x[n]??v,'number','min="0" step="0.01" required');$('#form').innerHTML=`<h2>${id?'Изменить запись':'Новая запись'}</h2>${field('title',type==='orders'?'Что заказали?':'Название',x.title||'','text','required maxlength="150"')}${type==='orders'?field('client','Клиент / контакт',x.client||'')+`<div class="form-grid"><div>${numeric('price','Стоимость заказа, ₽')}</div><div>${numeric('paid','Получено, ₽')}</div><div>${numeric('cost','Все затраты на заказ, ₽')}</div><div>${field('paidDate','Дата полученной оплаты',x.paidDate||today(),'date')}</div></div><p class="help">«Получено» — общая сумма оплат по заказу. Укажите дату последней оплаты. Расходы для общей сводки записывайте отдельно в «Расходах».</p>`:''}${type==='expenses'?numeric('amount','Сумма, ₽')+field('category','Категория (например, пряжа)',x.category||''):''}${type==='ideas'?field('channel','Где опубликовать?',x.channel||'','text','placeholder="Например, Reels или Telegram"'):''}${type==='orders'?usageFields(orderYarnUses(x)):''}${field('date',type==='orders'?'Срок готовности':type==='expenses'?'Дата расхода':'Дата / срок (необязательно)',x.date|| (type==='expenses'?today():''),'date',type==='expenses'?'required':'')}<label for="f-status">Статус</label><select id="f-status" name="status">${statuses[type].map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select><label for="f-text">Подробности</label><textarea id="f-text" name="text" placeholder="Всё, что важно не забыть">${esc(x.text||'')}</textarea><div class="form-actions"><button type="button" class="btn light" onclick="$('#modal').close()">Отмена</button><button class="btn">Сохранить</button></div>`;
+function edit(type,id,preset){let x=preset||db[type].find(x=>x.id===id)||{},numeric=(n,l,v=0)=>field(n,l,x[n]??v,'number','min="0" step="0.01" required');$('#form').innerHTML=`<h2>${id?'Изменить запись':'Новая запись'}</h2>${field('title',type==='orders'?'Что заказали?':'Название',x.title||'','text','required maxlength="150"')}${type==='orders'?field('client','Клиент / контакт',x.client||'')+field('deliveryAddress','Адрес доставки (необязательно)',x.deliveryAddress||'','text','maxlength="400" placeholder="Город, адрес, индекс или пункт выдачи" autocomplete="off"')+`<div class="form-grid"><div>${numeric('price','Стоимость заказа, ₽')}</div><div>${numeric('paid','Получено, ₽')}</div><div>${numeric('cost','Все затраты на заказ, ₽')}</div><div>${field('paidDate','Дата полученной оплаты',x.paidDate||today(),'date')}</div></div><p class="help">«Получено» — общая сумма оплат по заказу. Укажите дату последней оплаты. Расходы для общей сводки записывайте отдельно в «Расходах».</p>`:''}${type==='expenses'?numeric('amount','Сумма, ₽')+field('category','Категория (например, пряжа)',x.category||''):''}${type==='ideas'?field('channel','Где опубликовать?',x.channel||'','text','placeholder="Например, Reels или Telegram"'):''}${type==='orders'?usageFields(orderYarnUses(x))+materialUseFields(x):''}${field('date',type==='orders'?'Срок готовности':type==='expenses'?'Дата расхода':'Дата / срок (необязательно)',x.date|| (type==='expenses'?today():''),'date',type==='expenses'?'required':'')}<label for="f-status">Статус</label><select id="f-status" name="status">${statuses[type].map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select><label for="f-text">Подробности</label><textarea id="f-text" name="text" placeholder="Всё, что важно не забыть">${esc(x.text||'')}</textarea><div class="form-actions"><button type="button" class="btn light" onclick="$('#modal').close()">Отмена</button><button class="btn">Сохранить</button></div>`;
 if(type==='orders'){
   const prev=orderYarnUses(id?x:null);
   const rows=$('#yarn-use-rows');
@@ -752,10 +826,19 @@ if(type==='orders'){
     refreshUsages(prev);
   };
   refreshUsages(prev);
+  const prevMaterials=orderMaterialUses(id?x:null), materialRows=$('#material-use-rows');
+  materialRows.addEventListener('input',()=>refreshMaterialUses(prevMaterials));
+  materialRows.addEventListener('change',()=>refreshMaterialUses(prevMaterials));
+  materialRows.addEventListener('click',e=>{
+    const remove=e.target.closest('[data-remove-mat]');
+    if(remove){remove.closest('[data-mat-row]').remove();refreshMaterialUses(prevMaterials);}
+  });
+  $('#material-add-row').onclick=()=>{materialRows.insertAdjacentHTML('beforeend',materialUseRow({},materialRows.querySelectorAll('[data-mat-row]').length));refreshMaterialUses(prevMaterials);};
+  refreshMaterialUses(prevMaterials);
 }
 $('#form').onsubmit=e=>{e.preventDefault();let v=Object.fromEntries(new FormData(e.target));if(!v.title.trim())return;['price','paid','cost','amount'].forEach(k=>{if(k in v)v[k]=Number(v[k])});if(type==='orders'&&v.paid>v.price){alert('Полученная оплата не может превышать стоимость заказа.');return}if(type==='orders' && preset?.materialSum!==undefined)v.materialSum=preset.materialSum;v.id=id||crypto.randomUUID();if(type==='orders'){if(!saveOrder(v,id?x:null))return;}else{if(id)db[type]=db[type].map(a=>a.id===id?{...a,...v}:a);else db[type].unshift(v);persist();}$('#modal').close();page==='home'?home():page==='calc'?go(type):list(type);toast('Запись сохранена')};$('#modal').showModal();}
-function remove(type,id){const order=type==='orders'&&db.orders.find(o=>o.id===id);if(orderYarnUses(order).length){deleteYarnOrder(order);return;}if(!confirm('Удалить запись? Это действие нельзя отменить.'))return;db[type]=db[type].filter(x=>x.id!==id);persist();list(type);toast('Запись удалена')}
-function saveTemplate(type,id){let x=db[type].find(x=>x.id===id);db.templates.push({id:crypto.randomUUID(),type,name:x.title,data:{...x,yarnUse:undefined,yarnUses:undefined,rows:undefined,part:undefined,id:undefined,date:'',paid:0,paidDate:''}});persist();toast('Шаблон сохранён')}
+function remove(type,id){const order=type==='orders'&&db.orders.find(o=>o.id===id);if(order&&(orderYarnUses(order).length||orderMaterialUses(order).some(u=>u.source==='stock'))){deleteYarnOrder(order);return;}if(!confirm('Удалить запись? Это действие нельзя отменить.'))return;db[type]=db[type].filter(x=>x.id!==id);persist();list(type);toast('Запись удалена')}
+function saveTemplate(type,id){let x=db[type].find(x=>x.id===id);db.templates.push({id:crypto.randomUUID(),type,name:x.title,data:{...x,yarnUse:undefined,yarnUses:undefined,materialUses:undefined,rows:undefined,part:undefined,id:undefined,date:'',paid:0,paidDate:''}});persist();toast('Шаблон сохранён')}
 function templates(type){$('#form').innerHTML=`<h2>Шаблоны</h2>${db.templates.filter(t=>t.type===type).map(t=>`<div class="row"><button type="button" onclick="useTemplate('${t.id}')">${esc(t.name)} ↗</button><button type="button" class="link" onclick="deleteTemplate('${t.id}','${type}')">Удалить</button></div>`).join('')||empty('Шаблонов пока нет','Сохраните любую запись как шаблон.')}<div class="form-actions"><button type="button" class="btn light" onclick="$('#modal').close()">Закрыть</button></div>`;$('#form').onsubmit=e=>e.preventDefault();$('#modal').showModal()}
 function useTemplate(id){let t=db.templates.find(t=>t.id===id);$('#modal').close();if(t.type==='calc'){mode=t.data.mode;calcDraft={...t.data};go('calc')}else edit(t.type,null,{...t.data})}
 function deleteTemplate(id,type){if(confirm('Удалить шаблон?')){db.templates=db.templates.filter(t=>t.id!==id);persist();$('#modal').close();templates(type)}}
