@@ -80,9 +80,45 @@ if (telegram) {
 }
 const telegramId = telegram?.initDataUnsafe?.user?.id;
 const storageKey = telegramId ? 'little-business-v1-tg-' + telegramId : 'little-business-v1';
-const $=s=>document.querySelector(s), money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)+' ₽', esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s), money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)+' '+currencySymbol(), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toLocaleDateString('sv-SE');
 let db;try{db=JSON.parse(localStorage.getItem(storageKey))}catch{}db=db||{orders:[],expenses:[],ideas:[],notes:[],tasks:[],templates:[]};
+// One currency per workspace. Amounts are never automatically converted.
+const currencySymbols={RUB:'₽',EUR:'€',USD:'$',KZT:'₸'};
+function currencyCode(){return Object.hasOwn(currencySymbols,db?.currency)?db.currency:'RUB'}
+function currencySymbol(){return currencySymbols[currencyCode()]}
+function changeWorkspaceCurrency(next){
+ if(!Object.hasOwn(currencySymbols,next)||next===currencyCode())return;
+ const hasMoney=(db.orders||[]).length||(db.expenses||[]).length||(db.templates||[]).some(t=>t.type==='calc');
+ if(hasMoney&&!confirm('Внимание: суммы не пересчитываются по курсу. Вы действительно хотите изменить обозначение валюты для ВСЕХ старых записей? Если в них суммы в рублях, лучше сначала создать резервную копию.')){settings();return;}
+ if(commit({...db,currency:next})){render();toast('Валюта изменена. Суммы не конвертировались.');}
+}
+// Currency-specific UI labels are localized after drawing, without touching saved data.
+let currencyObserverBusy=false;
+function localizeCurrencyLabels(root=document.body){
+ if(currencyObserverBusy)return;currencyObserverBusy=true;
+ try{
+   const sym=currencySymbol();if(sym==='₽')return;
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+   const nodes=[];let node;
+   while((node=walker.nextNode())){
+     if(!node.nodeValue.includes('₽'))continue;
+     const parent=node.parentElement;
+     if(!parent||parent.closest('textarea,[contenteditable],option,[data-no-currency-rewrite],.record p'))continue;
+     nodes.push(node);
+   }
+   for(const n of nodes)n.nodeValue=n.nodeValue.replaceAll('₽',sym);
+   for(const field of root.querySelectorAll('input[placeholder*="₽"]'))field.placeholder=field.placeholder.replaceAll('₽',sym);
+ }finally{currencyObserverBusy=false}
+}
+const currencyObserver=new MutationObserver(records=>{
+ if(currencyObserverBusy||currencyCode()==='RUB')return;
+ for(const r of records){
+  if(r.type==='childList')for(const el of r.addedNodes)if(el.nodeType===1)localizeCurrencyLabels(el);
+ }
+});
+document.addEventListener('DOMContentLoaded',()=>currencyObserver.observe(document.body,{subtree:true,childList:true}));
+
 let page='home',filter='Все',period='month',mode='physical',calcDraft={};
 const titles={home:['⌂','Обзор'],orders:['▤','Заказы'],expenses:['↗','Расходы'],calc:['⊞','Цена'],ideas:['✧','Контент'],notes:['▧','Заметки'],yarn:['◉','Склад материалов'],settings:['☰','Ещё']};
 const statuses={orders:['Новый','В работе','Готов','Передан','Отменён'],expenses:['Оплачен','Запланирован'],ideas:['Идея','В работе','Опубликовано'],notes:['Активная','В архиве'],tasks:['Предстоит','Готово']};
@@ -97,7 +133,7 @@ function activeOrders(){return db.orders.filter(o=>!['Передан','Отме�
 function orderRow(o){return `<div class="row"><div><h3>${esc(o.title)}</h3><p>${esc(o.client||'Без клиента')} · ${o.date?esc(o.date.split('-').reverse().join('.')):'Без срока'}</p><span class="badge">${esc(o.status)}</span></div><b>${money(o.price)}</b></div>`}
 function render(){ $('#nav').innerHTML=Object.entries(titles).map(([k,[i,t]])=>`<button class="${page===k?'active':''}" onclick="go('${k}')"><b>${i}</b>${t}</button>`).join('');
 $('#nav').insertAdjacentHTML('beforeend','<button type="button" class="mk-side" onclick="openWorkshop(this)"><b>▤</b>Мастерская МК</button>');
-if(page==='home')home();else if(page==='calc')calculator();else if(page==='yarn')warehouse();else if(page==='settings')settings();else list(page); }
+if(page==='home')home();else if(page==='calc')calculator();else if(page==='yarn')warehouse();else if(page==='settings')settings();else list(page); localizeCurrencyLabels($('#app')); }
 let counterTarget = '';
 function currentWork() {
   return db.orders.find(order => order.id === counterTarget) || db;
@@ -563,8 +599,8 @@ function yarnCards() {
   const f=$('#y-fiber')?.value||'';
   const items=stock().filter(y=>(y.name+' '+(y.color||'')).toLowerCase().includes(query)&&(!f||y.fiber===f||(y.components||[]).some(c=>c.name===f)));
   wrap.innerHTML=items.map(y=>`<article class="card"><div class="record-top"><div><h2>${esc(y.name)}</h2><p>${esc(y.color)}</p><span class="badge">${esc((y.components||[]).length?y.components.map(c=>c.name+' '+c.percent+'%').join(', '):y.fiber)}</span></div>${y.photo?'<img class="y-photo" alt="Фото пряжи" src="'+esc(y.photo)+'">':''}</div>
-    <p><b>${qty(y.grams/y.weight)} мотк. / ${qty(y.grams)} г / ${qty(y.grams/y.weight*y.length)} м</b></p><p class="help">Один моток: ${qty(y.weight)} г / ${qty(y.length)} м${y.tools?' · Спицы / крючок: '+esc(y.tools):''}</p>
-    <div class="stock-actions"><button class="btn light" onclick="addYarn('${y.id}')">✎ Изменить</button><button class="btn light" onclick="addYarn('${y.id}',true)">▣ Дублировать</button><button class="btn light" aria-label="Убавить один моток" onclick="adjustYarn('${y.id}',-1)" ${y.grams<y.weight?'disabled':''}>−</button><button class="btn light" aria-label="Прибавить один моток" onclick="adjustYarn('${y.id}',1)">＋</button></div></article>`).join('')||empty(stock().length?'Ничего не найдено':'Пока нет пряжи',stock().length?'Измените поиск или состав.':'Добавьте первый моток.');
+    <p><b>${qty(y.grams/y.weight)} ${y.packageType==='cone'?'боб.':'мотк.'} / ${qty(y.grams)} г / ${qty(y.grams/y.weight*y.length)} м</b></p><p class="help">Одна ${y.packageType==='cone'?'бобина':'единица'}: ${qty(y.weight)} г / ${qty(y.length)} м${y.tools?' · Спицы / крючок: '+esc(y.tools):''}</p>
+    <div class="stock-actions"><button class="btn light" onclick="addYarn('${y.id}')">✎ Изменить</button><button class="btn light" onclick="addYarn('${y.id}',true)">▣ Дублировать</button><button class="btn light" aria-label="Убавить одну единицу пряжи" onclick="adjustYarn('${y.id}',-1)" ${y.grams<y.weight?'disabled':''}>−</button><button class="btn light" aria-label="Прибавить одну единицу пряжи" onclick="adjustYarn('${y.id}',1)">＋</button></div></article>`).join('')||empty(stock().length?'Ничего не найдено':'Пока нет пряжи',stock().length?'Измените поиск или состав.':'Добавьте первый моток.');
 }
 function adjustYarn(id,step) {
   const y=stock().find(item=>item.id===id);
@@ -598,8 +634,9 @@ function addYarn(id='',duplicate=false){
     field('color','Цвет / номер партии',x.color||'','text','maxlength="120" list="yarn-colors"')+stockDatalist(stock().map(y=>y.color),'yarn-colors')+
     `<label>Состав пряжи по компонентам</label><p class="help">Добавляйте любые волокна. Сумма процентов должна составлять 100%.</p><div id="fiber-rows">${componentFields(x.components?.length?x.components:(x.fiber?[{name:x.fiber,percent:100}]:[{name:'',percent:100}]))}</div><button type="button" class="btn light" onclick="addFiberRow()">＋ Добавить компонент</button>`+
     stockDatalist([...fibers,...stock().flatMap(y=>(y.components||[]).map(c=>c.name))],'fiber-suggestions')+
-    '<div class="form-grid"><div>'+num('weight','Вес мотка, г',x.weight,0.01)+'</div><div>'+num('length','Метраж мотка, м',x.length,0.01)+'</div></div>'+
-    num('count','Количество мотков',x.grams&&x.weight?qty(x.grams/x.weight).replace(',','.'):0,0)+field('tools','Спицы / крючок (необязательно)',x.tools||'','text','maxlength="100"')+
+    `<label for="f-packageType">Формат пряжи</label><select id="f-packageType" name="packageType"><option value="skein" ${x.packageType!=='cone'?'selected':''}>Мотки</option><option value="cone" ${x.packageType==='cone'?'selected':''}>Бобины</option></select>`+
+    '<div class="form-grid"><div>'+num('weight','Вес одной единицы (мотка или бобины), г',x.weight,0.01)+'</div><div>'+num('length','Метраж одной единицы, м',x.length,0.01)+'</div></div>'+
+    num('count','Количество мотков / бобин',x.grams&&x.weight?qty(x.grams/x.weight).replace(',','.'):0,0)+field('tools','Спицы / крючок (необязательно)',x.tools||'','text','maxlength="100"')+
     `<label for="photo">${x.photo?'Заменить фотографию (необязательно)':'Добавить фото (необязательно)'}</label><input id="photo" type="file" accept="image/*">${x.photo?'<p class="help">Текущее фото останется, если не выбрать новое.</p><img src="'+esc(x.photo)+'" class="y-photo" alt="Текущее фото">':''}`+
     '<div class="form-actions"><button type="button" class="btn light" onclick="this.closest(\'dialog\').close()">Отмена</button><button class="btn">Сохранить</button></div>';
   const submit=form.querySelector('button:not([type])');
@@ -613,7 +650,7 @@ function addYarn(id='',duplicate=false){
     try{
       const photo=$('#photo').files[0]?await smallPhoto($('#photo').files[0]):(x.photo||'');
       if(!submit.isConnected||!$('#modal').open)return;
-      const y={...x,id:duplicate||!id?crypto.randomUUID():id,name:d.name.trim(),fiber:components.length===1?components[0].name:'Смесовка',components,color:d.color?.trim()||'',tools:d.tools?.trim()||'',weight:+d.weight,length:+d.length,grams:roundStock(+d.weight*+d.count),photo};
+      const y={...x,id:duplicate||!id?crypto.randomUUID():id,name:d.name.trim(),fiber:components.length===1?components[0].name:'Смесовка',components,color:d.color?.trim()||'',packageType:d.packageType==='cone'?'cone':'skein',tools:d.tools?.trim()||'',weight:+d.weight,length:+d.length,grams:roundStock(+d.weight*+d.count),photo};
       const yarn=duplicate||!id?[y,...stock()]:stock().map(a=>a.id===id?y:a);
       if(commit({...db,yarn})){ $('#modal').close();warehouse(); }
     }catch{alert('Фото не удалось открыть. Выберите другое изображение или сохраните без фото.');}
@@ -653,8 +690,8 @@ function orderYarnUses(order) {
   return order?.yarnUse?.id ? [order.yarnUse] : [];
 }
 function usageRow(usage={},index=0){
-  const options=stock().map(y=>`<option value="${esc(y.id)}" ${usage.id===y.id?'selected':''}>${esc(yarnLabel(y))} — остаток ${qty(y.grams/y.weight)} мотк.</option>`).join('');
-  return `<div class="yarn-use-row" data-yarn-row><div class="yarn-use-head"><strong>Пряжа ${index+1}</strong><button type="button" class="btn light" data-remove-yarn>Удалить</button></div><label>Пряжа и партия<select data-yarn-id><option value="">Выберите пряжу</option>${options}</select></label><div class="form-grid"><div><label>Расход на заказ<input data-yarn-amount type="number" step="0.01" min="0.01" value="${Number.isFinite(usage.amount)?usage.amount:''}"></label></div><div><label>Единица измерения<select data-yarn-unit><option value="skeins">Мотки</option><option value="grams" ${usage.unit==='grams'?'selected':''}>Граммы</option></select></label></div></div></div>`;
+  const options=stock().map(y=>`<option value="${esc(y.id)}" ${usage.id===y.id?'selected':''}>${esc(yarnLabel(y))} — остаток ${qty(y.grams/y.weight)} ${y.packageType==='cone'?'боб.':'мотк.'}</option>`).join('');
+  return `<div class="yarn-use-row" data-yarn-row><div class="yarn-use-head"><strong>Пряжа ${index+1}</strong><button type="button" class="btn light" data-remove-yarn>Удалить</button></div><label>Пряжа и партия<select data-yarn-id><option value="">Выберите пряжу</option>${options}</select></label><div class="form-grid"><div><label>Расход на заказ<input data-yarn-amount type="number" step="0.01" min="0.01" value="${Number.isFinite(usage.amount)?usage.amount:''}"></label></div><div><label>Единица измерения<select data-yarn-unit><option value="skeins">Мотки / бобины</option><option value="grams" ${usage.unit==='grams'?'selected':''}>Граммы</option></select></label></div></div></div>`;
 }
 function usageFields(previous){
   const entries=Array.isArray(previous)?previous:previous?.id?[previous]:[];
@@ -842,7 +879,7 @@ function saveTemplate(type,id){let x=db[type].find(x=>x.id===id);db.templates.pu
 function templates(type){$('#form').innerHTML=`<h2>Шаблоны</h2>${db.templates.filter(t=>t.type===type).map(t=>`<div class="row"><button type="button" onclick="useTemplate('${t.id}')">${esc(t.name)} ↗</button><button type="button" class="link" onclick="deleteTemplate('${t.id}','${type}')">Удалить</button></div>`).join('')||empty('Шаблонов пока нет','Сохраните любую запись как шаблон.')}<div class="form-actions"><button type="button" class="btn light" onclick="$('#modal').close()">Закрыть</button></div>`;$('#form').onsubmit=e=>e.preventDefault();$('#modal').showModal()}
 function useTemplate(id){let t=db.templates.find(t=>t.id===id);$('#modal').close();if(t.type==='calc'){mode=t.data.mode;calcDraft={...t.data};go('calc')}else edit(t.type,null,{...t.data})}
 function deleteTemplate(id,type){if(confirm('Удалить шаблон?')){db.templates=db.templates.filter(t=>t.id!==id);persist();$('#modal').close();templates(type)}}
-const rub = value => value.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
+const rub = value => value.toLocaleString('ru-RU',{maximumFractionDigits:2})+' '+currencySymbol();
 function priceModel(d, yarn) {
   const material = d.source==='stock' ? Number(d.unitPrice)*Number(d.quantity)/(d.unit==='grams'?yarn.weight:1) : Number(d.materials);
   const supplies = material + Number(d.pack);
@@ -913,7 +950,7 @@ function drawEstimate(canvas,details) {
   paragraph(new Date().toLocaleDateString('ru-RU'),22,'400',42);
   paragraph('Смета на индивидуальный заказ',42,'600',12);
   paragraph(details.title,34,'400',30);
-  for(const [label,value] of [['Пряжа / состав',details.yarn],['Цвет',details.color],['Срок готовности',details.date]])
+  for(const [label,value] of [['Пряжа / состав',details.yarn],['Цвет',details.color],['Срок готовности',details.date],['Адрес доставки',details.deliveryAddress]])
     if(value)paragraph(label+' · '+value,25,'400',8);
   y+=20;
   paragraph('Итоговая стоимость',25,'400',10);
@@ -934,7 +971,7 @@ function openEstimate(o) {
     field('contact','Контакты мастера',profile.contact||'','text','maxlength="180"')+
     field('product','Название изделия',o.title||'','text','maxlength="150"')+
     field('fiber','Пряжа / состав',y?[y.name,y.fiber].filter(Boolean).join(', '):'','text','maxlength="160"')+
-    field('shade','Цвет',y?.color||'','text','maxlength="120"')+field('due','Примерный срок готовности',o.date||'','date')+field('advancePercent','Предоплата, % (от 0 до 100)',profile.advancePercent??50,'number','required min="0" max="100" step="1"')+
+    field('shade','Цвет',y?.color||'','text','maxlength="120"')+field('deliveryAddress','Адрес доставки (необязательно)',o.deliveryAddress||'','text','maxlength="400" placeholder="Город, адрес, индекс или пункт выдачи"')+field('due','Примерный срок готовности',o.date||'','date')+field('advancePercent','Предоплата, % (от 0 до 100)',profile.advancePercent??50,'number','required min="0" max="100" step="1"')+
     '<p class="help">Для сохранения нажмите кнопку ниже и выберите «Сохранить в Файлы» или отправьте смету клиенту. Для возврата нажмите «Закрыть».</p><canvas id="estimate-preview" aria-label="Предпросмотр сметы"></canvas><div class="estimate-actions"><button type="button" class="btn" id="download-quote">💾 Сохранить смету</button><button type="button" class="btn light" id="share-quote">📤 Отправить клиенту</button><button type="button" id="close-quote">Закрыть</button></div><p id="quote-status" role="status"></p>';
   form.onsubmit=e=>e.preventDefault();
   const canvas=$('#estimate-preview'),share=$('#share-quote'),save=$('#download-quote'),status=$('#quote-status');
@@ -942,7 +979,7 @@ function openEstimate(o) {
   function preview(){
     const version=++revision;
     const value=key=>form.elements[key].value.trim();
-    drawEstimate(canvas,{workshop:value('studio')||'Мастерская',title:value('product')||'Индивидуальный заказ',contact:value('contact'),color:value('shade'),yarn:value('fiber'),date:value('due').split('-').reverse().join('.'),advancePercent:Number(value('advancePercent')),price:Number(o.price)||0});
+    drawEstimate(canvas,{workshop:value('studio')||'Мастерская',title:value('product')||'Индивидуальный заказ',contact:value('contact'),color:value('shade'),yarn:value('fiber'),deliveryAddress:value('deliveryAddress'),date:value('due').split('-').reverse().join('.'),advancePercent:Number(value('advancePercent')),price:Number(o.price)||0});
     file=null;share.disabled=save.disabled=true;
     canvas.toBlob(blob=>{
       if(version!==revision)return;
@@ -1001,10 +1038,34 @@ function openEstimate(o) {
 
 function calculator(){let digital=mode==='digital';$('#app').innerHTML=heading('Цена с уважением к себе','Учтите затраты, своё время и желаемую прибыль.')+`<div class="grid"><section class="card"><div class="mode"><button class="${!digital?'active':''}" onclick="switchMode('physical')">Изделие</button><button class="${digital?'active':''}" onclick="switchMode('digital')">МК / PDF / цифровой</button></div><form id="calcform">${field('name','Название расчёта',calcDraft.name||'','text','placeholder="Например, чепчик с ушками"')}${digital?`<div class="form-grid">${(digital?[['materials','Доп. затраты на создание, ₽',0],['hours','Время создания, часов',0],['rate','Стоимость часа, ₽',500],['sales','Ожидаемые продажи, шт.',20],['pack','Расход на одну продажу, ₽',0],['profit','Желаемая прибыль с продажи, ₽',300],['fee','Комиссия с выручки, %',5]]:[['materials','Материалы, ₽',0],['hours','Время работы, часов',0],['rate','Стоимость часа, ₽',500],['pack','Упаковка, ₽',0],['profit','Желаемая прибыль, ₽',500],['fee','Комиссия с выручки, %',5]]).map(([n,l,v])=>`<div>${field(n,l,calcDraft[n]??v,'number',`min="${n==='sales'?1:0}" ${n==='fee'?'max="99.99"':''} step="${n==='sales'?1:'0.01'}" required ${digital && n==='pack'?'aria-describedby="sale-cost-help"':''}`)}${digital && n==='pack'?'<small id="sale-cost-help" class="help" style="display:block;margin-top:5px">Сколько вы тратите при каждой продаже МК. Например, 50 ₽ помощнице за отправку файла. Если таких расходов нет, оставьте 0. Процент комиссии укажите отдельно.</small>':''}</div>`).join('')}</div>`:physicalFields()}</form><p class="help">${digital?'Стоимость создания делится на ожидаемое число продаж. Это план: если продаж меньше, затраты могут не окупиться.':'Стоимость вашего времени уже включена в затраты. Прибыль добавляется сверх оплаты труда.'} Комиссия считается от конечной цены. Налоги можно включить в общий процент.</p><div class="actions"><button onclick="saveCalc()">＋ Сохранить шаблон расчёта</button><button onclick="templates('calc')">Мои шаблоны</button></div></section><section class="card calc-result" id="result" aria-live="polite"></section></div>`;$('#calcform').oninput=calc;calc();}
 function switchMode(m){calcDraft={};mode=m;calculator()}
-function calc(){let f=$('#calcform');if(mode==='physical'){physicalResult(f);return;}if(!f.checkValidity()){$('#result').innerHTML='<h2>Проверьте поля</h2><p>Введите неотрицательные числа. Комиссия должна быть меньше 100%, продажи — целым числом от 1.</p>';return}let d=Object.fromEntries(new FormData(f));calcDraft=d;let labor=+d.hours*+d.rate,creation=+d.materials+labor,base=(mode==='digital'?creation/+d.sales:creation)+ +d.pack,price=(base+ +d.profit)/(1- +d.fee/100);price=Math.ceil(price);let commission=price*+d.fee/100,profit=price-base-commission;$('#result').innerHTML=`<div class="eyebrow">РЕКОМЕНДУЕМАЯ ЦЕНА ${mode==='digital'?'ЗА ОДНУ ПРОДАЖУ':''}</div><div class="value">${money(price)}</div><p class="subtitle">Ваш труд имеет ценность ♡</p>${[['Оплата вашего времени',money(labor)],...(mode==='digital'?[['Затраты на создание',money(creation)]]:[]),['Себестоимость '+(mode==='digital'?'одной продажи':''),money(base)],['Комиссия',money(commission)],['Прибыль сверх оплаты труда',money(profit)]].map(([l,v])=>`<div class="row"><span>${l}</span><b>${v}</b></div>`).join('')}<p class="help">Цена округлена вверх до рубля.${mode==='digital'?' Затраты на создание распределены на '+esc(d.sales)+' продаж.':''}</p><button type="button" class="btn" id="calc-order">Создать заказ</button>`;$('#calc-order').onclick=()=>edit('orders',null,{title:d.name,price,cost:Number((base+commission).toFixed(2))});}
+function calc(){let f=$('#calcform');if(mode==='physical'){physicalResult(f);return;}if(!f.checkValidity()){$('#result').innerHTML='<h2>Проверьте поля</h2><p>Введите неотрицательные числа. Комиссия должна быть меньше 100%, продажи — целым числом от 1.</p>';return}let d=Object.fromEntries(new FormData(f));calcDraft=d;let labor=+d.hours*+d.rate,creation=+d.materials+labor,base=(mode==='digital'?creation/+d.sales:creation)+ +d.pack,price=(base+ +d.profit)/(1- +d.fee/100);price=Math.ceil(price);let commission=price*+d.fee/100,profit=price-base-commission;$('#result').innerHTML=`<div class="eyebrow">РЕКОМЕНДУЕМАЯ ЦЕНА ${mode==='digital'?'ЗА ОДНУ ПРОДАЖУ':''}</div><div class="value">${money(price)}</div><p class="subtitle">Ваш труд имеет ценность ♡</p>${[['Оплата вашего времени',money(labor)],...(mode==='digital'?[['Затраты на создание',money(creation)]]:[]),['Себестоимость '+(mode==='digital'?'одной продажи':''),money(base)],['Комиссия',money(commission)],['Прибыль сверх оплаты труда',money(profit)]].map(([l,v])=>`<div class="row"><span>${l}</span><b>${v}</b></div>`).join('')}<p class="help">Цена округлена вверх до целой единицы валюты.${mode==='digital'?' Затраты на создание распределены на '+esc(d.sales)+' продаж.':''}</p><button type="button" class="btn" id="calc-order">Создать заказ</button>`;$('#calc-order').onclick=()=>edit('orders',null,{title:d.name,price,cost:Number((base+commission).toFixed(2))});}
 function saveCalc(){if(!$('#calcform').reportValidity())return;db.templates.push({id:crypto.randomUUID(),type:'calc',name:calcDraft.name||'Расчёт '+(mode==='digital'?'цифрового продукта':'изделия'),data:{...calcDraft,mode}});persist();toast('Расчёт сохранён в шаблоны')}
-function settings(){$('#app').innerHTML=heading('Всё под рукой','Ваши данные и полезные привычки.')+`<div class="grid"><section class="card"><h2>Резервная копия</h2><p class="subtitle">Записи автоматически сохраняются на этом устройстве, в этом браузере. Для переноса на другой телефон сохраните копию и загрузите её там.</p><button class="btn" onclick="backup()">Скачать копию</button><label for="restore">Восстановить из копии</label><input type="file" id="restore" accept=".json,application/json" onchange="restore(this.files[0])"><p class="help">При восстановлении текущие записи заменятся данными из копии.</p></section><section class="card"><h2>Как читать сводку</h2><p class="subtitle">«Получено» — суммы оплат из заказов по указанной дате оплаты. Отменённые заказы не учитываются.</p><p class="subtitle">«Расходы» — оплаченные записи раздела «Расходы». Запланированные расходы не списываются.</p><p class="subtitle">«Остаток» показывает движение денег. Прибыль отдельного заказа — его цена минус указанные затраты. Калькулятор помогает спланировать цену, но не создаёт расход автоматически.</p><button class="btn light" onclick="showTasks()">Открыть все задачи</button></section></div>`}
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,data:db},null,2)],{type:'application/json'}));a.download='moy-biznes-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function settings(){$('#app').innerHTML=heading('Всё под рукой','Ваши данные и полезные привычки.')+`<section class="card" style="margin-bottom:20px"><h2>Валюта приложения</h2><p class="help">Выберите валюту, в которой вы ведёте расчёты. Конвертации по курсу нет: числа сохраняются без изменений. Если у вас уже есть заказы в рублях, сначала сделайте резервную копию.</p><label for="workspace-currency">Валюта</label><select id="workspace-currency" onchange="changeWorkspaceCurrency(this.value)">${[['RUB','Рубли · ₽'],['EUR','Евро · €'],['USD','Доллары · $'],['KZT','Тенге · ₸']].map(([code,label])=>`<option value="${code}" ${currencyCode()===code?'selected':''}>${label}</option>`).join('')}</select></section><div class="grid"><section class="card"><h2>Резервная копия</h2><p class="subtitle">Записи автоматически сохраняются на этом устройстве, в этом браузере. Для переноса на другой телефон сохраните копию и загрузите её там.</p><button class="btn" onclick="backup()">Скачать копию</button><button class="btn light" type="button" aria-expanded="false" aria-controls="backup-text-panel" onclick="toggleBackupText(this)">Показать текст копии</button><div id="backup-text-panel" hidden><label for="backup-text">Текст резервной копии</label><textarea id="backup-text" rows="5" readonly spellcheck="false"></textarea><button type="button" class="btn light" onclick="copyBackupText()">Скопировать текст</button><p class="help" id="backup-copy-status" role="status">Сохраните текст целиком в обычный текстовый файл (.txt или .json).</p></div><label for="restore">Восстановить из копии</label><input type="file" id="restore" accept=".json,.txt,application/json,text/plain" onchange="restore(this.files[0])"><p class="help">При восстановлении текущие записи заменятся данными из копии.</p></section><section class="card"><h2>Как читать сводку</h2><p class="subtitle">«Получено» — суммы оплат из заказов по указанной дате оплаты. Отменённые заказы не учитываются.</p><p class="subtitle">«Расходы» — оплаченные записи раздела «Расходы». Запланированные расходы не списываются.</p><p class="subtitle">«Остаток» показывает движение денег. Прибыль отдельного заказа — его цена минус указанные затраты. Калькулятор помогает спланировать цену, но не создаёт расход автоматически.</p><button class="btn light" onclick="showTasks()">Открыть все задачи</button></section></div>`}
+function backupText(){return JSON.stringify({version:1,data:db},null,2)}
+function toggleBackupText(button){
+  const panel=document.getElementById('backup-text-panel');
+  const field=document.getElementById('backup-text');
+  panel.hidden=!panel.hidden;
+  button.setAttribute('aria-expanded',String(!panel.hidden));
+  button.textContent=panel.hidden?'Показать текст копии':'Скрыть текст копии';
+  field.value=panel.hidden?'':backupText();
+  document.getElementById('backup-copy-status').textContent='Сохраните текст целиком в обычный текстовый файл (.txt или .json).';
+}
+async function copyBackupText(){
+  const field=document.getElementById('backup-text');
+  const status=document.getElementById('backup-copy-status');
+  field.focus();
+  field.select();
+  try{
+    await navigator.clipboard.writeText(field.value);
+    status.textContent='Текст скопирован. Вставьте его в обычный текстовый файл и сохраните.';
+  }catch{
+    field.focus();
+    field.select();
+    status.textContent='Текст выделен. На Mac нажмите ⌘C, чтобы скопировать.';
+  }
+}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupText()],{type:'application/json'}));a.download='moy-biznes-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 async function restore(file){if(!file)return;try{let v=JSON.parse(await file.text());if(v.version!==1||!v.data)throw 0;for(let k of ['orders','expenses','ideas','notes','tasks','templates']){if(!Array.isArray(v.data[k]))throw 0;for(let x of v.data[k])if(!x||typeof x.id!=='string'||(k!=='templates'&&typeof x.title!=='string'))throw 0}for(let o of v.data.orders)if(![o.price,o.paid,o.cost].every(n=>Number.isFinite(n)&&n>=0))throw 0;for(let e of v.data.expenses)if(!Number.isFinite(e.amount)||e.amount<0)throw 0;if(v.data.yarn!==undefined){if(!Array.isArray(v.data.yarn)||!v.data.yarn.every(y=>y&&/^[a-zA-Z0-9_-]+$/.test(y.id)&&typeof y.name==='string'&&fibers.includes(y.fiber)&&[y.weight,y.length,y.grams].every(Number.isFinite)&&y.weight>0&&y.length>0&&y.grams>=0))throw 0;}for(const o of v.data.orders){for(const u of (Array.isArray(o.yarnUses)?o.yarnUses:(o.yarnUse?[o.yarnUse]:[]))){if(u&&(!v.data.yarn?.some(y=>y.id===u.id)||!Number.isFinite(u.amount)||!Number.isFinite(u.grams)||u.grams<=0||u.amount<=0||!['grams','skeins'].includes(u.unit)))throw 0;}}if(!confirm('Заменить все текущие записи данными из копии?'))return;if(!commit(v.data))return;settings();toast('Данные восстановлены')}catch{alert('Не удалось прочитать копию. Выберите JSON-файл, скачанный из этого приложения.')}}
 ;(()=>{
   const picker=document.createElement('input');
@@ -1156,45 +1217,121 @@ function closeWorkshop(){
   if(mkPanel.open)mkPanel.close();
 }
 // PDF is delivered to the main Telegram window, never opened as a page inside mk-frame.
-let mkPdfBlobUrl=null, mkPdfReceivedFile=null;
+let mkPdfBlobUrl=null, mkPdfReceivedFile=null, mkPdfDownloadUrl=null;
+// The PDF is rendered by mk.html, then passed here. Android Telegram requires
+// a real HTTPS download (blob:/data: URLs are unreliable inside WebView).
+const MK_PDF_DOWNLOAD_ENDPOINT='https://ttclenylmmdwlmqrghae.supabase.co/functions/v1/mk-pdf-download';
+const MK_PDF_PUBLIC_KEY='sb_publishable_mkvvWhDDKRKM8eoMxVS3YA_8mJk9hiW';
+function isAndroidTelegram(){
+  const tg=window.Telegram?.WebApp;
+  return /android/i.test(String(tg?.platform||'')) ||
+    (/android/i.test(navigator.userAgent) && (Boolean(tg?.initData)||/telegram/i.test(navigator.userAgent)));
+}
+function showPdfNotice(message){
+  const el=document.querySelector('#mk-pdf-host [data-pdf-feedback]');
+  if(el)el.textContent=message;
+}
+function openWorkshopPdfUrl(url){
+  // Only user clicks call this; never replace the iframe URL.
+  const tg=window.Telegram?.WebApp;
+  try{
+    if(tg?.openLink && (tg?.initData||/telegram/i.test(navigator.userAgent))) {
+      tg.openLink(url,{try_instant_view:false});
+    }else{
+      window.open(url,'_blank','noopener,noreferrer');
+    }
+  }catch(e){window.open(url,'_blank','noopener,noreferrer');}
+}
+async function createPrivateWorkshopPdfDownload(){
+  if(mkPdfDownloadUrl)return mkPdfDownloadUrl;
+  if(!mkPdfReceivedFile)throw Error('Сначала создайте PDF в мастерской.');
+  if(mkPdfReceivedFile.size>20*1024*1024)throw Error('PDF больше 20 МБ. Уменьшите размер фотографий в МК и создайте PDF заново.');
+  const initData=window.Telegram?.WebApp?.initData||'';
+  if(!initData)throw Error('Не удалось подтвердить вход через Telegram. Откройте приложение из бота.');
+  const payload=new FormData();
+  payload.append('init_data',initData);
+  payload.append('pdf',mkPdfReceivedFile,mkPdfReceivedFile.name);
+  const response=await fetch(MK_PDF_DOWNLOAD_ENDPOINT,{
+    method:'POST',headers:{apikey:MK_PDF_PUBLIC_KEY},body:payload
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){
+    if(response.status===404)throw Error('Сервер скачивания PDF пока не подключён в Supabase.');
+    throw Error(data.error||`Сервер скачивания ответил: ${response.status}`);
+  }
+  if(!/^https:\/\//.test(data.url||''))throw Error('Не получена безопасная ссылка на PDF.');
+  mkPdfDownloadUrl=data.url;
+  return data.url;
+}
+async function downloadWorkshopPdfForAndroid({openInBrowser=false}={}){
+  const dialog=document.getElementById('mk-pdf-host');
+  const controls=[...dialog.querySelectorAll('[data-pdf-share],[data-pdf-download]')];
+  controls.forEach(b=>b.disabled=true);
+  showPdfNotice('Готовим безопасную ссылку для скачивания PDF…');
+  try{
+    const url=await createPrivateWorkshopPdfDownload();
+    const tg=window.Telegram?.WebApp;
+    if(openInBrowser){
+      openWorkshopPdfUrl(url);
+      showPdfNotice('Открыли ссылку для скачивания. Если Telegram не переключился в браузер, попробуйте ещё раз. Ссылка действует 10 минут.');
+      return;
+    }
+    if(typeof tg?.downloadFile==='function' && (!tg.isVersionAtLeast||tg.isVersionAtLeast('8.0'))){
+      tg.downloadFile({url,file_name:mkPdfReceivedFile.name},accepted=>{
+        showPdfNotice(accepted
+          ? 'Telegram принял запрос на скачивание. Проверьте папку «Загрузки» или уведомление о файле на Android.'
+          : 'Скачивание не подтверждено. Нажмите «Открыть PDF в браузере» и сохраните файл там.');
+      });
+    }else{
+      showPdfNotice('В этой версии Telegram нет системного скачивания. Нажмите «Открыть PDF в браузере» ниже.');
+    }
+  }catch(error){
+    showPdfNotice('Не удалось скачать PDF: '+(error?.message||'ошибка сети')+'. Файл остаётся в мастерской, пока окно открыто.');
+  }finally{controls.forEach(b=>b.disabled=false);}
+}
 function presentWorkshopPdf(blob, filename){
   if(!(blob instanceof Blob)||blob.type!=='application/pdf'||blob.size<100||blob.size>45*1024*1024)return;
   if(mkPdfBlobUrl)URL.revokeObjectURL(mkPdfBlobUrl);
   mkPdfBlobUrl=URL.createObjectURL(blob);
-  const safeName=String(filename||'BO_GATTI_MK.pdf').replace(/[\\/:*?"<>|\x00-\x1f]/g,'').slice(0,100)||'BO_GATTI_MK.pdf';
+  mkPdfDownloadUrl=null; // each new project gets its own fresh short-lived URL
+  const safeName=String(filename||'Master_class.pdf').replace(/[\\/:*?"<>|\x00-\x1f]/g,'').slice(0,100)||'Master_class.pdf';
   mkPdfReceivedFile=new File([blob],safeName.endsWith('.pdf')?safeName:safeName+'.pdf',{type:'application/pdf'});
   let dialog=document.getElementById('mk-pdf-host');
   if(!dialog){
     dialog=document.createElement('dialog');dialog.id='mk-pdf-host';
     dialog.style.cssText='width:min(440px,92vw);max-width:92vw;border:0;border-radius:20px;padding:24px;background:#fffdfa;color:#332c29;box-shadow:0 12px 50px #332c2930';
-    dialog.innerHTML='<h2 style="font:30px Georgia,serif;margin:0 0 12px">PDF создан</h2><p style="line-height:1.55;color:#776b65">Документ готов, но ещё НЕ сохранён на телефоне. Нажмите кнопку ниже, затем в меню iPhone выберите «Сохранить в Файлы».</p><div style="display:grid;gap:10px"><button type="button" data-pdf-share class="btn">↗ Сохранить или отправить PDF</button><button type="button" data-pdf-download class="btn light">↓ Скачать PDF через браузер</button><button type="button" data-pdf-close class="btn light">Вернуться к мастерской</button></div><p data-pdf-feedback role="status" style="font-size:12px;line-height:1.5;color:#776b65"></p>';
+    dialog.innerHTML='<h2 style="font:30px Georgia,serif;margin:0 0 12px">PDF создан</h2><p data-pdf-instruction style="line-height:1.55;color:#776b65"></p><div style="display:grid;gap:10px"><button type="button" data-pdf-share class="btn">↓ Скачать PDF</button><button type="button" data-pdf-download class="btn light">Открыть PDF в браузере</button><button type="button" data-pdf-close class="btn light">Вернуться к мастерской</button></div><p data-pdf-feedback role="status" aria-live="polite" style="font-size:12px;line-height:1.5;color:#776b65"></p>';
     document.body.appendChild(dialog);
     const notice=dialog.querySelector('[data-pdf-feedback]');
     dialog.querySelector('[data-pdf-share]').addEventListener('click',async()=>{
       if(!mkPdfReceivedFile)return;
+      if(isAndroidTelegram())return downloadWorkshopPdfForAndroid();
       try{
-        if(!navigator.share||(navigator.canShare&&!navigator.canShare({files:[mkPdfReceivedFile]}))){notice.textContent='Поделиться файлом здесь нельзя. Если системное меню недоступно, откройте приложение в Safari для скачивания файла.';return;}
-        await navigator.share({files:[mkPdfReceivedFile],title:'Мастер-класс BO GATTI'});
-        notice.textContent='Если выбрали «Сохранить в Файлы», проверьте папку в приложении «Файлы».';
-      }catch(e){if(e?.name!=='AbortError')notice.textContent='Telegram не открыл меню файлов. Попробуйте кнопку скачивания или откройте приложение в Safari.';}
+        if(!navigator.share||(navigator.canShare&&!navigator.canShare({files:[mkPdfReceivedFile]}))){notice.textContent='Не удалось открыть системное меню. Попробуйте сохранить PDF в другом браузере.';return;}
+        await navigator.share({files:[mkPdfReceivedFile],title:'Мастер-класс'});
+        notice.textContent='Если выбрали сохранение, проверьте папку «Файлы».';
+      }catch(e){if(e?.name!=='AbortError')notice.textContent='Системное меню сохранения не открылось. Попробуйте скачать PDF через браузер.';}
     });
-    dialog.querySelector('[data-pdf-download]').addEventListener('click',()=>{
+    dialog.querySelector('[data-pdf-download]').addEventListener('click',async()=>{
+      if(isAndroidTelegram())return downloadWorkshopPdfForAndroid({openInBrowser:true});
       if(!mkPdfBlobUrl||!mkPdfReceivedFile)return;
       const a=document.createElement('a');a.href=mkPdfBlobUrl;a.download=mkPdfReceivedFile.name;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
-      notice.textContent='Если Telegram не сохранил файл, используйте «Поделиться PDF» или откройте приложение в Safari.';
+      notice.textContent='Проверьте папку «Загрузки». Если Telegram заблокировал файл, откройте приложение в обычном браузере.';
     });
     dialog.querySelector('[data-pdf-close]').addEventListener('click',()=>dialog.close());
   }
-  // In Telegram on iPhone the blob download opens a native PDF viewer with
-  // no reliable way to return to the embedded masterclass. Do not offer it.
+  const android=isAndroidTelegram();
+  dialog.querySelector('[data-pdf-instruction]').textContent=android
+    ?'Документ готов, но ещё не сохранён. Нажмите «Скачать PDF на Android». Telegram предложит сохранить файл. Если это не сработает, откройте ссылку в браузере.'
+    :'Документ готов, но ещё не сохранён. Нажмите «Сохранить или отправить PDF».';
+  dialog.querySelector('[data-pdf-share]').textContent=android?'↓ Скачать PDF на Android':'↗ Сохранить или отправить PDF';
+  const fallback=dialog.querySelector('[data-pdf-download]');
+  fallback.textContent=android?'↗ Открыть PDF в браузере':'↓ Скачать PDF через браузер';
   const tgPlatform=String(window.Telegram?.WebApp?.platform||'').toLowerCase();
-  const inTelegram=Boolean(window.Telegram?.WebApp?.initData) ||
-    (tgPlatform!=='' && tgPlatform!=='unknown') || /Telegram/i.test(navigator.userAgent);
-  const downloadAlternative=dialog.querySelector('[data-pdf-download]');
-  if(downloadAlternative){
-    downloadAlternative.hidden=inTelegram;
-    downloadAlternative.style.display=inTelegram?'none':'';
-  }
+  const inTelegram=Boolean(window.Telegram?.WebApp?.initData)||
+    (tgPlatform!==''&&tgPlatform!=='unknown')||/Telegram/i.test(navigator.userAgent);
+  const showFallback=!inTelegram||android;
+  fallback.hidden=!showFallback;fallback.style.display=showFallback?'':'none';
   dialog.querySelector('[data-pdf-feedback]').textContent='';
   if(!dialog.open)dialog.showModal();
 }
