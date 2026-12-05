@@ -457,6 +457,12 @@ function measurementTablesForPdf(){
 }
 function docHtml(){const img=data.coverId?data.images.find(im=>im.id===data.coverId):undefined;const photo=id=>data.images.find(im=>im.id===id);return `<article class="doc" style="--accent:${data.accent};--ink:${data.ink};--accent-light:${data.background}"><div class="cover print-cover">${cover()}</div><section class="pagebreak"><div class="tagline">О мастер-классе</div><h2>Знакомство с моделью</h2><p>${esc(data.description)}</p><p><b>Модель:</b> ${esc(data.type)}<br><b>Размеры:</b> ${esc(data.size)}<br><b>Сложность:</b> ${esc(data.level)}<br><b>Автор:</b> ${esc(data.author)}</p><h2>Пряжа и инструменты</h2><p>${esc(data.yarn)}</p><p>${esc(data.tools)}</p><h2>Плотность вязания</h2><p>${esc(data.gauge)}</p><h2>Конструкция изделия</h2><p>${esc(data.construction)}</p></section><section><h2>Таблица мерок</h2>${measurementTablesForPdf()}${data.notes?`<h2>Дополнительные расчёты</h2><p>${esc(data.notes)}</p>`:''}</section><section class="pagebreak"><div class="tagline">Пошаговое описание</div><h2>Процесс вязания</h2>${data.steps.map((s,i)=>`<div class="step"><h2>${i+1}. ${esc(s.title)}</h2><p>${esc(s.text)}</p>${photo(s.photo)?`<img class="section-image" src="${photo(s.photo).src}" alt="Фото этапа">`:''}</div>`).join('')}</section>${data.images.filter(im=>!im.sourceOnly&&!String(im.id).startsWith('source_')&&im.id!==data.coverId&&!data.steps.some(s=>s.photo===im.id)).length?`<section class="pagebreak"><h2>Дополнительные фотографии и схемы</h2>${data.images.filter(im=>!im.sourceOnly&&!String(im.id).startsWith('source_')&&im.id!==data.coverId&&!data.steps.some(s=>s.photo===im.id)).map(im=>`<figure><img class="section-image" src="${im.src}" alt="${esc(im.name)}"><figcaption class="muted" style="font-size:11px;text-align:center">${esc(im.name)}</figcaption></figure>`).join('')}</section>`:''}${data.videos.length?`<section><h2>Видео процесса</h2><p class="video-list">${data.videos.map(v=>`${esc(v.title)}: ${esc(v.url)}`).join('<br>')}</p></section>`:''}<section><h2>От автора</h2><p>${esc(data.terms)}</p><div class="divider"></div><p class="muted">${esc(data.author||'Автор мастер-класса')}</p></section>${(data.watermark?.trim() && data.watermark.trim()!=='© BO GATTI' ? data.watermark.trim() : ('© '+(data.author||'Автор мастер-класса')))?`<footer class="print-watermark" aria-label="Водяной знак автора">${esc(data.watermark?.trim() && data.watermark.trim()!=='© BO GATTI' ? data.watermark.trim() : ('© '+(data.author||'Автор мастер-класса')))}</footer>`:''}</article>`}
 window.bogattiPdfHtml=()=>docHtml();
+window.bogattiPdfFilename=()=>{
+ const clean=value=>String(value||'').trim().replace(/[\\/:*?"<>|\x00-\x1f]/g,'').replace(/\s+/g,'_');
+ const brand=clean(data.author).slice(0,40);
+ const title=clean(data.title)||'Мастер-класс';
+ return [brand,title].filter(Boolean).join('_').slice(0,90)+'.pdf';
+};
 function preview(){return `<h1 class="page-title">Предпросмотр мастер-класса</h1><p class="lead">Это реальное содержание будущего PDF. Перед продажей проверьте расчёты, последовательность и все схемы. Для сохранения нажмите «Скачать PDF» и выберите «Сохранить как PDF» в окне печати браузера.</p><div class="notice" style="max-width:740px;margin:0 auto 20px">Прототип не проверяет математическую и технологическую правильность МК. Все показанные начальные цифры и тексты — демонстрационные, замените их своими.</div><div id="inlineDoc">${docHtml()}</div>`}
 function render(){if(storeReady&&activeProjectId)saveDraft();nav();const renderers={project,materials,tables,steps,design,preview,promotion};$('#screen').innerHTML=renderers[current](); bind();}
 function normalizeProject(obj){if(!coverTemplates.some(t=>t[0]===obj.coverTemplate))obj.coverTemplate='scandi';if(!coverPalettes[obj.coverTheme])obj.coverTheme='milk';if(!['minimal','editorial'].includes(obj.coverFont))obj.coverFont='editorial';if(!Array.isArray(obj.coverDetails))obj.coverDetails=['',''];if(!Array.isArray(obj.scratchNotes))obj.scratchNotes=[];if(!Array.isArray(obj.voiceNotes))obj.voiceNotes=[];if(!Array.isArray(obj.images))obj.images=[];if(!Array.isArray(obj.videos))obj.videos=[];if(!Array.isArray(obj.columns)||!obj.columns.length)obj.columns=structuredClone(initial.columns);if(!Array.isArray(obj.rows))obj.rows=[];
@@ -1177,12 +1183,6 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
    }
  });
  let pdfFile=null,pdfUrl=null,busy=false;
- const baseName=()=>{
-   const title=(document.querySelector('#homeProjects .home-project h3')?.textContent||'').trim();
-   // Фактическое имя проекта берётся из PDF заголовка; не зависит от экрана редактора.
-   const parsed=(document.querySelector('#printRoot .cv-title')?.textContent||title||'Мастер-класс').trim();
-   return 'BO_GATTI_'+parsed.replace(/[\/:*?"<>|\x00-\x1f]/g,'').replace(/\s+/g,'_').slice(0,55)+'.pdf';
- };
  const clearPrevious=()=>{pdfFile=null;share.classList.add('hidden');open.classList.add('hidden');if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null}};
  const ensureLibrary=async()=>{
   if(typeof window.html2pdf==='function')return;
@@ -1194,6 +1194,25 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
   if(typeof window.html2pdf!=='function')throw new Error('Библиотека PDF пока недоступна');
  };
  const imageLoaded=im=>new Promise(resolve=>{if(im.complete){resolve();return}const timeout=setTimeout(resolve,12000);im.addEventListener('load',()=>{clearTimeout(timeout);resolve()},{once:true});im.addEventListener('error',()=>{clearTimeout(timeout);resolve()},{once:true})});
+ // The raster PDF renderer stretches object-fit images. Bake the preview's
+ // centered cover crop into export-only images before either renderer runs.
+ const prepareCoverPhotos=async stage=>{
+   for(const img of stage.querySelectorAll('.print-cover .cover-art img')){
+     const {width,height}=img.getBoundingClientRect();
+     const w=img.naturalWidth,h=img.naturalHeight;
+     if(!(width>0 && height>0 && w>0 && h>0))throw Error('Фото обложки ещё не загрузилось. Откройте предпросмотр и повторите.');
+     const fit=Math.max(width/w,height/h);
+     const cropWidth=width/fit,cropHeight=height/fit;
+     const resolution=Math.min(2,1/fit);
+     const canvas=document.createElement('canvas');
+     canvas.width=Math.max(1,Math.round(width*resolution));
+     canvas.height=Math.max(1,Math.round(height*resolution));
+     canvas.getContext('2d').drawImage(img,(w-cropWidth)/2,(h-cropHeight)/2,cropWidth,cropHeight,0,0,canvas.width,canvas.height);
+     img.src=canvas.toDataURL('image/png');
+     await imageLoaded(img);
+     if(!img.naturalWidth)throw Error('Не удалось подготовить фотографию обложки.');
+   }
+ };
  // Независимая запасная генерация: отдельные HTML-блоки в html2canvas + jsPDF.
  // Обходит html2pdf Worker, который в iOS/WKWebView иногда падает с Not enough arguments.
  const loadExternal=async(url,test)=>{
@@ -1277,14 +1296,16 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
    if(typeof window.bogattiPdfHtml!=='function')throw new Error('Редактор ещё не готов. Откройте проект и повторите.');
    // In a nested Telegram WebView, avoid html2pdf Worker and its temporary iframe.
    if(window.parent===window)await ensureLibrary();
+   const filename=window.bogattiPdfFilename();
    stage=document.createElement('div');stage.className='mk-pdf-canvas-stage';stage.innerHTML=window.bogattiPdfHtml();document.body.appendChild(stage);
    await Promise.all([...stage.querySelectorAll('img')].map(imageLoaded));
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+   await prepareCoverPhotos(stage);
    const element=stage.querySelector('.doc');if(!element)throw new Error('Не удалось создать макет PDF');
    // Экспорт сначала с безопасными настройками страницы, затем с упрощённой версткой.
    const pdfOptions={
     margin:[10,9,19,9],
-    filename:baseName(),
+    filename,
     image:{type:'jpeg',quality:.94},
     html2canvas:{scale:1.65,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',windowWidth:794,scrollX:0,scrollY:0,logging:false},
     jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
@@ -1316,7 +1337,7 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
    try{watermark(pdf,wmark);}catch(wErr){console.warn('Не удалось добавить водяной знак:',wErr);}
    const blob=pdf.output('blob');
    if(!blob || blob.size<1000)throw new Error('Получился пустой PDF');
-   pdfFile=new File([blob],baseName(),{type:'application/pdf'});
+   pdfFile=new File([blob],filename,{type:'application/pdf'});
    pdfUrl=URL.createObjectURL(blob);
    status.textContent='PDF готов ('+(blob.size/1024/1024).toFixed(1)+' МБ). Выберите, куда его сохранить.';
    if(window.parent!==window && window.location.origin!=='null'){
@@ -1354,7 +1375,7 @@ document.getElementById('homeNew').onclick=show;document.getElementById('homeClo
     return;
   }
   // В iOS приложение внутри iframe может запрещать скачивание, но не подменяем текущий экран JSON/Blob.
-  const a=document.createElement('a');a.href=pdfUrl;a.download=pdfFile?.name||'BO_GATTI_МК.pdf';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=pdfUrl;a.download=pdfFile?.name||'Мастер-класс.pdf';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
   status.textContent='Если Telegram не открыл PDF, воспользуйтесь кнопкой «Поделиться / Сохранить PDF» или откройте мастерскую в Safari.';
  });
  document.getElementById('mkPdfPrint').addEventListener('click',()=>{
