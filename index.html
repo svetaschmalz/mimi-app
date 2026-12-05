@@ -918,9 +918,16 @@ function priceYarnUses(lines,inventory){
     return {id:yarn.id,amount,unit,grams,cost:Number(line.unitPrice)*amount/(unit==='grams'?yarn.weight:1)};
   });
 }
-function priceModel(d, uses) {
+function priceFittingRow(line={}){
+  const options=otherStock().map(m=>`<option value="${esc(m.id)}" ${line.id===m.id?'selected':''}>${esc([m.name,m.color].filter(Boolean).join(' · '))} · ${esc(qty(m.amount))} ${esc(m.unit||'шт.')} · ${esc(rub(m.unitPrice||0))} за ед.</option>`).join('');
+  return `<div class="yarn-use-row" data-price-fitting><label>Позиция со склада<select required><option value="">Выберите фурнитуру</option>${options}</select></label><label>Количество<input type="number" step="0.01" min="0.01" required value="${esc(line.quantity??1)}"></label><button type="button" class="btn light" data-remove-fitting>Убрать позицию</button></div>`;
+}
+function fittingSubtotal(lines){
+  return lines.reduce((sum,line)=>sum+Number(otherStock().find(m=>m.id===line.id)?.unitPrice||0)*Number(line.quantity||0),0);
+}
+function priceModel(d, uses, fittingsCost=0) {
   const material = d.source==='stock'?uses.reduce((sum,line)=>sum+line.cost,0):Number(d.materials);
-  const supplies = material + Number(d.pack);
+  const supplies = material + Number(d.pack) + fittingsCost;
   const costs = supplies * (1+Number(d.wear)/100);
   const labor = Number(d.hours)*Number(d.rate)*(d.rush?1.2:1);
   const deductions = (Number(d.fee)+Number(d.tax))/100;
@@ -938,7 +945,7 @@ function physicalFields() {
   if(d.fee && !fees.some(([v])=>v===Number(d.fee)))fees.push([d.fee,'Из шаблона · '+d.fee+'%']);
   return '<h3>Материалы</h3>'+select('source','Как учесть пряжу',[['manual','Ввести сумму'],['stock','Выбрать со склада']],'manual')+
    '<div id="manual-cost">'+number('materials','Стоимость материалов, ₽',0,'required')+'</div><fieldset id="stock-cost">'+
-   '<div id="price-yarns">'+priceYarnLines(d).map(priceYarnRow).join('')+'</div><button type="button" id="add-price-yarn" class="btn light">＋ Добавить ещё пряжу</button></fieldset>' +number('pack','Фурнитура, бирки, упаковка, ₽',0,'required')+
+   '<div id="price-yarns">'+priceYarnLines(d).map(priceYarnRow).join('')+'</div><button type="button" id="add-price-yarn" class="btn light">＋ Добавить ещё пряжу</button></fieldset>' +`<fieldset class="y-usage"><legend>Фурнитура со склада</legend><div id="price-fittings">${(d.fittingLines||[]).map(priceFittingRow).join('')}</div>${otherStock().length?'<button class="btn light" type="button" id="add-price-fitting">＋ Добавить фурнитуру со склада</button>':'<p class="help">Добавьте позиции в разделе «Склад материалов» → «Фурнитура» или введите сумму вручную ниже.</p>'}<p id="price-fittings-sum" class="help"></p></fieldset>`+number('pack','Дополнительно вручную: фурнитура, бирки, упаковка, ₽',0,'required')+
    '<h3>Работа мастера</h3>'+number('hours','Количество часов на вязание',15,'required')+number('rate','Желаемая ставка за час, ₽',350,'required')+
    '<label><input class="check" type="checkbox" name="rush" '+(d.rush?'checked':'')+'> Сложный узор / срочный заказ (+20% к работе)</label>'+
    '<h3>Налоги, комиссии и износ</h3>'+number('wear','Износ инструментов и ВТО, % от всех материалов',5,'required')+
@@ -952,17 +959,23 @@ function physicalResult(f) {
   f.elements.hours.min='0.01';
   const d=Object.fromEntries(new FormData(f));
   calcDraft={...calcDraft,...d,yarnLines:readPriceYarn(f),rush:f.elements.rush.checked};
+  calcDraft.fittingLines=Array.from(f.querySelectorAll('[data-price-fitting]'),row=>({source:'stock',id:row.querySelector('select').value,quantity:row.querySelector('input').value}));
+  const fittings=calcDraft.fittingLines.map(line=>({...line,quantity:Number(line.quantity)}));
+  const fittingsCost=fittingSubtotal(fittings);
+  $('#price-fittings-sum').textContent=fittings.length?'Всего со склада: '+rub(fittingsCost):'';
+  const fittingError=materialUsageError([],fittings);
+  if(fittingError){$('#result').textContent=fittingError;return;}
   const uses=fromStock?priceYarnUses(calcDraft.yarnLines,stock()):[];
   if(!f.checkValidity()||uses.some(line=>!line)){$('#result').textContent='Заполните поля расчёта и выберите партию для каждой строки.';return;}
   if(new Set(uses.map(line=>line.id)).size!==uses.length){$('#result').textContent='Эта партия выбрана дважды. Укажите её общий расход в одной строке.';return;}
-  const r=priceModel(calcDraft,uses);
+  const r=priceModel(calcDraft,uses,fittingsCost);
   if(!Number.isFinite(r.price)||!Number.isSafeInteger(Math.round(r.price*100))||!Number.isFinite(r.hourly)){ $('#result').textContent='Проверьте введённые суммы.';return; }
   const danger=r.earned+0.000001<r.labor || r.hourly<249.999999;
   const caution=!danger && r.price<r.recommended;
   $('#result').innerHTML='<h2>Рекомендуемая цена</h2><div class="value">'+rub(r.recommended)+'</div><p>Материалы и износ: '+rub(r.costs)+'<br>Работа: '+rub(r.labor)+'</p>'+
    '<p class="signal '+(danger?'low':caution?'caution':'ok')+'">'+(danger?'⚠️ Осторожно! При такой цене вы зарабатываете всего '+rub(Math.round(r.hourly*100)/100)+'/час. Рекомендуемая цена: '+rub(r.recommended):caution?'Ставка покрыта, но прибыль ниже запланированной.':'Ваша работа покрыта · '+rub(r.hourly)+'/час')+'</p>'+
    '<p>Клиенту: <strong>'+rub(r.price)+'</strong></p><div class="estimate-actions"><button class="btn" id="new-price-order">Создать заказ с этим расчётом</button><button class="btn light" id="new-price-quote">📄 Сформировать смету для клиента</button></div>';
-  const preset={title:d.name||'',price:r.price,cost:r.totalCost,materialSum:r.material};
+  const preset={title:d.name||'',price:r.price,cost:r.totalCost,materialSum:r.material,materialUses:fittings};
   preset.yarnUses=uses.map(({id,amount,unit,grams})=>({id,amount,unit,grams}));
   $('#new-price-order').onclick=()=>edit('orders',null,preset);
   $('#new-price-quote').onclick=()=>openEstimate(preset);
@@ -1126,6 +1139,10 @@ function openEstimate(o) {
 function calculator(){let digital=mode==='digital';$('#app').innerHTML=heading('Цена с уважением к себе','Учтите затраты, своё время и желаемую прибыль.')+`<div class="grid"><section class="card"><div class="mode"><button class="${!digital?'active':''}" onclick="switchMode('physical')">Изделие</button><button class="${digital?'active':''}" onclick="switchMode('digital')">МК / PDF / цифровой</button></div><form id="calcform">${field('name','Название расчёта',calcDraft.name||'','text','placeholder="Например, чепчик с ушками"')}${digital?`<div class="form-grid">${(digital?[['materials','Доп. затраты на создание, ₽',0],['hours','Время создания, часов',0],['rate','Стоимость часа, ₽',500],['sales','Ожидаемые продажи, шт.',20],['pack','Расход на одну продажу, ₽',0],['profit','Желаемая прибыль с продажи, ₽',300],['fee','Комиссия с выручки, %',5]]:[['materials','Материалы, ₽',0],['hours','Время работы, часов',0],['rate','Стоимость часа, ₽',500],['pack','Упаковка, ₽',0],['profit','Желаемая прибыль, ₽',500],['fee','Комиссия с выручки, %',5]]).map(([n,l,v])=>`<div>${field(n,l,calcDraft[n]??v,'number',`min="${n==='sales'?1:0}" ${n==='fee'?'max="99.99"':''} step="${n==='sales'?1:'0.01'}" required ${digital && n==='pack'?'aria-describedby="sale-cost-help"':''}`)}${digital && n==='pack'?'<small id="sale-cost-help" class="help" style="display:block;margin-top:5px">Сколько вы тратите при каждой продаже МК. Например, 50 ₽ помощнице за отправку файла. Если таких расходов нет, оставьте 0. Процент комиссии укажите отдельно.</small>':''}</div>`).join('')}</div>`:physicalFields()}</form><p class="help">${digital?'Стоимость создания делится на ожидаемое число продаж. Это план: если продаж меньше, затраты могут не окупиться.':'Стоимость вашего времени уже включена в затраты. Прибыль добавляется сверх оплаты труда.'} Комиссия считается от конечной цены. Налоги можно включить в общий процент.</p><p class="help">Последний расчёт сохраняется автоматически на этом устройстве.</p><div class="actions"><button onclick="saveCalc()">Сохранить отдельный шаблон</button><button onclick="templates('calc')">Мои шаблоны</button></div></section><section class="card calc-result" id="result" aria-live="polite"></section></div>`;const form=$('#calcform');
   form.oninput=()=>{calc();savePriceDraft();};
   if(!digital){
+    const fittingRows=$('#price-fittings');
+    const addFitting=$('#add-price-fitting');
+    if(addFitting)addFitting.onclick=()=>{fittingRows.insertAdjacentHTML('beforeend',priceFittingRow());form.oninput();};
+    fittingRows.onclick=e=>{const btn=e.target.closest('[data-remove-fitting]');if(btn){btn.closest('[data-price-fitting]').remove();form.oninput();}};
     const rows=$('#price-yarns');
     function updateRows(){
       rows.querySelectorAll('[data-remove-price]').forEach(button=>button.hidden=rows.children.length===1);
