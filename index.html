@@ -272,8 +272,7 @@ function mountWorkTimer(form, orderId) {
   }
   guarded(()=>{fill(orderId?(personalCounters().some(p=>p.id===orderId)?orderId:'order:'+orderId):localStorage.getItem(lastKey));refresh();});
   interval=setInterval(tick,500);document.addEventListener('visibilitychange',tick);
-  window.addEventListener('pagehide',()=>{if(cloudMeta.dirty)void syncCloud();});
-window.addEventListener('pageshow',tick);dialog.addEventListener('close',cleanup);
+  window.addEventListener('pageshow',tick);dialog.addEventListener('close',cleanup);
 }
 function openRows(id) {
   if (id !== undefined) counterTarget = id;
@@ -1200,11 +1199,11 @@ function coneResults(d){
   return {single,combined,weight:d.length>0?100*d.length/combined:null};
 }
 function showGuide(){
-  const chapters=[["Обзор и заказы", "В «Обзоре» нажмите «+ Заказ». Укажите изделие, клиента, срок, стоимость и полученную сумму. В карточке заказа можно открыть его счётчик и сформировать смету. По мере работы меняйте статус заказа. Готовые, переданные и отменённые заказы появятся во вкладке «Архив». Чтобы продолжить работу, откройте заказ в архиве и через «Изменить» поставьте статус «В работе».", "Для покупки пряжи или упаковки откройте «Расходы». Финансовая сводка учитывает оплаченные расходы. Период сводки выбирается на главной."], ["Счётчик для личного вязания", "Откройте «Обзор» → «Счётчик рядов». В списке изделий выберите «Личное вязание · новый или текущий черновик». Введите название, например «Моя шапка», и деталь, например «После резинки». Нажмите «Сохранить».", "После каждого «+1 ряд» или «−» число запоминается. Чтобы продолжить после перерыва, выберите изделие в группе «Мои проекты». Для второго изделия снова выберите личный черновик и сохраните его под другим названием. Старый счётчик «Без заказа» вы найдёте в этом же черновике.", "Если вяжете на заказ, откройте счётчик прямо из карточки заказа. У каждого заказа своё число рядов."], ["Таймер и чтение описания", "В счётчике проверьте название в поле «Проект таймера». Нажмите «Старт», а перед перерывом — «Пауза». Кнопка «Посчитать цену по этому времени» перенесёт часы в расчёт изделия.", "По кнопке «Открыть PDF-описание» выберите файл с телефона. В ридере можно передвигать линейку и отмечать ряды и раппорты. Это отдельные счётчики для открытого описания."], ["Склад и бобинная пряжа", "В «Складе материалов» есть вкладки «Пряжа» и «Фурнитура». Для мотка или бобины укажите вес одной единицы и количество. Две бобины по 500 г дают 1000 г на складе. Для фурнитуры заведите отдельные позиции, например пуговицы и бирки.", "Калькулятор бобинной пряжи открывается со склада или через «Ещё» → «В помощь мастеру». Введите метраж с этикетки, вес и число сложений. Например, 1500 м в 100 г в три одинаковые нити дают 500 м в 100 г. Можно добавить другую нить и рассчитать вес на изделие."], ["Цена и валюта", "Для расчёта выберите «Изделие» или режим цифрового продукта. Для изделия добавьте каждую пряжу отдельной строкой через «Добавить ещё пряжу». Если берёте фурнитуру со склада, выберите позицию и количество. Расходы, которые указали вручную, учитывайте только один раз.", "Добавьте часы и оплату труда. Текущий расчёт хранится как черновик. Для повторного использования сохраните расчёт в шаблоны. Валюта задаётся в «Ещё». При смене валюты меняется обозначение у записей, суммы по курсу не пересчитываются."], ["Смета для клиента", "Сформируйте смету из «Цены» или из карточки заказа. Проверьте стоимость изделия, предоплату и остаток. На Android нажмите «Сохранить PDF на Android» и подтвердите скачивание в Telegram.", "Если удобнее отправить сумму прямо в переписку, нажмите «Текст для сообщения» и скопируйте готовый текст клиенту."], ["Плотность и замена пряжи", "В «Обзоре» откройте «Расчёт под свою плотность». Сравните плотность из описания с плотностью вашего выстиранного образца, чтобы пересчитать петли и ряды. В калькуляторе замены пряжи сравните метраж и запас."], ["Контент, заметки и итоги", "Сюжеты для будущих публикаций сохраняйте в «Контент», а рабочие записи, мерки и удачные сочетания — в «Заметки».", "В «Мои итоги в сторис» выберите период и оформление. Перед сохранением карточки решите, показывать ли сумму заказов."], ["Мастерская МК и скачивание", "Создайте проект, укажите название модели и свой бренд в поле автора. Добавьте материалы, мерки, этапы и фотографии. В предпросмотре проверьте расчёты и кадр на обложке.", "Нажмите «Скачать PDF». Когда появится «PDF создан», на Android нажмите «Скачать PDF на Android» и подтвердите загрузку. В обновлённой Мастерской имя файла составляется из бренда автора и названия МК. Фото обложки кадрируется с сохранением пропорций."], ["Сохранение и резервная копия", "Чтобы сделать копию записей «Моего маленького бизнеса», откройте «Ещё». Если устройство не предлагает сохранить файл, нажмите «Показать текст копии», скопируйте весь текст и сохраните его в обычный файл .txt.", "«Восстановить из копии» заменяет текущие записи данными из выбранного файла. Для продолжения обычной работы достаточно открыть свой проект. Правовые документы приложения также доступны через «Ещё»."]];
+  const chapters=[["Обзор и заказы", "В «Обзоре» нажмите «+ Заказ». Укажите изделие, клиента, срок, стоимость и полученную сумму. В карточке заказа можно открыть его счётчик и сформировать смету. По мере работы меняйте статус заказа. Готовые, переданные и отменённые заказы появятся во вкладке «Архив». Чтобы продолжить работу, откройте заказ в архиве и через «Изменить» поставьте статус «В работе».", "Для покупки пряжи или упаковки откройте «Расходы». Финансовая сводка учитывает оплаченные расходы. Период сводки выбирается на главной."], ["Счётчик для личного вязания", "Откройте «Обзор» → «Счётчик рядов». В списке изделий выберите «Личное вязание · новый или текущий черновик». Введите название, например «Моя шапка», и деталь, например «После резинки». Нажмите «Сохранить».", "После каждого «+1 ряд» или «−» число запоминается. Чтобы продолжить после перерыва, выберите изделие в группе «Мои проекты». Для второго изделия снова выберите личный черновик и сохраните его под другим названием. Старый счётчик «Без заказа» вы найдёте в этом же черновике.", "Если вяжете на заказ, откройте счётчик прямо из карточки заказа. У каждого заказа своё число рядов."], ["Таймер и чтение описания", "В счётчике проверьте название в поле «Проект таймера». Нажмите «Старт», а перед перерывом — «Пауза». Кнопка «Посчитать цену по этому времени» перенесёт часы в расчёт изделия.", "По кнопке «Открыть PDF-описание» выберите файл с телефона. В ридере можно передвигать линейку и отмечать ряды и раппорты. Это отдельные счётчики для открытого описания."], ["Склад и бобинная пряжа", "В «Складе материалов» есть вкладки «Пряжа» и «Фурнитура». Для мотка или бобины укажите вес одной единицы и количество. Две бобины по 500 г дают 1000 г на складе. Для фурнитуры заведите отдельные позиции, например пуговицы и бирки.", "Калькулятор бобинной пряжи открывается со склада или через «Ещё» → «В помощь мастеру». Введите метраж с этикетки, вес и число сложений. Например, 1500 м в 100 г в три одинаковые нити дают 500 м в 100 г. Можно добавить другую нить и рассчитать вес на изделие."], ["Цена и валюта", "Для расчёта выберите «Изделие» или режим цифрового продукта. Для изделия добавьте каждую пряжу отдельной строкой через «Добавить ещё пряжу». Если берёте фурнитуру со склада, выберите позицию и количество. Расходы, которые указали вручную, учитывайте только один раз.", "Добавьте часы и оплату труда. Текущий расчёт хранится как черновик. Для повторного использования сохраните расчёт в шаблоны. Валюта задаётся в «Ещё». При смене валюты меняется обозначение у записей, суммы по курсу не пересчитываются. Для белорусских рублей выберите BYN."], ["Смета для клиента", "Сформируйте смету из «Цены» или из карточки заказа. Проверьте стоимость изделия, предоплату и остаток. На Android нажмите «Сохранить PDF на Android» и подтвердите скачивание в Telegram.", "Если удобнее отправить сумму прямо в переписку, нажмите «Текст для сообщения» и скопируйте готовый текст клиенту."], ["Плотность и замена пряжи", "В «Обзоре» откройте «Расчёт под свою плотность». Сравните плотность из описания с плотностью вашего выстиранного образца, чтобы пересчитать петли и ряды. В калькуляторе замены пряжи сравните метраж и запас."], ["Контент, заметки и итоги", "Сюжеты для будущих публикаций сохраняйте в «Контент», а рабочие записи, мерки и удачные сочетания — в «Заметки».", "В «Мои итоги в сторис» выберите период и оформление. Перед сохранением карточки решите, показывать ли сумму заказов."], ["Мастерская МК и скачивание", "Создайте проект, укажите название модели и свой бренд в поле автора. Добавьте материалы, мерки, этапы и фотографии. В предпросмотре проверьте расчёты и кадр на обложке.", "Нажмите «Скачать PDF». Когда появится «PDF создан», на Android нажмите «Скачать PDF на Android» и подтвердите загрузку. В обновлённой Мастерской имя файла составляется из бренда автора и названия МК. Фото обложки кадрируется с сохранением пропорций."], ["Телефон и планшет", "Открывайте приложение из одного и того же аккаунта Telegram. Запишите изменения и дождитесь отметки «Сохранено» внизу страницы. На втором устройстве нажмите на отметку облака, чтобы проверить обновления сразу.", "Открытое приложение проверяет изменения каждые 30 секунд, пока вы находитесь на странице и не вводите данные. Закройте окно редактирования, чтобы увидеть обновления.", "Если появилось «Две версии», сохраните копии с обоих устройств. Выбор одной версии заменит другую целиком. Если сомневаетесь, нажмите «Решить позже»."], ["Сохранение и резервная копия", "Чтобы сделать копию записей «Моего маленького бизнеса», откройте «Ещё». Если устройство не предлагает сохранить файл, нажмите «Показать текст копии», скопируйте весь текст и сохраните его в обычный файл .txt.", "«Восстановить из копии» заменяет текущие записи данными из выбранного файла. Для продолжения обычной работы достаточно открыть свой проект. Правовые документы приложения также доступны через «Ещё»."]];
   $('#app').innerHTML=heading('Как работать с приложением','Выберите, с чем нужна помощь.', '<button class="btn light" onclick="go(&quot;home&quot;)">← Обзор</button>')+
     chapters.map(([title,...steps])=>`<details class="card" style="margin-bottom:10px"><summary><strong>${esc(title)}</strong></summary>${steps.map(step=>`<p>${esc(step)}</p>`).join('')}</details>`).join('')+
-    '<a class="btn light" href="./guide.pdf" target="_blank" rel="noopener">Открыть инструкцию в PDF</a>';
-  const link=$('#app a[href="./guide.pdf"]');
+    '<a class="btn light" href="./guide-20261206.pdf" target="_blank" rel="noopener">Открыть инструкцию в PDF</a>';
+  const link=$('#app a[href="./guide-20261206.pdf"]');
   link.onclick=event=>{
     const tg=window.Telegram?.WebApp;
     if(tg?.initData && tg.openLink && location.protocol==='https:'){
@@ -1689,6 +1688,53 @@ function equalState(a,b){
   const keys=Object.keys(a);
   return keys.length===Object.keys(b).length&&keys.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&equalState(a[k],b[k]));
 }
+// Use the last acknowledged revision only. A stale or missing base needs explicit resolution.
+let syncBase=null;
+const collections=new Set(['orders','expenses','ideas','notes','tasks','templates','yarn','materials','personalCounters']);
+function mergeFields(base,local,remote,records=false){
+  const result=Object.create(null);
+  for(const key of new Set([...Object.keys(local),...Object.keys(remote),...Object.keys(base)])){
+    const a=base[key], b=local[key], c=remote[key];
+    let value;
+    if(equalState(a,b))value=c;
+    else if(equalState(a,c))value=b;
+    else if(records&&collections.has(key)){
+      const maps=[a===undefined?[]:a,b,c].map(items=>{
+        if(!Array.isArray(items))return null;
+        const map=Object.create(null);
+        for(const row of items){
+          if(!row?.id||typeof row.id!=='string'||row.id in map)return null;
+          map[row.id]=row;
+        }
+        return map;
+      });
+      if(maps.includes(null))return null;
+      // Two orders may consume the same amount from one stock item.
+      if(key==='yarn'||key==='materials'){
+        for(const id of Object.keys(maps[0])){
+          if(!equalState(maps[0][id],maps[1][id])&&!equalState(maps[0][id],maps[2][id]))return null;
+        }
+      }
+      const combined=mergeFields(...maps);
+      if(!combined)return null;
+      value=Object.values(combined);
+    }else if(equalState(b,c))value=b;
+    else return null;
+    if(value!==undefined)result[key]=value;
+  }
+  return result;
+}
+function mergeDevices(local,remote){
+  if(!syncBase||syncBase.revision!==cloudMeta.revision)return null;
+  const base=syncBase.data;
+  if(!equalState(local.db.currency,remote.db.currency))return null;
+  const mergedDb=mergeFields(base.db,local.db,remote.db,true);
+  const mergedExtras=mergeFields(base.extras,local.extras,remote.extras);
+  return mergedDb&&mergedExtras?{db:mergedDb,extras:mergedExtras}:null;
+}
+function editingBusiness(){
+  return !!document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select,[contenteditable=true]');
+}
 let conflictRevision=null;
 function setConflict(revision){conflictRevision=revision;cloudConflict=true;cloudLoaded=false;cloudStatus('⚠ Две версии · выбрать');}
 async function syncCloud(choice=null){
@@ -1697,7 +1743,7 @@ async function syncCloud(choice=null){
   cloudBusy=true;
   try{
     cloudStatus('⏳ Синхронизация…');
-    if(!cloudLoaded){
+    if(!cloudLoaded||!cloudMeta.dirty){
       const readAt=changes;
       const remote=await cloudRequest();
       const hasLocal=!!localStorage.getItem(storageKey)||Object.keys(extras()).length>0;
@@ -1708,24 +1754,34 @@ async function syncCloud(choice=null){
         cloudFields=remote.state.db?{...remote.state}:{};
         delete cloudFields.db;
         delete cloudFields.extras;
-        const local=snapshot();
-        const differs=!equalState(remoteData,JSON.parse(JSON.stringify({db:local.db,extras:local.extras})));
+        const local=unpack(JSON.parse(JSON.stringify(snapshot())));
+        const differs=!equalState(remoteData,local);
         const divergent=differs&&((cloudMeta.revision===null&&hasLocal)||(cloudMeta.dirty&&remote.revision!==cloudMeta.revision));
         if(differs&&choice&&(conflictRevision!==remote.revision||readAt!==changes))choice=null;
-        if(divergent&&!choice){setConflict(remote.revision);return;}
-        if(choice==='local')cloudMeta.dirty=true;
-        if(choice==='cloud'||(!cloudMeta.dirty&&choice!=='local')){
-          if(differs&&document.querySelector('dialog[open]')){cloudStatus('Обновлю после закрытия окна');scheduleCloud(1200);return;}
-          if(differs)restoreCloud(remote.state);
-          cloudMeta.dirty=false;
+        let incoming=null;
+        if(divergent&&!choice){
+          incoming=mergeDevices(local,remoteData);
+          if(!incoming){setConflict(remote.revision);return;}
+        }else if(choice==='cloud'||(!cloudMeta.dirty&&choice!=='local')){
+          incoming=remoteData;
         }
+        if(incoming&&!equalState(incoming,local)){
+          if(editingBusiness()){
+            cloudStatus('Обновлю после завершения ввода');cloudLoaded=false;scheduleCloud(5000);return;
+          }
+          restoreCloud(JSON.parse(JSON.stringify(incoming)));
+        }
+        cloudMeta.dirty=!equalState(incoming||local,remoteData);
+        syncBase={revision:remote.revision,data:remoteData};
       }else {cloudFields={};cloudMeta.dirty=true;}
       cloudConflict=false;cloudMeta.revision=remote.revision;saveCloudMeta();cloudLoaded=true;
     }
     if(cloudMeta.dirty){
       const version=changes;
-      const reply=await cloudRequest(snapshot(),cloudMeta.revision);
+      const sent=JSON.parse(JSON.stringify(snapshot()));
+      const reply=await cloudRequest(sent,cloudMeta.revision);
       if(reply.conflict){cloudLoaded=false;scheduleCloud(0);return;}
+      syncBase={revision:reply.revision,data:unpack(sent)};
       cloudMeta.revision=reply.revision;cloudMeta.tariff=reply.tariff;
       cloudMeta.dirty=version!==changes;saveCloudMeta();sendWorkshopContext();
     }
@@ -1737,7 +1793,7 @@ async function syncCloud(choice=null){
   }finally{cloudBusy=false;}
 }
 syncBadge.onclick=()=>{
-  if(!cloudConflict){scheduleCloud(0);return;}
+  if(!cloudConflict){cloudLoaded=false;scheduleCloud(0);return;}
   const dialog=document.getElementById('sync-choice');
   if(!dialog.open)dialog.showModal();
 };
@@ -1747,13 +1803,23 @@ document.getElementById('sync-choice').addEventListener('click',event=>{
   document.getElementById('sync-choice').close();
   if(button.dataset.choice)void syncCloud(button.dataset.choice);
 });
-window.addEventListener('online',()=>scheduleCloud(0));
+function refreshBusiness(){
+  if(cloudConflict||document.hidden)return;
+  cloudLoaded=false;
+  scheduleCloud(0);
+}
+setInterval(()=>{
+  if(!cloudBusy&&!cloudMeta.dirty&&!editingBusiness())refreshBusiness();
+},30000);
+window.addEventListener('online',refreshBusiness);
+window.addEventListener('focus',refreshBusiness);
+telegram?.onEvent?.('activated',refreshBusiness);
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden){cloudLoaded=false;scheduleCloud(0);}
   else if(cloudMeta.dirty)void syncCloud();
 });
 window.addEventListener('pagehide',()=>{if(cloudMeta.dirty)void syncCloud();});
-window.addEventListener('pageshow',()=>scheduleCloud(0));
+window.addEventListener('pageshow',refreshBusiness);
 scheduleCloud(0);
 render();
 
