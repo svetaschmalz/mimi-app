@@ -104,6 +104,17 @@ body:not(.locked03) #gate03{display:none!important}
 #inviteTools .memberToggle{display:block;margin-top:14px}
 #inviteTools .erase03{background:#8b3441;color:white}
 #inviteTools .erase03:disabled{opacity:.4}
+</style><style>
+#inviteTools .person04{border:1px solid #e4d5ce;border-radius:17px;padding:16px;margin:14px 0;background:#fffdfa;color:#302727;min-width:0}
+.person04 h3{font-size:19px;margin:0 0 5px;line-height:1.24}
+.person04 .nick04,.person04 .pending04,#directory .intro04{font-size:14px;line-height:1.45;margin:5px 0 12px;color:#705b52}
+.person04 .facts04{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px 6px;align-items:baseline;font-size:14px;line-height:1.35;margin:14px 0;padding:13px 0;border-top:1px solid #eadbd5;border-bottom:1px solid #eadbd5}
+.facts04 dt{color:#6c5750}.facts04 dd{text-align:right;margin:0;font-weight:600}
+#inviteTools .person04 button{display:block;width:100%;font-size:15px;padding:12px 6px}
+#inviteTools .person04 .choose04{background:#764d42;color:white}
+#inviteTools .person04 .memberToggle{margin-top:8px;background:transparent;color:#793c40}
+#inviteTools .person04 p:empty{display:none}
+@media(max-width:360px){.person04 .facts04{font-size:13px}#inviteTools .person04{padding:10px}}
 </style></head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><span>Маленькие шаги. Своё большое дело.</span><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer><button type="button" id="business-sync" aria-live="polite" style="color:inherit;font:inherit;padding:.3em .6em;border:1px solid #ddd1ca;border-radius:1em">На устройстве</button> Данные сохраняются в этом браузере. Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
@@ -1909,7 +1920,7 @@ async function myAccess(){
  const box=$('#myAccess');if(!box)return;
  box.textContent='Проверяем доступ…';
  try{const v=await accessCall();if(!box.isConnected)return;
- box.innerHTML='<p>'+esc(giftLabel(v))+'</p>'+(v.admin?`<button class="btn" onclick="go('owner')">Панель администратора</button>`:'');
+ box.innerHTML='<p>'+esc(giftLabel(v))+'</p><p style="font-size:14px">'+esc(profileHint04(v))+'</p>'+(v.admin?`<button class="btn" onclick="go('owner')">Панель администратора</button>`:'');
  }catch(e){box.textContent=accessError(e)}
 }
 const giftTerms={'7 days':'7 дней','1 month':'1 месяц','3 months':'3 месяца','6 months':'6 месяцев','1 year':'1 год',forever:'Бессрочно'};
@@ -1941,8 +1952,33 @@ function startInvites(){
  if(!telegram?.initData)return;
  const v=new URLSearchParams(telegram.initData).get('start_param')||new URLSearchParams(location.search).get('tgWebAppStartParam');
  if(v?.startsWith('gift_'))openGift(v);
- inviteRpc('register').catch(()=>{});
+ // The signed access check registers the profile. No second request is required.
 }
+function visitDate04(t){
+ if(!t)return 'Пока нет данных';
+ return new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t))
+}
+function profileHint04(v){
+ return v.profile_ok===false?'Не удалось сохранить профиль. Проверим ещё раз автоматически.':v.profile_ok===true?'Профиль Telegram обновлён.':'Проверьте, установлена ли версия 04 в Supabase.'
+}
+function userCard04(row,x,choose){
+ const blocked=x.access_state==='blocked',name=[x.first_name,x.last_name].filter(Boolean).join(' ')||x.display_name;
+ const node=(tag,t,cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=t;row.append(n);return n};
+ row.classList.add('person04');
+ node('h3',name||'Имя пока не получено');
+ node('p',(x.handle?'@'+x.handle:x.first_visit?'Ник не указан':'Нет данных о нике')+' · ID '+x.uid,'nick04');
+ if(!x.first_visit)node('p','Вход после обновления пока не зафиксирован.','pending04');
+ const dl=node('dl','','facts04');
+ function field(k,value){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=value;dl.append(dt,dd)}
+ field('Первый вход',visitDate04(x.first_visit));field('Последний вход',visitDate04(x.last_visit));field('Посещений',x.visit_count>0?String(x.visit_count):'Нет данных');
+ const raw=String(x.base_tariff||'free').toLowerCase(),paid=['master','pro','профи','мастер'].includes(raw),past=x.subscription_until&&Date.parse(x.subscription_until)<=Date.now();
+ const base=paid&&!past?(['master','мастер'].includes(raw)?'Мастер':'Профи'):!paid&&raw!=='free'&&raw!=='бесплатно'?'Уточняется':'Бесплатный';
+ field('Тариф',x.active?'Профи · подарок':base);
+ if(x.active)field('Срок подарка',giftUntil(x.expires));
+ field('Конец подписки',x.subscription_until?visitDate04(x.subscription_until):paid?'Дата не задана':'Подписки нет');
+ if(!blocked){const b=node('button',x.active?'Изменить подарок':'Выдать подарок','btn light choose04');b.type='button';b.onclick=()=>choose(x.uid)}
+}
+
 function mountInvites(el,choose,refreshGifts){
  el.innerHTML=`<h2>Подарочные ссылки</h2><p>Создайте отдельную ссылку для каждой участницы. Её получит первый, кто активирует подарок. Отправляйте только в личные сообщения.</p>
  <label>Для кого<input id="noteGift" maxlength="80" placeholder="Имя или пометка для себя"></label>
@@ -1950,9 +1986,9 @@ function mountInvites(el,choose,refreshGifts){
  <div hidden id="extraDate"><label>Последний день по Москве<input type="date" id="endGift"></label></div>
  <p id="whenGift"></p><button class="btn" id="createGift">Создать подарочную ссылку</button><div id="createdGift" aria-live="polite"></div>
  <div class="giftTabs"><button class="btn light" id="usersTab">Все пользователи</button><button class="btn light" id="blockedTab">Заблокированные</button><button class="btn light" id="linksTab">Мои ссылки</button></div>
- <input id="giftSearch" type="search" aria-label="Поиск"><button id="doSearchGift" class="btn light">Найти</button><div id="directory" aria-live="polite"></div><hr>`;
+ <input id="giftSearch" type="search" aria-label="Поиск"><button id="doSearchGift" class="btn light">Найти</button><button type="button" class="btn light" id="reload04">Обновить список</button><div id="directory" aria-live="polite"></div><hr>`;
  const sel=$('#termGift'),made=$('#createdGift'),dir=$('#directory'),search=$('#giftSearch'),create=$('#createGift');
- let tab='people',seq=0;
+ let tab='people',seq=0,currentOffset=0;
  sel.onchange=()=>{$('#extraDate').hidden=sel.value!=='date';$('#whenGift').textContent=(sel.value==='2027-06-07'||sel.value==='date'?'Дата окончания фиксирована, день включён по Москве. ':'Срок начинается при активации. ')+'Для активации есть 14 дней, но не позже даты окончания.'};sel.onchange();
  function share(box,code){
  const area=document.createElement('textarea');area.readOnly=true;area.rows=3;area.value=giftURL(code);area.setAttribute('aria-label','Ссылка для личного сообщения');const b=document.createElement('button');b.className='btn';b.textContent='Скопировать ссылку';
@@ -1967,14 +2003,14 @@ function mountInvites(el,choose,refreshGifts){
  catch(e){made.textContent=inviteErr(e)+' Перед повтором проверьте «Мои ссылки».'}finally{create.disabled=false}
  };
  async function load(offset=0){
- const stamp=++seq,people=tab!=='links';dir.textContent='Загружаем…';
+ currentOffset=offset;const stamp=++seq,people=tab!=='links';dir.textContent='Загружаем…';
  try{let {items}=await inviteRpc(tab,{search:search.value.trim(),offset});if(stamp!==seq||!el.isConnected)return;
- dir.innerHTML=people?'<p>Имена появятся после входа в обновлённое приложение. Нажмите на участницу, чтобы проверить или изменить подарок.</p>':'<p>Здесь можно повторно скопировать или отменить неиспользованную ссылку.</p>';
+ dir.innerHTML=people?'<p class="intro04">Панель 04 · Время по Москве. Учитываются входы через Telegram с момента обновления. Повторные проверки и синхронизация не добавляют посещений. Пока идёт тестирование, тарифные ограничения отключены.</p>':'<p>Здесь можно повторно скопировать или отменить неиспользованную ссылку.</p>';
  if(!items.length)dir.append('Записей нет.');
  for(const x of items.slice(0,20)){
  let row=document.createElement('div');row.className='giftRow';dir.append(row);
  if(people){
- const b=document.createElement('button');b.className='btn light';b.textContent=[x.display_name,x.handle?'@'+x.handle:'','ID '+x.uid].filter(Boolean).join(' · ');if(x.access_state!=='blocked')b.onclick=()=>choose(x.uid);else b.disabled=true;row.append(b,document.createElement('br'),x.active?'«Профи» '+giftUntil(x.expires):'Без активного подарка')
+ userCard04(row,x,choose);
  moderationRow(row,x,()=>{load();refreshGifts()})
  }else{
  row.innerHTML='<strong>'+esc(x.label)+'</strong><br>'+esc(termTxt(x.term))+'<br>';
@@ -1987,7 +2023,7 @@ function mountInvites(el,choose,refreshGifts){
  }catch(e){if(stamp===seq)dir.textContent=inviteErr(e)}
  }
  function switchTo(next){tab=next;search.value='';search.placeholder=tab!=='links'?'Имя, @ник или ID':'Имя или пометка';$('#blockedTab').setAttribute('aria-pressed',tab==='blocked');$('#usersTab').setAttribute('aria-pressed',tab==='people');$('#linksTab').setAttribute('aria-pressed',tab==='links');load()}
- $('#blockedTab').onclick=()=>switchTo('blocked');$('#usersTab').onclick=()=>switchTo('people');$('#linksTab').onclick=()=>switchTo('links');$('#doSearchGift').onclick=()=>load();search.onkeydown=e=>{if(e.key==='Enter')load()};switchTo(tab);
+ $('#blockedTab').onclick=()=>switchTo('blocked');$('#usersTab').onclick=()=>switchTo('people');$('#linksTab').onclick=()=>switchTo('links');$('#reload04').onclick=()=>load(currentOffset);$('#doSearchGift').onclick=()=>load();search.onkeydown=e=>{if(e.key==='Enter')load()};switchTo(tab);
  return ()=>load()
 }
 
@@ -2000,7 +2036,8 @@ async function ownerPage(){
  const root=$('#giftPanel');
  try{
  const me=await accessCall();if(!me.admin)throw Error('forbidden');if(!root.isConnected)return;
- root.innerHTML=`<div id="inviteTools"></div><h2>Выдать или изменить доступ</h2><p>Попросите участницу прислать ID из раздела «Ещё». Проверьте цифры перед выдачей. Можно назначить подарок до первого входа.</p>
+ if(me.profile_ok===undefined){root.textContent='Для новых карточек выполните admin-04.txt в Supabase и откройте панель заново.';return}
+ root.innerHTML=`<div id="inviteTools"></div><h2>Выдать или изменить доступ</h2><p>Выберите участницу выше или введите её Telegram ID вручную. Перед выдачей сверьте ID.</p>
  <label>Telegram ID участницы<input inputmode="numeric" maxlength="16" id="gid" autocomplete="off"></label><button class="btn" id="gfind">Проверить ID</button><div id="giftResult" aria-live="polite"></div><h3 style="margin-top:26px">Последние активные подарки</h3><div id="glist"></div>`;
  const field=$('#gid'),out=$('#giftResult'),list=$('#glist'),find=$('#gfind');let busy=false;
  async function refreshList(){
