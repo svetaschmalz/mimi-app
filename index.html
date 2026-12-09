@@ -1934,31 +1934,37 @@ const giftTerms={'7 days':'7 дней','1 month':'1 месяц','3 months':'3 м
 function termTxt(x){return giftTerms[x]||'по '+x.split('-').reverse().join('.')+' включительно'}
 function giftURL(code){return 'https://t.me/mimi_business_app_bot?startapp=gift_'+code}
 function extractGift(value){return String(value||'').trim().match(/^(?:(?:https:\/\/t\.me\/mimi_business_app_bot\?startapp=)?gift_)?([0-9a-f]{48})$/)?.[1]}
-async function inviteRpc(op,args={}){
+async function inviteRpc(op,args={},rpcName='business_invite'){
  if(!telegram?.initData)throw Error('reopen_telegram');
- const {data,error}=await businessClient().rpc('business_invite',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData)),op,args});
+ const {data,error}=await businessClient().rpc(rpcName,{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData)),op,args});
  if(error||!data)throw error||Error('empty');return data
 }
-function inviteErr(e){return ({bad_link:'Эта ссылка уже использована, отменена или истекла.',owner_claim:'Это ссылка для получателя. Владелец не может забрать подарок.',longer_gift:'У вас уже действует такой же или более долгий подарок. Срок сохранён.',invalid_label:'Введите имя или пометку.',PGRST202:'Сервис подарков пока не подключён.'})[e.message]||accessError(e)}
+function inviteErr(e){return ({inactive_blogger_link:'Эта ссылка уже закрыта.',bad_link:'Эта ссылка уже использована, отменена или истекла.',owner_claim:'Это ссылка для получателя. Владелец не может забрать подарок.',longer_gift:'У вас уже действует такой же или более долгий подарок. Срок сохранён.',invalid_label:'Введите имя или пометку.',PGRST202:'Сервис подарков пока не подключён.'})[e.message]||accessError(e)}
 function giftEntry(){
  return `<details style="margin-top:16px"><summary>У меня есть подарочная ссылка</summary><p>Вставьте ссылку из личного сообщения.</p><input aria-label="Подарочная ссылка" id="giftPaste" autocomplete="off"><button class="btn light" onclick="openGift(document.getElementById('giftPaste').value)">Продолжить</button></details>`
 }
 function openGift(value){
- const code=extractGift(value);if(!code){toast('Проверьте ссылку и вставьте её целиком.');return}
+ const referral=String(value||'').trim().match(/^(?:https:\/\/t\.me\/mimi_business_app_bot\?startapp=)?ref_([0-9a-f]{48})$/);
+
+ const code=referral?.[1]||extractGift(value);if(!code){toast('Проверьте ссылку и вставьте её целиком.');return}
  if($('#presentDialog'))return;
  const d=document.createElement('dialog');d.id='presentDialog';d.className='card';
  d.innerHTML='<h2>Вам подарили «Профи»</h2><p>Подарок привяжется к вашему аккаунту Telegram. Оплата не нужна.</p><div role="status"></div><button class="btn">Активировать подарок</button> <button class="btn light">Закрыть</button>';
+ if(referral){
+  d.querySelector('h2').textContent='7 дней «Профи» от блогера';
+  d.querySelector('p').textContent='Срок начнётся с момента активации. Одним аккаунтом можно воспользоваться предложением один раз.';
+ }
  document.body.appendChild(d);const [yes,no]=d.querySelectorAll('button'),msg=d.querySelector('div');
  no.onclick=()=>d.remove();d.onclose=()=>d.remove();
  if(d.showModal)d.showModal();else d.setAttribute('open','');
  yes.onclick=async()=>{yes.disabled=true;msg.textContent='Проверяем ссылку…';
- try{let v=await inviteRpc('claim',{code});yes.remove();msg.textContent=giftLabel(v);if($('#myAccess'))void myAccess()}
+ try{let v=await inviteRpc('claim',{code},referral?'business_blogger':'business_invite');yes.remove();msg.textContent=referral?(v.message||'Ваш «Профи» '+giftUntil(v.expires)):giftLabel(v);if($('#myAccess'))void myAccess()}
  catch(e){msg.textContent=inviteErr(e);yes.disabled=false}}
 }
 function startInvites(){
  if(!telegram?.initData)return;
  const v=new URLSearchParams(telegram.initData).get('start_param')||new URLSearchParams(location.search).get('tgWebAppStartParam');
- if(v?.startsWith('gift_'))openGift(v);
+ if(v?.startsWith('gift_')||v?.startsWith('ref_'))openGift(v);
  // The signed access check registers the profile. No second request is required.
 }
 function visitDate04(t){
@@ -1994,16 +2000,55 @@ function mountInvites(el,choose,refreshGifts){
  <label>Срок «Профи»<select id="termGift"><option value="2027-06-07">Тестировщицам · по 07.06.2027</option>${Object.entries(giftTerms).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}<option value="date">Выбрать дату окончания</option></select></label>
  <div hidden id="extraDate"><label>Последний день по Москве<input type="date" id="endGift"></label></div>
  <p id="whenGift"></p><button class="btn" id="createGift">Создать подарочную ссылку</button><div id="createdGift" aria-live="polite"></div>
+ <details class="card" id="bloggerTools"><summary>Ссылки для подписчиков блогеров</summary><p>Одну ссылку можно опубликовать для всей аудитории. Каждая участница получает 7 дней «Профи».</p>
+ <label>Имя блогера<input id="bloggerName" maxlength="80"></label><button class="btn" id="bloggerCreate">Создать ссылку для подписчиков</button><div id="bloggerFeedback" role="status"></div><div id="bloggerList"></div></details>
  <div class="giftTabs"><button class="btn light" id="usersTab">Все пользователи</button><button class="btn light" id="blockedTab">Заблокированные</button><button class="btn light" id="linksTab">Мои ссылки</button></div>
  <input id="giftSearch" type="search" aria-label="Поиск"><button id="doSearchGift" class="btn light">Найти</button><button type="button" class="btn light" id="reload04">Обновить список</button><div id="directory" aria-live="polite"></div><hr>`;
  const sel=$('#termGift'),made=$('#createdGift'),dir=$('#directory'),search=$('#giftSearch'),create=$('#createGift');
  let tab='people',seq=0,currentOffset=0;
  sel.onchange=()=>{$('#extraDate').hidden=sel.value!=='date';$('#whenGift').textContent=(sel.value==='2027-06-07'||sel.value==='date'?'Дата окончания фиксирована, день включён по Москве. ':'Срок начинается при активации. ')+'Для активации есть 14 дней, но не позже даты окончания.'};sel.onchange();
- function share(box,code){
- const area=document.createElement('textarea');area.readOnly=true;area.rows=3;area.value=giftURL(code);area.setAttribute('aria-label','Ссылка для личного сообщения');const b=document.createElement('button');b.className='btn';b.textContent='Скопировать ссылку';
+ function share(box,code,publicLink=false){
+ const area=document.createElement('textarea');area.readOnly=true;area.rows=3;area.value=publicLink?giftURL(code).replace('startapp=gift_','startapp=ref_'):giftURL(code);area.setAttribute('aria-label',publicLink?'Ссылка для публикации':'Ссылка для личного сообщения');const b=document.createElement('button');b.className='btn';b.textContent='Скопировать ссылку';
  b.onclick=async()=>{try{await navigator.clipboard.writeText(area.value);b.textContent='Скопировано ✓'}catch{area.focus();area.select();area.setSelectionRange(0,area.value.length);b.textContent='Выделено · скопируйте вручную'}};
  box.append(area,b)
  }
+ const bloggerPanel=$('#bloggerTools'), bloggerList=$('#bloggerList'), feedback=$('#bloggerFeedback');
+ const bloggerCall=(op,args={})=>inviteRpc(op,args,'business_blogger');
+ let bloggerRequest=0;
+ async function showBloggers(offset=0){
+  const request=++bloggerRequest;
+  try{
+   const {items}=await bloggerCall('list',{offset});
+   if(request!==bloggerRequest)return;
+   bloggerList.replaceChildren();
+   const button=(box,label,run)=>{
+    const b=document.createElement('button');b.className='btn light';b.textContent=label;b.onclick=run;box.append(b);
+   };
+   for(const item of items.slice(0,20)){
+    const row=document.createElement('section');row.className='giftRow';
+    const title=document.createElement('p');title.textContent=item.label+' · активаций '+item.uses+(item.enabled?'':' · закрыта');
+    row.append(title);bloggerList.append(row);
+    if(item.enabled){
+     share(row,item.code,true);
+     button(row,'Закрыть ссылку',async()=>{
+      if(!confirm('Закрыть ссылку для новых активаций? Выданные подарки сохранятся.'))return;
+      try{await bloggerCall('stop',{code:item.code});await showBloggers(offset)}
+      catch(e){feedback.textContent=inviteErr(e)}
+     })
+    }
+   }
+   if(offset)button(bloggerList,'Назад',()=>showBloggers(offset-20));
+   if(items.length>20)button(bloggerList,'Далее',()=>showBloggers(offset+20));
+  }catch(e){feedback.textContent=inviteErr(e)}
+ }
+ bloggerPanel.ontoggle=()=>{if(bloggerPanel.open)showBloggers()};
+ $('#bloggerCreate').onclick=async event=>{
+  const b=event.currentTarget,field=$('#bloggerName'),label=field.value.trim();
+  if(!label){feedback.textContent='Введите имя блогера';field.focus();return}
+  b.disabled=true;
+  try{await bloggerCall('create',{label});field.value='';feedback.textContent='Ссылка готова. Скопируйте её ниже.';await showBloggers()}
+  catch(e){feedback.textContent=inviteErr(e)}finally{b.disabled=false}
+ };
  create.onclick=async()=>{
  const label=$('#noteGift').value.trim(),term=sel.value==='date'?$('#endGift').value:sel.value;
  if(!label||!term){made.textContent='Укажите имя и срок.';return}
