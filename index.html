@@ -1915,12 +1915,19 @@ function accessError(e){
  return ({member_blocked:'Доступ ограничен. Сначала снимите блокировку.',invalid_target:'Проверьте ID. Менять доступ владельца нельзя.',invalid_period:'Выберите дату не раньше сегодняшней.',stale_access:'Статус изменился. Проверьте ID повторно.',reopen_telegram:'Откройте приложение заново в Telegram.',invalid_identity:'Не удалось подтвердить вход. Откройте приложение из бота.',forbidden:'Доступ только для владельца.'})[e.message]||'Не удалось проверить доступ. Проверьте подключение и повторите проверку.'
 }
 function giftUntil(d){if(d&&new Date(d).toISOString().endsWith('T21:00:00.000Z'))return 'по '+new Date(d).toISOString().slice(0,10).split('-').reverse().join('.')+' включительно (МСК)';return d?'до '+new Date(d).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' МСК':'бессрочно'}
+function memberPlanLabel(v){
+ if(v.admin || v.active)return giftLabel(v);
+ if(['pro','профи'].includes(v.paid_plan))return 'Тариф «Профи»';
+ if(v.trial_active)return 'Пробный «Профи» до '+new Date(v.trial_until).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})+' (МСК)';
+ if(['master','мастер'].includes(v.paid_plan))return 'Тариф «Мастер»';
+ return v.trial_until?'Бесплатный тариф · пробный период завершён':giftLabel(v);
+}
 function giftLabel(v){return v.admin?'Владелец · полный доступ':v.active?'Подарочный «Профи» '+giftUntil(v.expires):v.revoked?'Подарок отозван':v.version?'Срок подарка истёк':'Активного подарка нет'}
 async function myAccess(){
  const box=$('#myAccess');if(!box)return;
  box.textContent='Проверяем доступ…';
  try{const v=await accessCall();if(!box.isConnected)return;
- box.innerHTML='<p>'+esc(giftLabel(v))+'</p><p style="font-size:14px">'+esc(profileHint04(v))+'</p>'+(v.admin?`<button class="btn" onclick="go('owner')">Панель администратора</button>`:'');
+ box.innerHTML='<p>'+esc(memberPlanLabel(v))+'</p><p style="font-size:14px">'+esc(profileHint04(v))+'</p>'+(v.admin?`<button class="btn" onclick="go('owner')">Панель администратора</button>`:'');
  }catch(e){box.textContent=accessError(e)}
 }
 const giftTerms={'7 days':'7 дней','1 month':'1 месяц','3 months':'3 месяца','6 months':'6 месяцев','1 year':'1 год',forever:'Бессрочно'};
@@ -1973,7 +1980,9 @@ function userCard04(row,x,choose){
  field('Первый вход',visitDate04(x.first_visit));field('Последний вход',visitDate04(x.last_visit));field('Посещений',x.visit_count>0?String(x.visit_count):'Нет данных');
  const raw=String(x.base_tariff||'free').toLowerCase(),paid=['master','pro','профи','мастер'].includes(raw),past=x.subscription_until&&Date.parse(x.subscription_until)<=Date.now();
  const base=paid&&!past?(['master','мастер'].includes(raw)?'Мастер':'Профи'):!paid&&raw!=='free'&&raw!=='бесплатно'?'Уточняется':'Бесплатный';
- field('Тариф',x.active?'Профи · подарок':base);
+ const showTrial=x.trial_active && !x.active && base!=='Профи';
+ field('Тариф',x.active?'Профи · подарок':showTrial?'Профи · пробный период':base);
+ if(showTrial)field('Конец пробного периода',visitDate04(x.trial_until));
  if(x.active)field('Срок подарка',giftUntil(x.expires));
  field('Конец подписки',x.subscription_until?visitDate04(x.subscription_until):paid?'Дата не задана':'Подписки нет');
  if(!blocked){const b=node('button',x.active?'Изменить подарок':'Выдать подарок','btn light choose04');b.type='button';b.onclick=()=>choose(x.uid)}
