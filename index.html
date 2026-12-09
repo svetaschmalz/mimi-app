@@ -97,7 +97,7 @@ html, body {
 #inviteTools .giftRow,#createdGift:not(:empty){padding:14px 0;border-top:1px solid #e3d6cc;overflow-wrap:anywhere;line-height:1.5}
 #inviteTools hr{border:0;border-top:1px solid #d8c7be;margin:24px 0}
 </style><style>
-body.locked03>:not(#gate03){display:none!important}
+body.locked03>:not(#gate03):not(#legal-gate){display:none!important}
 body:not(.locked03) #gate03{display:none!important}
 #gate03{margin:12vh auto;padding:24px;max-width:460px;line-height:1.5}
 #gate03 [hidden]{display:none!important}
@@ -115,7 +115,32 @@ body:not(.locked03) #gate03{display:none!important}
 #inviteTools .person04 .memberToggle{margin-top:8px;background:transparent;color:#793c40}
 #inviteTools .person04 p:empty{display:none}
 @media(max-width:360px){.person04 .facts04{font-size:13px}#inviteTools .person04{padding:10px}}
-</style></head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><span>Маленькие шаги. Своё большое дело.</span><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer><button type="button" id="business-sync" aria-live="polite" style="color:inherit;font:inherit;padding:.3em .6em;border:1px solid #ddd1ca;border-radius:1em">На устройстве</button> Данные сохраняются в этом браузере. Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+</style></head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><style>
+.bo-legal{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;padding:clamp(20px,5vw,36px);color:#322a28;background:#fffaf7;border:1px solid #e8d9d3;border-radius:20px}
+.bo-legal::backdrop{background:rgba(47,37,35,.48)}
+.bo-legal h2{margin:0 0 14px;line-height:1.2}.bo-legal p{line-height:1.5}
+.bo-legal a{color:#754c45;text-underline-offset:3px}
+.bo-legal .legal-choice{display:flex;align-items:flex-start;gap:12px;margin:15px 0;font-size:15px;line-height:1.45;color:inherit}
+.bo-legal input[type=checkbox]{flex:0 0 20px;width:20px;height:20px;margin:2px 0;accent-color:#754c45}
+.bo-legal .btn{width:100%;margin-top:8px}.bo-legal .btn:disabled{opacity:.48;cursor:default}
+.bo-legal .doc-link{display:block;border:1px solid #e4d7d1;border-radius:12px;padding:12px 14px;margin:8px 0;background:#fff;text-decoration:none}
+.bo-legal [hidden]{display:none}
+</style>
+<dialog id="legal-gate" class="bo-legal" aria-labelledby="legal-title">
+<h2 id="legal-title">Добро пожаловать в Мой маленький бизнес | BO GATTI</h2>
+<p id="legal-loading" role="status">Проверяем, принимали ли вы документы ранее…</p>
+<form id="legal-form" hidden autocomplete="off">
+<p>Ваши заказы и черновики сохраняются на устройстве и синхронизируются с облаком при подключении.</p>
+<label class="legal-choice"><input type="checkbox" id="legal-offer" required><span>Я принимаю условия <a data-legal href="./oferta.pdf" target="_blank" rel="noopener">Публичной оферты</a>.</span></label>
+<label class="legal-choice"><input type="checkbox" id="legal-data" required><span>Я даю <a data-legal href="./soglasie.pdf" target="_blank" rel="noopener">Согласие на обработку персональных данных</a> в соответствии с <a data-legal href="./politika.pdf" target="_blank" rel="noopener">Политикой обработки персональных данных</a>.</span></label>
+<button class="btn" type="submit" disabled>Продолжить и начать работу</button></form></dialog>
+<dialog id="legal-docs" class="bo-legal" aria-labelledby="legal-docs-title"><h2 id="legal-docs-title">⚖️ Правовая информация</h2>
+<p>ИП Шмальц Светлана Викторовна<br>ИНН 330400767489<br>ОГРНИП 320332800025531<br><a href="mailto:bogatti.baby@gmail.com">bogatti.baby@gmail.com</a></p>
+<a class="doc-link" data-legal href="./oferta.pdf" target="_blank" rel="noopener">📄 Публичная оферта</a>
+<a class="doc-link" data-legal href="./politika.pdf" target="_blank" rel="noopener">📄 Политика обработки персональных данных</a>
+<a class="doc-link" data-legal href="./soglasie.pdf" target="_blank" rel="noopener">📄 Согласие на обработку персональных данных</a>
+<button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
+<aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><span>Маленькие шаги. Своё большое дело.</span><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer><button type="button" id="business-sync" aria-live="polite" style="color:inherit;font:inherit;padding:.3em .6em;border:1px solid #ddd1ca;border-radius:1em">На устройстве</button> Данные сохраняются в этом браузере. Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -1476,7 +1501,7 @@ function masterHelp(){
   form.oninput=update;update();
 }
 
-function settings(){$('#app').innerHTML=heading('Всё под рукой','Ваши данные и полезные привычки.')+accessCard()+`<section class="card" style="margin-bottom:20px"><h2>В помощь мастеру</h2><button class="btn light" onclick="go('masterHelp')">Калькулятор бобинной пряжи ↗</button></section><section class="card" style="margin-bottom:20px"><h2>Валюта приложения</h2><p class="help">Выберите валюту, в которой вы ведёте расчёты. Конвертации по курсу нет: числа сохраняются без изменений. Если у вас уже есть заказы в рублях, сначала сделайте резервную копию.</p><label for="workspace-currency">Валюта</label><select id="workspace-currency" onchange="changeWorkspaceCurrency(this.value)">${[['RUB','Российские рубли · ₽'],['BYN','Белорусские рубли · BYN'],['EUR','Евро · €'],['USD','Доллары · $'],['KZT','Тенге · ₸']].map(([code,label])=>`<option value="${code}" ${currencyCode()===code?'selected':''}>${label}</option>`).join('')}</select></section><div class="grid"><section class="card"><h2>Резервная копия</h2><p class="subtitle">Записи автоматически сохраняются на этом устройстве, в этом браузере. Для переноса на другой телефон сохраните копию и загрузите её там.</p><button class="btn" onclick="backup()">Скачать копию</button><button class="btn light" type="button" aria-expanded="false" aria-controls="backup-text-panel" onclick="toggleBackupText(this)">Показать текст копии</button><div id="backup-text-panel" hidden><label for="backup-text">Текст резервной копии</label><textarea id="backup-text" rows="5" readonly spellcheck="false"></textarea><button type="button" class="btn light" onclick="copyBackupText()">Скопировать текст</button><p class="help" id="backup-copy-status" role="status">Сохраните текст целиком в обычный текстовый файл (.txt или .json).</p></div><label for="restore">Восстановить из копии</label><input type="file" id="restore" accept=".json,.txt,application/json,text/plain" onchange="restore(this.files[0])"><p class="help">При восстановлении текущие записи заменятся данными из копии.</p></section><section class="card"><h2>Как читать сводку</h2><p class="subtitle">«Получено» — суммы оплат из заказов по указанной дате оплаты. Отменённые заказы не учитываются.</p><p class="subtitle">«Расходы» — оплаченные записи раздела «Расходы». Запланированные расходы не списываются.</p><p class="subtitle">«Остаток» показывает движение денег. Прибыль отдельного заказа — его цена минус указанные затраты. Калькулятор помогает спланировать цену, но не создаёт расход автоматически.</p><button class="btn light" onclick="showTasks()">Открыть все задачи</button></section></div>`}
+function settings(){$('#app').innerHTML=heading('Всё под рукой','Ваши данные и полезные привычки.')+accessCard()+`<section class="card"><button type="button" class="btn light" onclick="document.getElementById('legal-docs').showModal()">Правовая информация</button></section><section class="card" style="margin-bottom:20px"><h2>В помощь мастеру</h2><button class="btn light" onclick="go('masterHelp')">Калькулятор бобинной пряжи ↗</button></section><section class="card" style="margin-bottom:20px"><h2>Валюта приложения</h2><p class="help">Выберите валюту, в которой вы ведёте расчёты. Конвертации по курсу нет: числа сохраняются без изменений. Если у вас уже есть заказы в рублях, сначала сделайте резервную копию.</p><label for="workspace-currency">Валюта</label><select id="workspace-currency" onchange="changeWorkspaceCurrency(this.value)">${[['RUB','Российские рубли · ₽'],['BYN','Белорусские рубли · BYN'],['EUR','Евро · €'],['USD','Доллары · $'],['KZT','Тенге · ₸']].map(([code,label])=>`<option value="${code}" ${currencyCode()===code?'selected':''}>${label}</option>`).join('')}</select></section><div class="grid"><section class="card"><h2>Резервная копия</h2><p class="subtitle">Записи автоматически сохраняются на этом устройстве, в этом браузере. Для переноса на другой телефон сохраните копию и загрузите её там.</p><button class="btn" onclick="backup()">Скачать копию</button><button class="btn light" type="button" aria-expanded="false" aria-controls="backup-text-panel" onclick="toggleBackupText(this)">Показать текст копии</button><div id="backup-text-panel" hidden><label for="backup-text">Текст резервной копии</label><textarea id="backup-text" rows="5" readonly spellcheck="false"></textarea><button type="button" class="btn light" onclick="copyBackupText()">Скопировать текст</button><p class="help" id="backup-copy-status" role="status">Сохраните текст целиком в обычный текстовый файл (.txt или .json).</p></div><label for="restore">Восстановить из копии</label><input type="file" id="restore" accept=".json,.txt,application/json,text/plain" onchange="restore(this.files[0])"><p class="help">При восстановлении текущие записи заменятся данными из копии.</p></section><section class="card"><h2>Как читать сводку</h2><p class="subtitle">«Получено» — суммы оплат из заказов по указанной дате оплаты. Отменённые заказы не учитываются.</p><p class="subtitle">«Расходы» — оплаченные записи раздела «Расходы». Запланированные расходы не списываются.</p><p class="subtitle">«Остаток» показывает движение денег. Прибыль отдельного заказа — его цена минус указанные затраты. Калькулятор помогает спланировать цену, но не создаёт расход автоматически.</p><button class="btn light" onclick="showTasks()">Открыть все задачи</button></section></div>`}
 function backupText(){return JSON.stringify({version:1,data:db},null,2)}
 function toggleBackupText(button){
   const panel=document.getElementById('backup-text-panel');
@@ -1868,7 +1893,7 @@ function extras(){
 }
 // Preserve top-level fields written by other versions (for example legal_consent).
 let cloudFields={};
-function snapshot(){const data={...db};delete data.tariff;return {...cloudFields,db:data,extras:extras()};}
+function snapshot(){const data={...db};delete data.tariff;return {...cloudFields,...(legalReceipt?{legal_consent:legalReceipt}:{}),db:data,extras:extras()};}
 function unpack(state){
   const data=state?.db??state;
   if(!data||!['orders','expenses','ideas','notes','tasks','templates'].every(k=>Array.isArray(data[k])))throw Error('format');
@@ -2236,7 +2261,7 @@ async function syncCloud(choice=null){if(!gateReady)return;
           }
           restoreCloud(JSON.parse(JSON.stringify(incoming)));
         }
-        cloudMeta.dirty=!equalState(incoming||local,remoteData);
+        cloudMeta.dirty=!equalState(incoming||local,remoteData)||!!legalReceipt&&!currentConsent(remote.state.legal_consent);
         syncBase={revision:remote.revision,data:remoteData};
       }else {cloudFields={};cloudMeta.dirty=true;}
       cloudConflict=false;cloudMeta.revision=remote.revision;saveCloudMeta();cloudLoaded=true;
@@ -2295,6 +2320,63 @@ function memberStop(){
  $('#gateMsg').textContent='Доступ к приложению ограничен. По вопросам доступа обратитесь к администратору.';
  $('#gateRetry').hidden=false;
 }
+const legalKey='bogatti_legal_v2';
+const legalGate=document.getElementById('legal-gate');
+const legalForm=document.getElementById('legal-form');
+const legalSubmit=legalForm.querySelector('button');
+function consentMap(){
+  try{return JSON.parse(localStorage.getItem(legalKey))||{};}catch{return {};}
+}
+function currentConsent(record){
+  return record?.accepted===true && record.version==='2.0' && Number.isFinite(Date.parse(record.accepted_at));
+}
+let legalReceipt=consentMap()[storageKey];
+if(!currentConsent(legalReceipt))legalReceipt=null;
+function rememberConsent(record){
+  const receipt={accepted:true,version:'2.0',accepted_at:record.accepted_at};
+  const records=consentMap();records[storageKey]=receipt;
+  localStorage.setItem(legalKey,JSON.stringify(records));
+  legalReceipt=receipt;
+  if(legalGate.open)legalGate.close();
+}
+function showLegalForm(){
+  if(legalReceipt)return;
+  document.getElementById('legal-loading').hidden=true;
+  legalForm.hidden=false;
+}
+legalGate.addEventListener('cancel',e=>e.preventDefault());
+legalForm.reset();
+legalForm.onchange=()=>{legalSubmit.disabled=!legalForm.checkValidity();};
+legalForm.onsubmit=e=>{
+  e.preventDefault();
+  if(!legalForm.checkValidity()||legalReceipt)return;
+  try{rememberConsent({accepted_at:new Date().toISOString()});}
+  catch{const msg=document.getElementById('legal-loading');msg.hidden=false;msg.textContent='Не удалось сохранить ваш выбор на устройстве. Освободите место и повторите.';return}
+  void memberStart();
+};
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[data-legal]');
+  if(!link)return;
+  // A real anchor also works with keyboard activation and browser popup policies.
+  if(telegram?.initData && telegram.openLink){
+    try{telegram.openLink(new URL(link.getAttribute('href'),location.href).href);event.preventDefault();}catch{}
+  }
+});
+
+async function hasAcceptedDocuments(){
+ if(legalReceipt)return true;
+ if(!legalGate.open && legalGate.dataset.checked!=='yes'){
+  try{
+   const remote=await Promise.race([cloudRequest(),new Promise(resolve=>setTimeout(()=>resolve(null),2500))]);
+   if(currentConsent(remote?.state?.legal_consent)){rememberConsent(remote.state.legal_consent);return true}
+  }catch(error){if(error.message==='member_blocked')throw error}
+  legalGate.dataset.checked='yes';
+ }
+ showLegalForm();
+ if(!legalGate.open)legalGate.showModal();
+ return false;
+}
+
 async function memberStart(){
  if(gateRunning||document.hidden)return;
  const seq=++gateSeq;gateRunning=true;
@@ -2304,6 +2386,7 @@ async function memberStart(){
  if(!v?.id||String(v.id)!==String(telegramId))throw Error('reopen_telegram')
  }
  if(seq!==gateSeq||gateReady)return;
+ if(!await hasAcceptedDocuments()||seq!==gateSeq)return;
  gateReady=true;gateBlocked=false;document.body.classList.remove('locked03');
  scheduleCloud(0);render();startInvites()
  }catch(e){
