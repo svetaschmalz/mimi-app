@@ -1932,8 +1932,8 @@ async function myAccess(){
 }
 const giftTerms={'7 days':'7 дней','1 month':'1 месяц','3 months':'3 месяца','6 months':'6 месяцев','1 year':'1 год',forever:'Бессрочно'};
 function termTxt(x){return giftTerms[x]||'по '+x.split('-').reverse().join('.')+' включительно'}
-function giftURL(code){return 'https://t.me/mimi_business_app_bot?startapp=gift_'+code}
-function extractGift(value){return String(value||'').trim().match(/^(?:(?:https:\/\/t\.me\/mimi_business_app_bot\?startapp=)?gift_)?([0-9a-f]{48})$/)?.[1]}
+function giftURL(code){return 'https://t.me/mimi_business_app_bot/bogattibo?startapp=gift_'+code}
+function extractGift(value){return String(value||'').trim().match(/^(?:(?:https:\/\/t\.me\/mimi_business_app_bot(?:\/bogattibo)?\?startapp=)?gift_)?([0-9a-f]{48})$/)?.[1]}
 async function inviteRpc(op,args={},rpcName='business_invite'){
  if(!telegram?.initData)throw Error('reopen_telegram');
  const {data,error}=await businessClient().rpc(rpcName,{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData)),op,args});
@@ -1944,7 +1944,7 @@ function giftEntry(){
  return `<details style="margin-top:16px"><summary>У меня есть подарочная ссылка</summary><p>Вставьте ссылку из личного сообщения.</p><input aria-label="Подарочная ссылка" id="giftPaste" autocomplete="off"><button class="btn light" onclick="openGift(document.getElementById('giftPaste').value)">Продолжить</button></details>`
 }
 function openGift(value){
- const referral=String(value||'').trim().match(/^(?:https:\/\/t\.me\/mimi_business_app_bot\?startapp=)?ref_([0-9a-f]{48})$/);
+ const referral=String(value||'').trim().match(/^(?:https:\/\/t\.me\/mimi_business_app_bot(?:\/bogattibo)?\?startapp=)?ref_([0-9a-f]{48})$/);
 
  const code=referral?.[1]||extractGift(value);if(!code){toast('Проверьте ссылку и вставьте её целиком.');return}
  if($('#presentDialog'))return;
