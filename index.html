@@ -206,7 +206,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 10.5 · Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 10.6 · Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -1854,6 +1854,7 @@ function workshopMac(){
   return platform==='macos'||(/Mac/i.test(navigator.platform||navigator.userAgent)&&!(navigator.maxTouchPoints>1));
 }
 async function saveWorkshopMac(){
+  if(window.Telegram?.WebApp?.initData||window.Telegram?.WebApp?.platform==='macos')return;
   const file=mkPdfReceivedFile;
   if(!file||!mkPdfBlobUrl)return;
   if(typeof window.showSaveFilePicker==='function'){
@@ -1879,21 +1880,30 @@ async function saveWorkshopMac(){
   finally{link.remove();}
 }
 async function macBrowserPdf(btn){
-  if(mkPdfDownloadUrl&&Date.now()<mkPdfDownloadUrl.until){
-    openWorkshopPdfUrl(mkPdfDownloadUrl.url);
-    showPdfNotice('Проверьте загрузки браузера. В Finder файл можно перенести на рабочий стол.');
+  const file=mkPdfReceivedFile;
+  if(!file||btn.disabled)return;
+  if(!window.Telegram?.WebApp?.initData){
+    showPdfNotice('Откройте мастерскую заново через Telegram. Для скачивания нужен подтверждённый вход.');
     return;
   }
-  const file=mkPdfReceivedFile;
+  if(mkPdfDownloadUrl&&Date.now()<mkPdfDownloadUrl.until){
+    openWorkshopPdfUrl(mkPdfDownloadUrl.url);
+    showPdfNotice('Проверьте «Загрузки» в Finder. Оттуда PDF можно перенести на рабочий стол.');
+    return;
+  }
   btn.disabled=true;
-  showPdfNotice('Готовим временную ссылку…');
+  btn.textContent='Готовим ссылку…';
+  showPdfNotice('');
   try{
     await createPrivateWorkshopPdfDownload();
     if(file!==mkPdfReceivedFile)return;
-    btn.textContent='Открыть ссылку в браузере';
-    showPdfNotice('Ссылка готова. Нажмите «Открыть ссылку в браузере».');
-  }catch(e){if(file===mkPdfReceivedFile)showPdfNotice('Ссылка не создана. '+e.message);}
-  finally{btn.disabled=false;}
+    btn.textContent='↓ Скачать PDF через браузер';
+    showPdfNotice('Ссылка готова. Нажмите кнопку ещё раз для скачивания.');
+  }catch(e){
+    if(file!==mkPdfReceivedFile)return;
+    btn.textContent='Подготовить PDF для скачивания';
+    showPdfNotice('Ссылка не создана. '+e.message);
+  }finally{if(file===mkPdfReceivedFile)btn.disabled=false;}
 }
 function presentWorkshopPdf(blob, filename){
   if(!(blob instanceof Blob)||blob.type!=='application/pdf'||blob.size<100||blob.size>45*1024*1024)return;
@@ -1906,22 +1916,23 @@ function presentWorkshopPdf(blob, filename){
   if(!dialog){
     dialog=document.createElement('dialog');dialog.id='mk-pdf-host';
     dialog.style.cssText='width:min(440px,92vw);max-width:92vw;border:0;border-radius:20px;padding:24px;background:#fffdfa;color:#332c29;box-shadow:0 12px 50px #332c2930';
-    dialog.innerHTML='<h2 style="font:30px Georgia,serif;margin:0 0 12px">PDF создан</h2><p data-pdf-instruction style="line-height:1.55;color:#776b65"></p><div style="display:grid;gap:10px"><button type="button" data-mac-save hidden class="btn">↓ Скачать PDF на Mac</button><button type="button" data-pdf-share class="btn">↓ Скачать PDF</button><button type="button" data-pdf-download class="btn light">Открыть PDF в браузере</button><details data-mac-web hidden><summary style="cursor:pointer;padding:12px 0">Через браузер, если файл не скачался</summary><p style="font-size:13px;line-height:1.45">Для временной ссылки PDF загрузится на сервер приложения. Ссылка действует 10 минут. Не пересылайте её другим.</p><button type="button" class="btn light" data-mac-link>Создать временную ссылку</button></details><button type="button" data-pdf-close class="btn light">Вернуться к мастерской</button></div><p data-pdf-feedback role="status" aria-live="polite" style="font-size:12px;line-height:1.5;color:#776b65"></p>';
+    dialog.innerHTML='<h2 style="font:30px Georgia,serif;margin:0 0 12px">PDF создан</h2><p data-pdf-instruction style="line-height:1.55;color:#776b65"></p><div style="display:grid;gap:10px"><button type="button" data-mac-save hidden class="btn">↓ Скачать PDF на Mac</button><button type="button" data-pdf-share class="btn">↓ Скачать PDF</button><button type="button" data-pdf-download class="btn light">Открыть PDF в браузере</button><button type="button" data-pdf-close class="btn light">Вернуться к мастерской</button></div><p data-pdf-feedback role="status" aria-live="polite" style="font-size:12px;line-height:1.5;color:#776b65"></p>';
     document.body.appendChild(dialog);
     const notice=dialog.querySelector('[data-pdf-feedback]');
-    dialog.querySelector('[data-mac-save]').onclick=saveWorkshopMac;
-    dialog.querySelector('[data-mac-link]').onclick=e=>macBrowserPdf(e.currentTarget);
+
     dialog.querySelector('[data-pdf-share]').addEventListener('click',async()=>{
       if(!mkPdfReceivedFile)return;
+      notice.textContent='';
       if(isAndroidTelegram())return downloadWorkshopPdfForAndroid();
       try{
         if(!navigator.share||(navigator.canShare&&!navigator.canShare({files:[mkPdfReceivedFile]}))){notice.textContent='Не удалось открыть системное меню. Попробуйте сохранить PDF в другом браузере.';return;}
         await navigator.share({files:[mkPdfReceivedFile],title:'Мастер-класс'});
         notice.textContent=workshopMac()?'':'Если выбрали сохранение, проверьте папку «Файлы».';
-      }catch(e){if(e?.name!=='AbortError')notice.textContent=workshopMac()?'Для сохранения нажмите «Скачать PDF на Mac».':'Системное меню сохранения не открылось. Попробуйте скачать PDF через браузер.';}
+      }catch(e){if(e?.name!=='AbortError')notice.textContent=workshopMac()?'Для сохранения используйте верхнюю кнопку.':'Системное меню сохранения не открылось. Попробуйте скачать PDF через браузер.';}
     });
     dialog.querySelector('[data-pdf-download]').addEventListener('click',async()=>{
       if(isAndroidTelegram())return downloadWorkshopPdfForAndroid({openInBrowser:true});
+      if(workshopMac()&&inTelegram)return;
       if(!mkPdfBlobUrl||!mkPdfReceivedFile)return;
       const a=document.createElement('a');a.href=mkPdfBlobUrl;a.download=mkPdfReceivedFile.name;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
       notice.textContent='Проверьте папку «Загрузки». Если Telegram заблокировал файл, откройте приложение в обычном браузере.';
@@ -1945,13 +1956,14 @@ function presentWorkshopPdf(blob, filename){
     const share=dialog.querySelector('[data-pdf-share]');
     share.textContent='Поделиться PDF';share.className='btn light';
     share.hidden=typeof navigator.share!=='function';
-    dialog.querySelector('[data-mac-save]').hidden=false;
-    dialog.querySelector('[data-pdf-instruction]').textContent='Выберите папку, если появится окно сохранения. Если окно не открылось, проверьте «Загрузки» в Finder.';
+    const save=dialog.querySelector('[data-mac-save]');
+    save.hidden=false;save.disabled=false;
+    save.textContent=inTelegram?'Подготовить PDF для скачивания':'↓ Скачать PDF на Mac';
+    save.onclick=inTelegram?()=>macBrowserPdf(save):saveWorkshopMac;
+    dialog.querySelector('[data-pdf-instruction]').textContent=inTelegram
+      ?'Для скачивания через браузер PDF будет загружен на сервер приложения. Ссылка действует 10 минут. Не пересылайте её другим.'
+      :'Выберите папку, если появится окно сохранения. Иначе проверьте «Загрузки» в Finder.';
     fallback.hidden=true;fallback.style.display='none';
-    const web=dialog.querySelector('[data-mac-web]');
-    web.hidden=!window.Telegram?.WebApp?.initData;web.open=false;
-    const link=dialog.querySelector('[data-mac-link]');
-    link.textContent='Создать временную ссылку';link.disabled=false;
   }
   if(!dialog.open)dialog.showModal();
 }
