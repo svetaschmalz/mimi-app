@@ -144,14 +144,17 @@ body:not(.locked03) #gate03{display:none!important}
 .compare10 th:first-child{width:34%}
 @media(min-width:1000px){.tiers10{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}}
 @media(max-width:650px){
- #nav{display:grid;grid-template-columns:1fr 1fr 1.15fr 1.48fr .76fr}
+ #nav{display:grid;grid-template-columns:1fr 1fr 1.15fr 1.48fr .76fr;
+   padding:7px clamp(8px,2.8vw,14px) 26px;
+   padding-bottom:max(26px,env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px));
+ }
  #nav button{font-size:clamp(11px,3.3vw,14px);padding:4px 0;line-height:1.3}
  #nav b{font-size:21px;margin-bottom:2px}
  main>header{margin-bottom:14px;padding:0 0 8px;min-height:0}
  .stats .card{padding:11px}
  .stats .value{font-size:clamp(20px,5.6vw,27px);margin:4px 0}
  .stats .card:last-child .value{margin:3px 0}
- main{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
+ main{padding-bottom:114px;padding-bottom:calc(88px + max(26px,env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px)))}
 }
 </style><style>
 main>header{height:auto;gap:8px}
@@ -203,7 +206,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 10.3 · Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 10.4 · Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
