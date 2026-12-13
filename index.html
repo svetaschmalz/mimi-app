@@ -206,7 +206,7 @@ main>header .avatar{flex-shrink:0}
 
 
 .tools12{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
-.tools12 button{border-radius:15px;background:#f3e6df;font-size:16px;font-weight:600;padding:13px;text-align:left;min-height:84px;color:#392a26}
+.tools12 button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;white-space:normal;overflow-wrap:anywhere;line-height:1.3;border-radius:15px;background:#f3e6df;font-size:16px;font-weight:600;padding:13px;text-align:left;min-height:84px;color:#392a26}
 .tools12 span{display:block;font-size:23px;color:#915d51;line-height:1.25;margin-bottom:6px}
 .box12{overflow-wrap:anywhere}
 .box12 .card{padding:16px;margin:14px 0}
@@ -233,6 +233,19 @@ main>header .avatar{flex-shrink:0}
 @media(max-width:370px){.box12 .card{padding:10px}.grid12{gap:2px}.tools12 button{font-size:14px;padding:10px}}
 
 .alert12{display:block;background:#fff4eb;color:#804737;border:1px solid #ead2c4;width:100%;padding:12px 9px;margin:0 0 16px;border-radius:13px;font-size:14px;font-weight:600;min-height:46px}
+
+.summary121{background:#f5e8e2;padding:15px;margin:15px 0;border-radius:16px;line-height:1.4;overflow-wrap:anywhere}
+.summary121 h3{margin:0 0 3px;font-size:19px}
+.summary121 a{color:#754239;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.summary121 .track11{background:#fff}
+.summary121 .track11 i{background:#805246}
+.summary121 .warn121{color:#943c25;font-weight:600}
+.week121{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#form .week121 label{position:relative;margin:0}
+#form .week121 input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.week121 span{display:grid;place-items:center;min-width:44px;height:44px;border-radius:12px;background:#f6eeeb}
+.week121 input:checked+span{background:#784c43;color:white}
+.week121 input:focus-visible+span{outline:2px solid #342620}
 </style></head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><style>
 .bo-legal{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;padding:clamp(20px,5vw,36px);color:#322a28;background:#fffaf7;border:1px solid #e8d9d3;border-radius:20px}
 .bo-legal::backdrop{background:rgba(47,37,35,.48)}
@@ -260,7 +273,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 12.0 · Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 12.2 · Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -1044,7 +1057,7 @@ const people12=()=>db.clients12||[],plans12=()=>db.plans12||[];
 const who12=()=>people12().find(c=>c.id===selected12);
 const date12=d=>d?String(d).split('-').reverse().join('.'):'';
 const orderBtn12=o=>`<button type="button" class="sub12" onclick="edit('orders',db.orders[${db.orders.indexOf(o)}].id)">Изменить заказ</button>`;
-const tools12=`<div class="tools12"><button onclick="selected12='';query12='';go('people12')"><span>♡</span>Мои клиенты</button><button onclick="day12=today();go('calendar12')"><span>▦</span>Моя загрузка</button></div>`;
+const tools12=`<div class="tools12"><button onclick="selected12='';query12='';go('people12')"><span>♡</span>Мои клиенты</button><button onclick="day12=today();go('calendar12')"><span>▦</span>Умное планирование</button></div>`;
 function alerts12(){
  const now=today(),end=new Date(Date.parse(now)+259200000).toISOString().slice(0,10);
  let late=0,soon=0;
@@ -1069,7 +1082,7 @@ function fill12(id){
 function dates12(x){
  return `<details class="dates12" ${x.fit12||x.ship12?'open':''}><summary>Примерка и отправка</summary>
  ${field('fit12','Дата примерки',x.fit12||'','date') +field('ship12','Дата отправки',x.ship12||'','date')}
- <p class="help">Срок готовности, примерка и отправка появятся в «Моей загрузке».</p></details>`
+ <p class="help">Срок готовности, примерка и отправка появятся в разделе «Умное планирование».</p></details>`
 }
 const properties12=[['phone','Телефон'],['tg','Telegram'],['address','Адрес доставки'],['measure','Индивидуальные мерки'],['colors','Любимые цвета'],['yarn','Любимая пряжа'],['wish','Особые пожелания']];
 function actions12(label='Сохранить'){
@@ -1189,28 +1202,119 @@ function slot12(i){
 function erase12(i){
  if(confirm('Убрать эту запись из плана? Сам заказ сохранится.')&&commit({...db,plans12:plans12().filter((_,j)=>j!==i)}))calendar12()
 }
+
+const weekdays121=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const fmt121=h=>(h/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ч';
+function graph121(){
+ const g=db.graph121;
+ return g&&Array.isArray(g.days)&&g.days.length&&g.days.every(i=>Number.isInteger(i)&&i>=0&&i<7)&&g.hours>0&&g.hours<=24&&g.unit>0?g:null
+}
+function edit121(){
+ const g=graph121()||{days:[0,1,2,3,4],hours:5,unit:10};
+ form12(`<h2>Рабочий график</h2><p>Выберите рабочие дни. Этот график применяется ко всем месяцам. Записи в календаре сохранятся.</p>
+ <div class="week121">${weekdays121.map((label,i)=>`<label><input type="checkbox" name="days" value="${i}" ${g.days.includes(i)?'checked':''}><span>${label}</span></label>`).join('')}</div>
+ ${field('hours','Часов в рабочий день',g.hours,'number','required min="0.01" max="24" step="0.01" inputmode="decimal"')}
+ ${field('unit','Обычно на один заказ, ч',g.unit,'number','required min="0.01" max="99999" step="0.01" inputmode="decimal"')}
+ <p class="help">Второе число нужно для оценки, сколько заказов поместится в оставшиеся часы. Полтора часа — 1,5. Отдельный выходной отметьте в календаре.</p>`,(v,fd)=>{
+ const days=fd.getAll('days').map(Number);
+ if(!days.length){alert('Выберите хотя бы один рабочий день');return false}
+ return commit({...db,graph121:{days,hours:+v.hours,unit:+v.unit}})
+ })
+}
+function load121(day,map,g){
+ const rows=map.get(day)||[],used=rows.reduce((s,e)=>s+cents(e.p?.hours),0);
+ const off=rows.some(e=>e.p?.off)||!!g&&!g.days.includes((new Date(day).getUTCDay()+6)%7);
+ const cap=g&&!off?cents(g.hours):0;
+ return {off,used,cap,left:Math.max(0,cap-used),extra:Math.max(0,used-cap)}
+}
+function total121(days,map,g,now){
+ const t={cap:0,used:0,left:0,extra:0};
+ for(const d of days){
+  const a=load121(d,map,g);
+  t.cap+=a.cap;t.used+=a.used;t.extra+=a.extra;if(d>=now)t.left+=a.left
+ }
+ t.percent=t.cap?Math.round(t.used*100/t.cap):null;
+ t.count=g?Math.floor(t.left/cents(g.unit)):0;
+ return t
+}
+function panel121(days,map,g,now){
+ const t=total121(days,map,g,now);
+ return `<div class="summary121"><h3>План на месяц</h3>
+ <a href="./plan-month.pdf" data-plan121 target="_blank" rel="noopener">Как вести план на месяц · PDF</a>
+ ${g?`<p>${g.days.map(i=>weekdays121[i]).join(' · ')} · по ${fmt121(cents(g.hours))}</p>
+ ${line11('Доступно за месяц',fmt121(t.cap))}
+ ${line11('Запланировано',fmt121(t.used))}
+ ${line11('Загрузка',t.percent===null?'—':t.percent+'%')}
+ <div class="track11"><i style="width:${Math.min(100,t.percent||0)}%"></i></div>
+ ${t.extra?`<p class="warn121">Сверх графика · ${fmt121(t.extra)}. Проверьте дни с восклицательным знаком.</p>`:''}
+ ${line11('Свободно до конца месяца',fmt121(t.left))}
+ <p>Ещё заказов по ${fmt121(cents(g.unit))} — <b>${t.count}</b></p>
+ <p class="help">Учитываем полные дни с сегодняшнего числа. Сроки и встречи без указанных часов время не занимают.</p>`:
+ line11('Запланировано',fmt121(t.used))+'<p>Задайте рабочие дни и часы, чтобы увидеть загрузку и узнать, сколько ещё заказов можно принять.</p>'}
+ <button class="btn light" onclick="edit121()">${g?'Изменить график':'Настроить график'}</button></div>`
+}
+function forecast121(need,start,map,g){
+ const parts=[];if(!g||!Number.isSafeInteger(need)||need<=0||!Number.isFinite(Date.parse(start)))return parts;
+ for(let i=0;i<1096&&need>0;i++){
+ const day=new Date(Date.parse(start)+86400000*i).toISOString().slice(0,10);
+ const take=Math.min(need,load121(day,map,g).left);
+ if(take){parts.push({day,hours:take/100});need-=take}
+ }
+ return need?[]:parts
+}
+function estimate121(){
+ if(!graph121())return '<p class="help">Для прогноза готовности настройте график в «Заказы → Умное планирование».</p>';
+ return `<div class="summary121"><h3>Когда будет готово?</h3>
+ <label>Сколько часов потребуется<input id="need121" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="Например, 12" oninput="refresh121()"></label>
+ <label>Начать не раньше<input type="date" id="start121" min="${today()}" value="${today()}" onchange="refresh121()"></label>
+ <p class="help">Прогноз учитывает график и уже записанные часы. Сегодняшний день считается целиком.</p>
+ <div aria-live="polite" id="forecast121"></div></div>`
+}
+function parts121(){
+ const start=$('#start121').value;
+ return start>=today()?forecast121(cents($('#need121').value),start,schedule12(),graph121()):[]
+}
+function refresh121(){
+ const parts=parts121(),last=parts.at(-1);
+ $('#forecast121').innerHTML=last?`<b>Ориентировочно · ${date12(last.day)}</b>
+ <details><summary>Посмотреть дни · ${parts.length}</summary>${parts.map(p=>line11(date12(p.day),fmt121(cents(p.hours)))).join('')}</details>
+ <button type="button" class="btn light" onclick="$('#f-date').value='${last.day}'">Поставить этот срок</button>
+ <label class="check12"><input type="checkbox" id="book121" data-last="${last.day}">Распределить часы при сохранении</label>`:
+ ($('#need121').value?'Проверьте часы и дату начала. Прогноз доступен на три года вперёд.':'')
+}
+function book121(order,previous){
+ if(previous||!$('#book121')?.checked)return {};
+ const parts=parts121(),last=parts.at(-1);
+ if(!last||last.day!==$('#book121').dataset.last||orderInArchive(order)){
+ alert('Обновите прогноз и проверьте статус. Распределить часы можно только для активного заказа.');return null}
+ if(order.date&&order.date<last.day&&!confirm('План заканчивается позже срока заказа. Сохранить такой план?'))return null;
+ return {plans12:[...plans12(),...parts.map(p=>({...p,link:order.id,title:'Работа над заказом',id:recordId(),off:false}))]}
+}
+
+
 function calendar12(){
  const [y,m]=day12.split('-').map(Number),first=iso12(y,m-1,1),offset=(new Date(first).getUTCDay()+6)%7;
  const count=new Date(Date.UTC(y,m,0)).getUTCDate(),now=today(),end=new Date(Date.parse(now)+3*86400000).toISOString().slice(0,10);
  const map=schedule12(),events=map.get(day12)||[],hours=a=>a.reduce((v,e)=>v+cents(e.p?.hours),0)/100;
  const days=Array.from({length:count},(_,i)=>iso12(y,m-1,i+1));
- const free=days.filter(d=>d>=now&&!map.has(d));
+ const g=graph121(),free=days.filter(d=>d>=now&&!map.has(d)&&!load121(d,map,g).off);
  const soon=[...map.keys()].sort().filter(d=>d<=end).flatMap(d=>map.get(d).filter(e=>e.o&&(d>=now||e.label==='Готовность')));
  const desc=o=>esc([o.title,o.client].filter(Boolean).join(' · '));
  $('#app').innerHTML=`<div class="box12"><button class="sub12" onclick="go('orders')">← Заказы</button>
- ${heading('Моя загрузка','Заказы, встречи и рабочие часы')}
+ ${heading('Умное планирование','Заказы, встречи и рабочие часы')}
  <section class="card">
  <div class="pick11"><button class="btn light" aria-label="Предыдущий месяц" onclick="change12('${iso12(y,m-2,1)}')">‹</button>
  <button class="sub12" onclick="change12(today())">${names11[m-1]} ${y}<small>К сегодняшнему дню</small></button>
  <button class="btn light" aria-label="Следующий месяц" onclick="change12('${iso12(y,m,1)}')">›</button></div>
  <div class="grid12">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(t=>'<span>'+t+'</span>').join('')}${'<span></span>'.repeat(offset)}
  ${days.map((d,i)=>{
- const a=map.get(d)||[],off=a.some(e=>e.p?.off),busy=a.some(e=>e.o),h=hours(a);
- return `<button aria-label="${date12(d)}, ${off?'выходной':a.length?'есть планы':'нет планов'}" aria-pressed="${d===day12}" class="${off?'off12':a.length?'busy12':''} ${d===now?'now12':''}" onclick="change12('${d}')">${i+1}<small>${busy?'● ':''}${h?String(h).replace('.',',')+'ч':off?'вых':''}</small></button>`}).join('')}</div>
- <p class="help">● Срок, примерка или отправка. Розовым отмечены планы, серым — выходные.</p>
- ${line11('План на месяц',hours(days.flatMap(d=>map.get(d)||[])).toLocaleString('ru-RU')+' ч')}
- <details><summary>Свободные дни · ${free.length}</summary><p class="help">С сегодняшнего дня, без записей и сроков</p>${free.map(d=>`<button class="sub12" onclick="change12('${d}')">${date12(d).slice(0,5)}</button>`).join('')}</details></section>
+ const a=map.get(d)||[],load=load121(d,map,g),off=load.off,busy=a.some(e=>e.o),h=hours(a);
+ return `<button aria-label="${date12(d)}, ${off?'выходной':a.length?'есть планы':'нет планов'}" aria-pressed="${d===day12}" class="${off?'off12':a.length?'busy12':''} ${d===now?'now12':''}" onclick="change12('${d}')">${i+1}<small>${g&&load.extra?'! ':''}${busy?'● ':''}${h?String(h).replace('.',',')+'ч':off?'вых':''}</small></button>`}).join('')}</div>
+ <p class="help">● Срок, примерка или отправка. Розовым отмечены планы, серым — выходные. Нажмите на дату, чтобы добавить часы ниже.</p>
+ ${panel121(days,map,g,now)}
+ <details><summary>Свободные дни · ${free.length}</summary><p class="help">С сегодняшнего дня, без записей, сроков и выходных</p>${free.map(d=>`<button class="sub12" onclick="change12('${d}')">${date12(d).slice(0,5)}</button>`).join('')}</details></section>
  <section class="card"><h2>${date12(day12)}</h2>
+ ${g?line11(load121(day12,map,g).off?'Выходной · свободно':'Свободно по графику',fmt121(load121(day12,map,g).left)):''}
  ${events.length?'':'<p>На этот день записей нет.</p>'}
  ${events.map(({label,o,p})=>{
  const idx=plans12().indexOf(p),linked=p?.link&&db.orders.find(x=>x.id===p.link);
@@ -1502,7 +1606,8 @@ function saveOrder(order,previous){
   const yarnUses=next.map(u=>storyUsage(prevById.get(u.id),u,day,previous?.date));
   const completedOn=storyDone(order.status)?(order.completedOn||(storyDone(previous?.status)?(previous.completedOn??previous.date??''):day)):'';
   order={...previous,...order,created12:previous?previous.created12||'':day,completedOn,yarnUse:null,yarnUses,materialUses:nextMaterials};
-  return commit({...db,yarn:ledgerMulti(prev,next),materials:materialLedger(prevMaterials,nextMaterials),orders:previous?db.orders.map(o=>o.id===order.id?order:o):[order,...db.orders]});
+  const plan=book121(order,previous);if(!plan)return false;
+  return commit({...db,...plan,yarn:ledgerMulti(prev,next),materials:materialLedger(prevMaterials,nextMaterials),orders:previous?db.orders.map(o=>o.id===order.id?order:o):[order,...db.orders]});
 }
 function deleteYarnOrder(order){
   const form=$('#form');
@@ -1517,7 +1622,7 @@ function deleteYarnOrder(order){
   $('#modal').showModal();
 }
 
-function edit(type,id,preset){let x=preset||db[type].find(x=>x.id===id)||{},numeric=(n,l,v=0)=>field(n,l,x[n]??v,'number','min="0" step="0.01" required');$('#form').innerHTML=`<h2>${id?'Изменить запись':'Новая запись'}</h2>${field('title',type==='orders'?'Что заказали?':'Название',x.title||'','text','required maxlength="150"')}${type==='orders'?orderFields12(x)+field('client','Клиент / контакт',x.client||'')+field('deliveryAddress','Адрес доставки (необязательно)',x.deliveryAddress||'','text','maxlength="400" placeholder="Город, адрес, индекс или пункт выдачи" autocomplete="off"')+`<div class="form-grid"><div>${numeric('price','Стоимость заказа, ₽')}</div><div>${numeric('paid','Получено, ₽')}</div><div>${numeric('cost','Все затраты на заказ, ₽')}</div><div>${field('paidDate','Дата полученной оплаты',x.paidDate||today(),'date')}</div></div><p class="help">«Получено» — общая сумма оплат по заказу. При доплате увеличьте общую сумму и укажите дату доплаты. При передаче заказа можно подтвердить оплату в отдельном окне. Расходы для общей сводки записывайте отдельно в «Расходах».</p>`:''}${type==='expenses'?numeric('amount','Сумма, ₽')+field('category','Категория (например, пряжа)',x.category||''):''}${type==='ideas'?field('channel','Где опубликовать?',x.channel||'','text','placeholder="Например, Reels или Telegram"'):''}${type==='orders'?usageFields(orderYarnUses(x))+materialUseFields(x):''}${field('date',type==='orders'?'Срок готовности':type==='expenses'?'Дата расхода':'Дата / срок (необязательно)',x.date|| (type==='expenses'?today():''),'date',type==='expenses'?'required':'')}<label for="f-status">Статус</label><select id="f-status" name="status">${statuses[type].map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select>${type==='orders'?dates12(x)+fields11(x):''}<label for="f-text">Подробности</label><textarea id="f-text" name="text" placeholder="Всё, что важно не забыть">${esc(x.text||'')}</textarea><div class="form-actions"><button type="button" class="btn light" onclick="$('#modal').close()">Отмена</button><button class="btn">Сохранить</button></div>`;
+function edit(type,id,preset){let x=preset||db[type].find(x=>x.id===id)||{},numeric=(n,l,v=0)=>field(n,l,x[n]??v,'number','min="0" step="0.01" required');$('#form').innerHTML=`<h2>${id?'Изменить запись':'Новая запись'}</h2>${field('title',type==='orders'?'Что заказали?':'Название',x.title||'','text','required maxlength="150"')}${type==='orders'?orderFields12(x)+field('client','Клиент / контакт',x.client||'')+field('deliveryAddress','Адрес доставки (необязательно)',x.deliveryAddress||'','text','maxlength="400" placeholder="Город, адрес, индекс или пункт выдачи" autocomplete="off"')+`<div class="form-grid"><div>${numeric('price','Стоимость заказа, ₽')}</div><div>${numeric('paid','Получено, ₽')}</div><div>${numeric('cost','Все затраты на заказ, ₽')}</div><div>${field('paidDate','Дата полученной оплаты',x.paidDate||today(),'date')}</div></div><p class="help">«Получено» — общая сумма оплат по заказу. При доплате увеличьте общую сумму и укажите дату доплаты. При передаче заказа можно подтвердить оплату в отдельном окне. Расходы для общей сводки записывайте отдельно в «Расходах».</p>`:''}${type==='expenses'?numeric('amount','Сумма, ₽')+field('category','Категория (например, пряжа)',x.category||''):''}${type==='ideas'?field('channel','Где опубликовать?',x.channel||'','text','placeholder="Например, Reels или Telegram"'):''}${type==='orders'?usageFields(orderYarnUses(x))+materialUseFields(x):''}${field('date',type==='orders'?'Срок готовности':type==='expenses'?'Дата расхода':'Дата / срок (необязательно)',x.date|| (type==='expenses'?today():''),'date',type==='expenses'?'required':'')}<label for="f-status">Статус</label><select id="f-status" name="status">${statuses[type].map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select>${type==='orders'?(id?'':estimate121())+dates12(x)+fields11(x):''}<label for="f-text">Подробности</label><textarea id="f-text" name="text" placeholder="Всё, что важно не забыть">${esc(x.text||'')}</textarea><div class="form-actions"><button type="button" class="btn light" onclick="$('#modal').close()">Отмена</button><button class="btn">Сохранить</button></div>`;
 if(type==='orders'){
   const paymentDate=$('#f-paidDate');
   const paidInput=$('#f-paid');
@@ -2491,12 +2596,12 @@ function restoreCloud(state){
   }
   db=restored.db;mode=db.priceMode==='digital'?'digital':'physical';calcDraft={...db.priceDrafts?.[mode]};render();
 }
-const planGroups=[["Заказы и финансы", ["Карточки клиентов и повтор заказа","—","—","✓"], ["Календарь загрузки","—","—","✓"], ["Аналитика и заработок за час","—","—","✓"], ["Финансовые цели","—","—","✓"], ["Активные заказы", "3", "∞", "∞"], ["Архив заказов", "✓", "✓", "✓"], ["Учёт доходов и расходов", "✓", "✓", "✓"], ["Учёт задолженности", "✓", "✓", "✓"], ["Выбор валюты", "✓", "✓", "✓"], ["Шаблоны заказов", "2", "∞", "∞"]], ["Склад материалов", ["Карточки пряжи", "10", "∞", "∞"], ["Карточки фурнитуры", "5", "∞", "∞"], ["Автоматическое списание", "—", "✓", "✓"]], ["Калькулятор цены", ["Расчёт стоимости изделия", "✓", "✓", "✓"], ["Несколько видов пряжи", "✓", "✓", "✓"], ["Выбор материалов со склада", "—", "✓", "✓"], ["Сохранённые расчёты", "1", "∞", "∞"], ["Смета для клиента в PDF", "—", "✓", "✓"], ["Расчёт цены цифровых продуктов", "—", "✓", "✓"]], ["Инструменты мастера", ["Личные счётчики рядов", "1", "∞", "∞"], ["Таймер работы", "✓", "✓", "✓"], ["PDF-ридер с линейкой", "✓", "✓", "✓"], ["Пересчёт плотности", "✓", "✓", "✓"], ["Калькулятор замены пряжи", "✓", "✓", "✓"], ["Калькулятор бобинной пряжи", "✓", "✓", "✓"]], ["Планирование", ["Заметки", "5", "∞", "∞"], ["Идеи контента", "5", "∞", "∞"], ["Задачи", "5", "∞", "∞"], ["Стили для сторис", "1", "3", "3"]], ["Мастерская МК", ["Черновики мастер-классов", "1", "3", "∞"], ["Оформление обложки", "✓", "✓", "✓"], ["Предпросмотр мастер-класса", "✓", "✓", "✓"], ["Экспорт МК в PDF", "—", "1 за 30 дней", "∞"], ["ИИ-редактор*", "—", "—", "✓"], ["Все функции Мастерской", "—", "—", "✓"]], ["Хранение данных", ["Облачная синхронизация", "✓", "✓", "✓"], ["Резервное копирование", "✓", "✓", "✓"], ["Работа с нескольких устройств", "✓", "✓", "✓"]]];
+const planGroups=[["Заказы и финансы", ["Карточки клиентов и повтор заказа","—","—","✓"], ["Умное планирование","—","—","✓"], ["Аналитика и заработок за час","—","—","✓"], ["Финансовые цели","—","—","✓"], ["Активные заказы", "3", "∞", "∞"], ["Архив заказов", "✓", "✓", "✓"], ["Учёт доходов и расходов", "✓", "✓", "✓"], ["Учёт задолженности", "✓", "✓", "✓"], ["Выбор валюты", "✓", "✓", "✓"], ["Шаблоны заказов", "2", "∞", "∞"]], ["Склад материалов", ["Карточки пряжи", "10", "∞", "∞"], ["Карточки фурнитуры", "5", "∞", "∞"], ["Автоматическое списание", "—", "✓", "✓"]], ["Калькулятор цены", ["Расчёт стоимости изделия", "✓", "✓", "✓"], ["Несколько видов пряжи", "✓", "✓", "✓"], ["Выбор материалов со склада", "—", "✓", "✓"], ["Сохранённые расчёты", "1", "∞", "∞"], ["Смета для клиента в PDF", "—", "✓", "✓"], ["Расчёт цены цифровых продуктов", "—", "✓", "✓"]], ["Инструменты мастера", ["Личные счётчики рядов", "1", "∞", "∞"], ["Таймер работы", "✓", "✓", "✓"], ["PDF-ридер с линейкой", "✓", "✓", "✓"], ["Пересчёт плотности", "✓", "✓", "✓"], ["Калькулятор замены пряжи", "✓", "✓", "✓"], ["Калькулятор бобинной пряжи", "✓", "✓", "✓"]], ["Планирование", ["Заметки", "5", "∞", "∞"], ["Идеи контента", "5", "∞", "∞"], ["Задачи", "5", "∞", "∞"], ["Стили для сторис", "1", "3", "3"]], ["Мастерская МК", ["Черновики мастер-классов", "1", "3", "∞"], ["Оформление обложки", "✓", "✓", "✓"], ["Предпросмотр мастер-класса", "✓", "✓", "✓"], ["Экспорт МК в PDF", "—", "1 за 30 дней", "∞"], ["ИИ-редактор*", "—", "—", "✓"], ["Все функции Мастерской", "—", "—", "✓"]], ["Хранение данных", ["Облачная синхронизация", "✓", "✓", "✓"], ["Резервное копирование", "✓", "✓", "✓"], ["Работа с нескольких устройств", "✓", "✓", "✓"]]];
 function showPlans(){
   const cards=[
     ['Бесплатно','0 ₽','Для первых заказов','До 3 активных заказов, расчёт цены изделия и один стиль для сторис «Уютный кашемир».'],
     ['Мастер','490 ₽','Для регулярной работы','Заказы и склад без лимита, сметы для клиентов, три стиля для сторис и один экспорт МК в PDF за 30 дней.'],
-    ['Профи','990 ₽','Для авторов мастер-классов','Всё из «Мастера», сколько угодно черновиков и экспортов МК в PDF, ИИ-редактор, аналитика бизнеса, заработок за час, финансовые цели, карточки клиентов и календарь загрузки.']
+    ['Профи','990 ₽','Для авторов мастер-классов','Всё из «Мастера», сколько угодно черновиков и экспортов МК в PDF, ИИ-редактор, аналитика бизнеса, заработок за час, финансовые цели, карточки клиентов и раздел «Умное планирование».']
   ];
   $('#app').innerHTML=heading('Тарифы','Идёт тестирование. Оплата и ограничения пока отключены.')+`
   <div data-no-currency-rewrite class="tariffBox">
@@ -2956,7 +3061,7 @@ legalForm.onsubmit=e=>{
   void memberStart();
 };
 document.addEventListener('click',event=>{
-  const link=event.target.closest('a[data-legal]');
+  const link=event.target.closest('a[data-legal],a[data-plan121]');
   if(!link)return;
   // A real anchor also works with keyboard activation and browser popup policies.
   if(telegram?.initData && telegram.openLink){
