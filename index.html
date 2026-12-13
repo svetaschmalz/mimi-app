@@ -312,7 +312,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.1 · Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2 · Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -322,8 +322,63 @@ if (telegram) {
 const telegramId = telegram?.initDataUnsafe?.user?.id;
 const storageKey = telegramId ? 'little-business-v1-tg-' + telegramId : 'little-business-v1';
 const $=s=>document.querySelector(s), money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)+' '+currencySymbol(), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let access14={};
+const names142={free:'Бесплатно',master:'Мастер',pro:'Профи'};
+function active142(v,now=Date.now()){
+ if(!v||v.admin||!Object.hasOwn(names142,v.test142)||!(Date.parse(v.restore142)>now))return '';
+ return Date.parse(v.end142)>now?v.test142:'free'
+}
+function label142(v){
+ const k=active142(v);
+ if(!k)return 'Тест не действует';
+ const after=Date.parse(v.restore142)>Date.parse(v.end142)&&Date.parse(v.end142)>Date.now();
+ return 'Тест · '+names142[k]+' до '+visitDate04(after?v.end142:v.restore142)+' МСК'+(after?'. Затем бесплатно до '+visitDate04(v.restore142)+' МСК':'')
+}
+async function rpc142(task,args={}){
+ const {data,error}=await businessClient().rpc('bo_test142',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData)),task,args});
+ if(error||!data)throw error||Error('empty');
+ return data
+}
+function panel142(row,x,info){
+ if(x.access_state==='blocked'||String(x.uid)===String(telegramId))return;
+ const box=document.createElement('details');
+ box.style.cssText='margin:14px 0;padding:14px;border-radius:14px;background:#f5e8e2';
+ row.append(box);
+ if(!info){box.innerHTML='<summary>Тестовые тарифы недоступны</summary><p>Проверьте установку Supabase142.sql и обновите список.</p>';return}
+ box.innerHTML='<summary style="font-weight:700;cursor:pointer"></summary><p>Временная проверка без оплаты. Сроки подарка и подписки продолжают идти. Данные участницы настоящие.</p>'+
+ '<label>Тестовый тариф<select data-tier><option value="free">Бесплатно</option><option value="master">Мастер</option><option value="pro">Профи</option></select></label>'+
+ '<label>Срок<select data-time><option value="5">5 минут</option><option value="15">15 минут</option><option value="60">1 час</option><option value="1440" selected>1 день</option><option value="10080">7 дней</option><option value="43200">30 дней</option></select></label>'+
+ '<div data-extra><label style="display:flex;align-items:center;gap:10px"><input style="width:21px;height:21px;min-height:0;flex:none" type="checkbox">Затем на сутки включить бесплатный тариф</label></div>'+
+ '<p>После теста вернётся доступ, действующий на тот момент. Каждое назначение начинает новый тест с отдельным лимитом PDF.</p>'+
+ '<button type="button" class="btn" data-set>Назначить тестовый тариф</button><div data-end style="margin-top:10px"><button type="button" class="btn light">Завершить тест и вернуть доступ</button></div><p role="status"></p>';
+ const q=s=>box.querySelector(s),tier=q('[data-tier]'),time=q('[data-time]'),extra=q('input'),set=q('[data-set]'),end=q('[data-end] button'),msg=q('[role=status]');
+ tier.onchange=()=>{q('[data-extra]').hidden=tier.value==='free';if(tier.value==='free')extra.checked=false};
+ function refresh(){
+  const k=active142(info);
+  q('summary').textContent=k?label142(info):'Тестовый тариф';
+  q('[data-end]').hidden=!k;
+  tier.value=k||'free';extra.checked=false;tier.onchange()
+ }
+ refresh();
+ async function apply(stop){
+  const uid=String(x.uid),chosen=stop?'off':tier.value,afterFree=!stop&&chosen!=='free'&&extra.checked;
+  const text=stop?'Завершить тест и вернуть действующий доступ?':'Назначить «'+names142[chosen]+'» на '+time.selectedOptions[0].textContent+(afterFree?', затем бесплатно на сутки':'')+'?';
+  if(!confirm([x.first_name,x.last_name,x.handle?'@'+x.handle:'','ID '+uid].filter(Boolean).join(' ')+'\n'+text))return;
+  const args={uid,tier:chosen,minutes:Number(time.value),afterFree,rev:info.rev||0};
+  set.disabled=end.disabled=true;msg.textContent='Сохраняем…';
+  try{
+   info=await rpc142('set',args);refresh();
+   msg.textContent=(stop?'Тест завершён. ':label142(info)+'. ')+'Попросите участницу заново открыть приложение и проверить «Ещё» → «Мой доступ».'
+  }catch(e){
+   msg.textContent=e.message==='stale_access'?'Настройки уже изменились. Обновите список.':'Не удалось подтвердить изменение. Обновите список и проверьте тариф перед повтором.'
+  }finally{set.disabled=end.disabled=false}
+ }
+ set.onclick=()=>apply(false);end.onclick=()=>apply(true)
+}
+
+
+let access14={},seen142=0;
 function tier14(v=access14,now=Date.now()){
+ const test=active142(v,now);if(test)return {free:0,master:1,pro:2}[test];
  const live=d=>!d||Date.parse(d)>now;
  const paid=live(v.paid_until||v.subscription_until)?String(v.paid_plan||'').toLowerCase():'';
  if(v.admin||v.active&&live(v.expires)||v.trial_active&&live(v.trial_until)||['профи','pro'].includes(paid))return 2;
@@ -331,7 +386,8 @@ function tier14(v=access14,now=Date.now()){
 }
 function update14(v){
  if(!v?.id||String(v.id)!==String(telegramId))return;
- const old=tier14();access14=v;
+ const old=seen142;access14=v;seen142=tier14();
+ if(gateReady&&page==='settings'&&$('#myAccess p'))$('#myAccess p').textContent=memberPlanLabel(v);
  if(gateReady&&old!==tier14()&&['plans','analytics','calendar12','orders','portfolio','studio'].includes(page))render()
 }
 function ask14(n=1,detail=''){
@@ -361,8 +417,8 @@ window.boTier14=()=>gateReady?tier14():0;
 window.boExport14=async project=>{
  if(!gateReady||!telegram?.initData||!project)throw Error('Откройте проект через Telegram.');
  const verified=await accessCall();
- if(tier14(verified)===2)return;
- if(tier14(verified)!==1)throw Error('Экспорт доступен в «Мастере» и «Профи».');
+ if(tier14(verified)===2&&!active142(verified))return;
+ if(tier14(verified)<1)throw Error('Экспорт доступен в «Мастере» и «Профи».');
  const {data,error}=await businessClient().rpc('bo_export14',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData)),project_key:project});
  if(error||!data)throw Error('Не удалось проверить экспорт. Проверьте подключение и настройку версии 14.');
  if(!data.ok)throw Error(data.until?'Вы уже выбрали другой МК. Новый проект можно экспортировать с '+new Date(data.until).toLocaleString('ru-RU')+'. Повторное скачивание выбранного МК доступно.':'Экспорт доступен в «Мастере» и «Профи».')
@@ -3020,6 +3076,10 @@ function showPlans(){
 }
 async function accessCall(action='me',target=null,period=null,prior=null){
  if(!telegram?.initData)throw Error('reopen_telegram');
+ if(action==='me'){
+  try{const v=await rpc142('me');update14(v);return v}
+  catch(e){if(!['PGRST202','42883'].includes(e.code))throw e}
+ }
  const {data,error}=await businessClient().rpc('business_access',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData)),action,target,period,prior});
  if(error||!data)throw error||Error('empty');if(action==='me')update14(data);return data
 }
@@ -3028,6 +3088,7 @@ function accessError(e){
 }
 function giftUntil(d){if(d&&new Date(d).toISOString().endsWith('T21:00:00.000Z'))return 'по '+new Date(d).toISOString().slice(0,10).split('-').reverse().join('.')+' включительно (МСК)';return d?'до '+new Date(d).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' МСК':'бессрочно'}
 function memberPlanLabel(v){
+ if(active142(v))return label142(v);
  if(v.admin || v.active)return giftLabel(v);
  if(['pro','профи'].includes(v.paid_plan))return 'Тариф «Профи»';
  if(v.trial_active)return 'Пробный «Профи» до '+new Date(v.trial_until).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})+' (МСК)';
@@ -3099,7 +3160,7 @@ function userCard04(row,x,choose){
  const raw=String(x.base_tariff||'free').toLowerCase(),paid=['master','pro','профи','мастер'].includes(raw),past=x.subscription_until&&Date.parse(x.subscription_until)<=Date.now();
  const base=paid&&!past?(['master','мастер'].includes(raw)?'Мастер':'Профи'):!paid&&raw!=='free'&&raw!=='бесплатно'?'Уточняется':'Бесплатный';
  const showTrial=x.trial_active && !x.active && base!=='Профи';
- field('Тариф',x.active?'Профи · подарок':showTrial?'Профи · пробный период':base);
+ field('Без теста',x.active?'Профи · подарок':showTrial?'Профи · пробный период':base);
  if(showTrial)field('Конец пробного периода',visitDate04(x.trial_until));
  if(x.active)field('Срок подарка',giftUntil(x.expires));
  field('Конец подписки',x.subscription_until?visitDate04(x.subscription_until):paid?'Дата не задана':'Подписки нет');
@@ -3171,12 +3232,18 @@ function mountInvites(el,choose,refreshGifts){
  async function load(offset=0){
  currentOffset=offset;const stamp=++seq,people=tab!=='links';dir.textContent='Загружаем…';
  try{let {items}=await inviteRpc(tab,{search:search.value.trim(),offset});if(stamp!==seq||!el.isConnected)return;
- dir.innerHTML=people?'<p class="intro04">Панель 04 · Время по Москве. Учитываются входы через Telegram с момента обновления. Повторные проверки и синхронизация не добавляют посещений. Пока идёт тестирование, тарифные ограничения отключены.</p>':'<p>Здесь можно повторно скопировать или отменить неиспользованную ссылку.</p>';
+ let tests142=null;
+ if(people&&items.length){
+  try{tests142=await rpc142('list',{ids:items.slice(0,20).map(x=>String(x.uid))})}catch{}
+  if(stamp!==seq||!el.isConnected)return;
+ }
+ dir.innerHTML=people?'<p class="intro04">Время по Москве. Учитываются входы через Telegram с момента обновления. Повторные проверки и синхронизация не добавляют посещений. Откройте «Тестовый тариф» в карточке участницы. Тест временно заменяет обычный доступ.</p>':'<p>Здесь можно повторно скопировать или отменить неиспользованную ссылку.</p>';
  if(!items.length)dir.append('Записей нет.');
  for(const x of items.slice(0,20)){
  let row=document.createElement('div');row.className='giftRow';dir.append(row);
  if(people){
  userCard04(row,x,choose);
+ panel142(row,x,tests142?(tests142[x.uid]||{}):null);
  moderationRow(row,x,()=>{load();refreshGifts()})
  }else{
  row.innerHTML='<strong>'+esc(x.label)+'</strong><br>'+esc(termTxt(x.term))+'<br>';
@@ -3198,7 +3265,7 @@ function accessCard(){
  return `<section class="card" style="margin-bottom:18px"><h2>Мой доступ</h2>${telegramId?`<p>Мой Telegram ID · <b style="user-select:all;-webkit-user-select:all">${esc(String(telegramId))}</b></p>`:''}<div id="myAccess" aria-live="polite"></div><button style="margin-top:12px" class="btn light" onclick="go('plans')">Сравнить тарифы</button>${giftEntry()}</section>`
 }
 async function ownerPage(){
- $('#app').innerHTML=heading('Управление доступом','Подарочный тариф «Профи»')+`<button class="btn light" onclick="go('settings')">← Ещё</button><section class="card" style="margin-top:16px" id="giftPanel">Проверяем права…</section>`;
+ $('#app').innerHTML=heading('Управление доступом','Подарки и тестовые тарифы')+`<button class="btn light" onclick="go('settings')">← Ещё</button><section class="card" style="margin-top:16px" id="giftPanel">Проверяем права…</section>`;
  const root=$('#giftPanel');
  try{
  const me=await accessCall();if(!me.admin)throw Error('forbidden');if(!root.isConnected)return;
