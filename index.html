@@ -312,7 +312,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 13.1 · Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.1 · Резервная копия — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -322,6 +322,53 @@ if (telegram) {
 const telegramId = telegram?.initDataUnsafe?.user?.id;
 const storageKey = telegramId ? 'little-business-v1-tg-' + telegramId : 'little-business-v1';
 const $=s=>document.querySelector(s), money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)+' '+currencySymbol(), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let access14={};
+function tier14(v=access14,now=Date.now()){
+ const live=d=>!d||Date.parse(d)>now;
+ const paid=live(v.paid_until||v.subscription_until)?String(v.paid_plan||'').toLowerCase():'';
+ if(v.admin||v.active&&live(v.expires)||v.trial_active&&live(v.trial_until)||['профи','pro'].includes(paid))return 2;
+ return ['мастер','master'].includes(paid)?1:0
+}
+function update14(v){
+ if(!v?.id||String(v.id)!==String(telegramId))return;
+ const old=tier14();access14=v;
+ if(gateReady&&old!==tier14()&&['plans','analytics','calendar12','orders','portfolio','studio'].includes(page))render()
+}
+function ask14(n=1,detail=''){
+ alert((detail?detail+'\n':'')+(n===2?'Эта возможность входит в «Профи».':'Доступно в «Мастере» и «Профи».')+' Откройте «Ещё» → «Сравнить тарифы». Ваши записи сохранены.');
+ return false
+}
+const caps14={orders:[3,Infinity,'Активные заказы'],clients12:[0,10,'Клиенты'],works13:[0,5,'Работы в портфолио'],notes:[5,Infinity,'Заметки'],ideas:[5,Infinity,'Идеи'],tasks:[5,Infinity,'Задачи'],yarn:[10,Infinity,'Пряжа'],materials:[5,Infinity,'Фурнитура'],personalCounters:[1,Infinity,'Личные счётчики'],calc:[1,Infinity,'Расчёты'],orderTemplates:[2,Infinity,'Шаблоны заказов'],plans12:[0,0,'Планирование часов']};
+function count14(d,k){
+ if(k==='calc'||k==='orderTemplates')return (d.templates||[]).filter(x=>x.type===(k==='calc'?'calc':'orders')).length;
+ if(k==='orders')return (d.orders||[]).filter(x=>!orderInArchive(x)).length;
+ return (d[k]||[]).length
+}
+function allow14(k,d=db,level=tier14()){
+ const a=caps14[k];if(!a||level===2||count14(d,k)<a[level])return true;
+ return ask14(level||!a[1]?2:1,a[2]+(a[level]?' · лимит '+a[level]+'. Чтобы добавить запись, освободите место.':''))
+}
+function check14(old,next,level=tier14()){
+ if(level===2)return true;
+ for(const k in caps14)if(count14(next,k)>count14(old,k)&&count14(next,k)>caps14[k][level])return allow14(k,old,level)&&ask14(level+1);
+ if(next.brand13!==old.brand13||next.graph121!==old.graph121||Object.keys(next).some(k=>k.startsWith('goal11_')&&old[k]!==next[k]))return ask14(2);
+ return true
+}
+function locked14(n){
+ $('#app').innerHTML=heading(n===2?'Возможность «Профи»':'Доступно с тарифа «Мастер»','Все ваши записи сохраняются.')+'<button class="btn" onclick="go(\'plans\')">Сравнить тарифы</button>'
+}
+window.boTier14=()=>gateReady?tier14():0;
+window.boExport14=async project=>{
+ if(!gateReady||!telegram?.initData||!project)throw Error('Откройте проект через Telegram.');
+ const verified=await accessCall();
+ if(tier14(verified)===2)return;
+ if(tier14(verified)!==1)throw Error('Экспорт доступен в «Мастере» и «Профи».');
+ const {data,error}=await businessClient().rpc('bo_export14',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData)),project_key:project});
+ if(error||!data)throw Error('Не удалось проверить экспорт. Проверьте подключение и настройку версии 14.');
+ if(!data.ok)throw Error(data.until?'Вы уже выбрали другой МК. Новый проект можно экспортировать с '+new Date(data.until).toLocaleString('ru-RU')+'. Повторное скачивание выбранного МК доступно.':'Экспорт доступен в «Мастере» и «Профи».')
+};
+
+
 const today=()=>new Date().toLocaleDateString('sv-SE');
 let db;try{db=JSON.parse(localStorage.getItem(storageKey))}catch{}db=db||{orders:[],expenses:[],ideas:[],notes:[],tasks:[],templates:[]};
 // One currency per workspace. Amounts are never automatically converted.
@@ -451,7 +498,7 @@ function goal11(m){
  <button class="btn" onclick="editGoal11()">${goal?'Изменить цель':'Поставить цель'}</button></section>`
 }
 function count11(rest,avg){return avg>0?'Примерно столько заказов осталось — '+Math.ceil(rest/avg):'Укажите положительную сумму для расчёта.'}
-function editGoal11(){
+function editGoal11(){if(tier14()<2)return ask14(2);
  const key=goalKey11(),form=$('#form');
  form.innerHTML=`<h2>${names11[+month11.slice(5)-1]} ${month11.slice(0,4)}</h2>
  ${field('goal','Хочу заработать, '+currencySymbol(),db[key]?db[key]/100:'','number','required min="0" max="99999999999" step="0.01" inputmode="decimal"')}
@@ -460,7 +507,7 @@ function editGoal11(){
  form.onsubmit=e=>{
   e.preventDefault();
   if(!commit({...db,[key]:cents($('#f-goal').value)}))return;
-  $('#modal').close();analytics11();$('#goal11').scrollIntoView({block:'center'});toast('Сохранено')
+  $('#modal').close();analytics11();$('#goal11')?.scrollIntoView({block:'center'});toast('Сохранено')
  };
  $('#modal').showModal()
 }
@@ -477,7 +524,7 @@ function ranking11(m){
 }
 
 
-function analytics11(){
+function analytics11(){if(tier14()<2)return locked14(2);
  const {get,due,missing}=stats11(),m=get(month11),prev=get(shift11(-1)),year=month11.slice(0,4),n=m.items.length;
  const months=names11.map((name,i)=>{const key=year+'-'+String(i+1).padStart(2,'0');return {name,key,...get(key)}});
  const best=months.filter(x=>x.items.length).sort((a,b)=>b.net-a.net)[0];
@@ -518,7 +565,7 @@ function financeMenu(){
   $('#app').innerHTML=heading('Финансы','Расходы, расчёт цены и аналитика')+`
     <section class="card menu10">
       <button onclick="month11=today().slice(0,7);go('analytics')">Аналитика бизнеса <small>Графики, прибыль, выгодные изделия и заработок за час</small></button>
-      <button onclick="month11=today().slice(0,7);go('analytics');$('#goal11').scrollIntoView({block:'center'})">Моя финансовая цель <small>Прогресс за месяц и сколько заказов осталось</small></button>
+      <button onclick="month11=today().slice(0,7);go('analytics');$('#goal11')?.scrollIntoView({block:'center'})">Моя финансовая цель <small>Прогресс за месяц и сколько заказов осталось</small></button>
       <button onclick="go('expenses')">Расходы <small>Записать покупку или посмотреть затраты</small></button>
       <button onclick="go('calc')">Калькулятор цены <small>Изделие, мастер-класс или другой цифровой продукт</small></button>
       <button onclick="go('home')">Финансовая сводка <small>Оплаты, остаток и задолженность клиентов</small></button>
@@ -535,7 +582,7 @@ let current13='',photo13=0,search13='';
 const works13=()=>Array.isArray(db.works13)?db.works13:[];
 const find13=()=>works13().find(x=>x.id===current13);
 const brand13=()=>db.brand13||{};
-const palette13=()=>themes13[Number(brand13().theme)]||themes13[0];
+const palette13=()=>tier14()<2?themes13[0]:themes13[Number(brand13().theme)]||themes13[0];
 const image13=url=>typeof url==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(url)?url:'';
 const photos13=w=>Array.isArray(w.photos)?w.photos.filter(image13):[];
 const tag13=(src,alt='')=>`<img src="${image13(src)}" alt="${esc(alt)}">`;
@@ -545,7 +592,7 @@ function header13(){
 }
 function style13(){const [,bg,ink,soft]=palette13();return `--bg13:${bg};--ink13:${ink};--soft13:${soft}`}
 function workshop13(){
- const b=brand13();
+ const b=tier14()===2?brand13():{};
  return `<div class="p13" style="${style13()}">${b.name||b.logo||b.line||b.contact||b.theme?header13():''}
  <div class="tools12"><button onclick="catalog13()"><span>▧</span>Моё портфолио</button><button onclick="profileForm13()"><span>✧</span>Оформление мастерской</button></div></div>`
 }
@@ -553,7 +600,7 @@ function catalog13(i){
  const item=works13()[i];current13=item?.id||'';photo13=0;if(page!=='portfolio')search13='';go('portfolio')
 }
 const price13=w=>w.price===''||w.price==null?'':rub(Number(w.price));
-function portfolio13(){
+function portfolio13(){if(!tier14()&&!works13().length)return locked14(1);
  const w=find13();
  $('#app').innerHTML=`<div class="p13" data-no-currency-rewrite style="${style13()}">
  <button class="link13" onclick="${w?'catalog13()':"go('studio')"}">← ${w?'Моё портфолио':'Мастерская'}</button>
@@ -586,7 +633,7 @@ function detail13(w){
 function delete13(){
  const w=find13();if(w&&confirm('Удалить работу и её фотографии из портфолио? Заказы сохранятся.')&&commit({...db,works13:works13().filter(x=>x!==w)}))catalog13()
 }
-function like13(){
+function like13(){if(!tier14())return ask14();
  const w=find13();if(!w)return;
  edit('orders',null,{title:w.title,price:Number(w.price)||0,status:'Новый',paid:0,text:[w.desc,w.material&&'Материалы — '+w.material,w.size&&'Размер — '+w.size].filter(Boolean).join('\n')});
  if(w.hours&&$('#need121')){$('#need121').value=w.hours;refresh121()}
@@ -633,7 +680,7 @@ function editor13(html,initial,limit,save){
  };
  modal.showModal();modal.scrollTop=0
 }
-function profileForm13(){
+function profileForm13(){if(tier14()<2)return ask14(2);
  const b=brand13();
  editor13(`<h2>Оформление мастерской</h2><p class="help">Название и логотип появятся в Мастерской и портфолио. На карточку для публикации добавим подпись и контакт, если вы их укажете.</p>
  ${field('name','Название или имя мастера',b.name||'','text','maxlength="48" placeholder="Название вашей мастерской"')}
@@ -646,7 +693,7 @@ function fromOrder13(o){
  const h=hours11(o);
  return {title:o.title,material:materials12(o),hours:h>0?Math.max(.01,Math.round(h*100)/100):'',price:o.price}
 }
-function workForm13(existing,source){
+function workForm13(existing,source){if(!tier14())return ask14();if(!existing&&!allow14('works13'))return;
  const x=existing||(source?fromOrder13(source):{});
  editor13(`<h2>${existing?'Изменить работу':'Новая работа'}</h2>
  ${source?'<p class="help">Проверьте название и материалы перед публикацией. Контакт клиента и заметки не переносились.</p>':''}
@@ -720,8 +767,8 @@ function paint13(canvas,w,b,img,logo,{story,price,time,fit}){
  font(42,false,true);if(cost)text(cost,62,bottom-8,420);
  font(32);text(b.contact||'',1018,bottom-10,cost?510:956,'right')
 }
-function publication13(){
- const w=find13(),b=brand13(),photos=photos13(w),f=$('#form'),modal=$('#modal');
+function publication13(){if(!tier14())return ask14();
+ const w=find13(),b=tier14()===2?brand13():{},photos=photos13(w),f=$('#form'),modal=$('#modal');
  if(!photos.length){alert('Сначала добавьте фото через «Изменить».');return}
  f.innerHTML=`<h2>Карточка для публикации</h2><div id="preview13"></div><p id="state13" class="help" role="status"></p>
  <div class="pairs13"><button type="button" class="btn" id="share13" disabled>Поделиться</button><button type="button" class="btn light" id="save13" disabled>Сохранить JPG</button></div>
@@ -1216,11 +1263,11 @@ function openStories(){
   const canvas=dialog.querySelector('canvas'),period=dialog.querySelector('#story-period'),
     theme=dialog.querySelector('#story-theme'),income=dialog.querySelector('#story-income'),
     save=dialog.querySelector('#story-save'),share=dialog.querySelector('#story-share'),status=dialog.querySelector('[role=status]');
-  let file,revision=0;
+  let file,revision=0;if(!tier14())theme.value='cashmere';theme.disabled=!tier14();
   function preview(){
     const version=++revision, range=storyPeriod(period.value), stats=storyStats(db.orders,stock(),range.prefix);
     status.textContent='';file=null;share.disabled=save.disabled=true;
-    drawStory(canvas,stats,range,theme.value,income.checked);
+    drawStory(canvas,stats,range,tier14()?theme.value:'cashmere',income.checked);
     canvas.setAttribute('aria-label',[range.label,stats.count+' готовых заказов',Math.round(stats.meters)+' м пряжи',stats.favorite,income.checked?stats.total+' ₽':''].filter(Boolean).join(', '));
     canvas.toBlob(blob=>{
       if(version!==revision||!dialog.open)return;
@@ -1350,7 +1397,7 @@ const who12=()=>people12().find(c=>c.id===selected12);
 const date12=d=>d?String(d).split('-').reverse().join('.'):'';
 const orderBtn12=o=>`<button type="button" class="sub12" onclick="edit('orders',db.orders[${db.orders.indexOf(o)}].id)">Изменить заказ</button>`;
 const tools12=`<div class="tools12"><button onclick="selected12='';query12='';go('people12')"><span>♡</span>Мои клиенты</button><button onclick="day12=today();go('calendar12')"><span>▦</span>Умное планирование</button></div>`;
-function alerts12(){
+function alerts12(){if(!tier14())return '';
  const now=today(),end=new Date(Date.parse(now)+259200000).toISOString().slice(0,10);
  let late=0,soon=0;
  for(const [d,events] of schedule12())for(const a of events){
@@ -1359,12 +1406,12 @@ function alerts12(){
   if(d>=now&&d<=end)soon++;
  }
  if(!late&&!soon)return '';
- return `<button class="alert12" onclick="day12=today();go('calendar12');$('#soon12').scrollIntoView({block:'center'})">${[late?'Просрочено заказов · '+late:'',soon?'Ближайшие события · '+soon:''].filter(Boolean).join('　')} ›</button>`
+ return `<button class="alert12" onclick="day12=today();go('calendar12');$('#soon12')?.scrollIntoView({block:'center'})">${[late?'Просрочено заказов · '+late:'',soon?'Ближайшие события · '+soon:''].filter(Boolean).join('　')} ›</button>`
 }
 function orderFields12(x){
  return `<label for="f-person12">Карточка клиента</label><select id="f-person12" name="person12" onchange="fill12(this.value)">
  <option value="">Без привязки к карточке</option>${people12().map(c=>`<option value="${esc(c.id)}" ${x.person12===c.id?'selected':''}>${esc([c.name,c.phone||c.tg].filter(Boolean).join(' · '))}</option>`).join('')}</select>
- <p class="help">Можно вписать контакт вручную и создать карточку позже в «Моих клиентах».</p>`
+ <p class="help">${tier14()?'Можно вписать контакт вручную и создать карточку позже в «Моих клиентах».':'Впишите контакт вручную. Карточки клиентов доступны с тарифа «Мастер».'}</p>`
 }
 function fill12(id){
  const c=people12().find(c=>c.id===id);if(!c)return;
@@ -1374,7 +1421,7 @@ function fill12(id){
 function dates12(x){
  return `<details class="dates12" ${x.fit12||x.ship12?'open':''}><summary>Примерка и отправка</summary>
  ${field('fit12','Дата примерки',x.fit12||'','date') +field('ship12','Дата отправки',x.ship12||'','date')}
- <p class="help">Срок готовности, примерка и отправка появятся в разделе «Умное планирование».</p></details>`
+ <p class="help">${tier14()===2?'Даты появятся в разделе «Умное планирование».':tier14()?'Даты появятся в календаре заказов.':'Календарь заказов доступен с тарифа «Мастер».'}</p></details>`
 }
 const properties12=[['phone','Телефон'],['tg','Telegram'],['address','Адрес доставки'],['measure','Индивидуальные мерки'],['colors','Любимые цвета'],['yarn','Любимая пряжа'],['wish','Особые пожелания']];
 function actions12(label='Сохранить'){
@@ -1386,7 +1433,7 @@ function form12(html,save){
  if(save(Object.fromEntries(fd),fd)){$('#modal').close();render();toast('Сохранено')}};
  $('#modal').showModal();$('#modal').scrollTop=0
 }
-function clientForm12(source){
+function clientForm12(source){if(!tier14())return ask14();if(!who12()&&!allow14('clients12'))return;
  const old=who12(),c=old||{name:source?.client||'',address:source?.deliveryAddress||'',contact:source?.created12||(source?'':today())};
  const available=db.orders.filter(o=>!o.person12||o.person12===old?.id);
  form12(`<h2>${old?'Карточка клиента':'Новый клиент'}</h2>
@@ -1429,14 +1476,14 @@ function materials12(o){
  return [...orderYarnUses(o).map(u=>{const y=stock().find(a=>a.id===u.id);return (y?yarnLabel(y):'Пряжа')+' · '+u.grams+' г'}),
  ...orderMaterialUses(o).map(u=>(u.name||otherStock().find(a=>a.id===u.id)?.name||'Материал')+' · '+u.quantity+' '+(u.unit||'шт.'))].join(', ')
 }
-function repeat12(o){
+function repeat12(o){if(!tier14())return ask14();
  const c=who12();if(!c)return;
  const preset={person12:c.id,client:c.name,deliveryAddress:c.address||'',status:'Новый',paid:0};
  if(o)Object.assign(preset,{title:o.title,price:o.price,cost:o.cost,labor11:o.labor11,text:o.text});
  edit('orders',null,preset);
  if(o){$('#f-title').insertAdjacentHTML('afterend',`<p class="help">Проверьте адрес, цену и затраты. Материалы для нового списания выберите заново. ${esc(materials12(o))}</p>`)}
 }
-function directory12(){
+function directory12(){if(!tier14()&&!people12().length)return locked14(1);
  const c=who12();
  $('#app').innerHTML=`<div class="box12"><button class="sub12" onclick="${c?"selected12='';go('people12')":"go('orders')"}">← ${c?'Мои клиенты':'Заказы'}</button>
  ${c?profile12(c):heading('Мои клиенты','Контакты, мерки и история заказов')+`<button class="btn" onclick="clientForm12()">＋ Добавить клиента</button>
@@ -1472,7 +1519,7 @@ function change12(key){
  if(!/^[1-9]\d{3}-\d\d-\d\d$/.test(key))return;
  day12=key;calendar12()
 }
-function slot12(i){
+function slot12(i){if(tier14()<2)return ask14(2);
  const item=plans12()[i],old=item||{};
  const opts=db.orders.filter(o=>!orderInArchive(o)||o.id===old.link||o.status==='Готов');
  form12(`<h2>${item?'Изменить план':'План на день'}</h2>
@@ -1491,7 +1538,7 @@ function slot12(i){
  day12=v.day;return true
  })
 }
-function erase12(i){
+function erase12(i){if(tier14()<2)return ask14(2);
  if(confirm('Убрать эту запись из плана? Сам заказ сохранится.')&&commit({...db,plans12:plans12().filter((_,j)=>j!==i)}))calendar12()
 }
 
@@ -1501,7 +1548,7 @@ function graph121(){
  const g=db.graph121;
  return g&&Array.isArray(g.days)&&g.days.length&&g.days.every(i=>Number.isInteger(i)&&i>=0&&i<7)&&g.hours>0&&g.hours<=24&&g.unit>0?g:null
 }
-function edit121(){
+function edit121(){if(tier14()<2)return ask14(2);
  const g=graph121()||{days:[0,1,2,3,4],hours:5,unit:10};
  form12(`<h2>Рабочий график</h2><p>Выберите рабочие дни. Этот график применяется ко всем месяцам. Записи в календаре сохранятся.</p>
  <div class="week121">${weekdays121.map((label,i)=>`<label><input type="checkbox" name="days" value="${i}" ${g.days.includes(i)?'checked':''}><span>${label}</span></label>`).join('')}</div>
@@ -1554,7 +1601,7 @@ function forecast121(need,start,map,g){
  }
  return need?[]:parts
 }
-function estimate121(){
+function estimate121(){if(tier14()<2)return '';
  if(!graph121())return '<p class="help">Для прогноза готовности настройте график в «Заказы → Умное планирование».</p>';
  return `<div class="summary121"><h3>Когда будет готово?</h3>
  <label>Сколько часов потребуется<input id="need121" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="Например, 12" oninput="refresh121()"></label>
@@ -1574,7 +1621,7 @@ function refresh121(){
  <label class="check12"><input type="checkbox" id="book121" data-last="${last.day}">Распределить часы при сохранении</label>`:
  ($('#need121').value?'Проверьте часы и дату начала. Прогноз доступен на три года вперёд.':'')
 }
-function book121(order,previous){
+function book121(order,previous){if(tier14()<2)return {};
  if(previous||!$('#book121')?.checked)return {};
  const parts=parts121(),last=parts.at(-1);
  if(!last||last.day!==$('#book121').dataset.last||orderInArchive(order)){
@@ -1584,16 +1631,16 @@ function book121(order,previous){
 }
 
 
-function calendar12(){
+function calendar12(){if(!tier14()&&!plans12().length)return locked14(1);const smart=tier14()===2;
  const [y,m]=day12.split('-').map(Number),first=iso12(y,m-1,1),offset=(new Date(first).getUTCDay()+6)%7;
  const count=new Date(Date.UTC(y,m,0)).getUTCDate(),now=today(),end=new Date(Date.parse(now)+3*86400000).toISOString().slice(0,10);
  const map=schedule12(),events=map.get(day12)||[],hours=a=>a.reduce((v,e)=>v+cents(e.p?.hours),0)/100;
  const days=Array.from({length:count},(_,i)=>iso12(y,m-1,i+1));
- const g=graph121(),free=days.filter(d=>d>=now&&!map.has(d)&&!load121(d,map,g).off);
+ const g=smart?graph121():null,free=days.filter(d=>d>=now&&!map.has(d)&&!load121(d,map,g).off);
  const soon=[...map.keys()].sort().filter(d=>d<=end).flatMap(d=>map.get(d).filter(e=>e.o&&(d>=now||e.label==='Готовность')));
  const desc=o=>esc([o.title,o.client].filter(Boolean).join(' · '));
  $('#app').innerHTML=`<div class="box12"><button class="sub12" onclick="go('orders')">← Заказы</button>
- ${heading('Умное планирование','Заказы, встречи и рабочие часы')}
+ ${smart?heading('Умное планирование','Заказы, встречи и рабочие часы'):heading('Календарь заказов','Готовность, примерки и отправки')}
  <section class="card">
  <div class="pick11"><button class="btn light" aria-label="Предыдущий месяц" onclick="change12('${iso12(y,m-2,1)}')">‹</button>
  <button class="sub12" onclick="change12(today())">${names11[m-1]} ${y}<small>К сегодняшнему дню</small></button>
@@ -1602,9 +1649,9 @@ function calendar12(){
  ${days.map((d,i)=>{
  const a=map.get(d)||[],load=load121(d,map,g),off=load.off,busy=a.some(e=>e.o),h=hours(a);
  return `<button aria-label="${date12(d)}, ${off?'выходной':a.length?'есть планы':'нет планов'}" aria-pressed="${d===day12}" class="${off?'off12':a.length?'busy12':''} ${d===now?'now12':''}" onclick="change12('${d}')">${i+1}<small>${g&&load.extra?'! ':''}${busy?'● ':''}${h?String(h).replace('.',',')+'ч':off?'вых':''}</small></button>`}).join('')}</div>
- <p class="help">● Срок, примерка или отправка. Розовым отмечены планы, серым — выходные. Нажмите на дату, чтобы добавить часы ниже.</p>
+ <p class="help">● Срок, примерка или отправка. ${smart?`Розовым отмечены планы, серым — выходные. Нажмите на дату, чтобы добавить часы ниже.</p>
  ${panel121(days,map,g,now)}
- <details><summary>Свободные дни · ${free.length}</summary><p class="help">С сегодняшнего дня, без записей, сроков и выходных</p>${free.map(d=>`<button class="sub12" onclick="change12('${d}')">${date12(d).slice(0,5)}</button>`).join('')}</details></section>
+ <details><summary>Свободные дни · ${free.length}</summary><p class="help">С сегодняшнего дня, без записей, сроков и выходных</p>${free.map(d=>`<button class="sub12" onclick="change12('${d}')">${date12(d).slice(0,5)}</button>`).join('')}</details>`:'Планирование часов и прогноз сроков доступны в «Профи».</p>'}</section>
  <section class="card"><h2>${date12(day12)}</h2>
  ${g?line11(load121(day12,map,g).off?'Выходной · свободно':'Свободно по графику',fmt121(load121(day12,map,g).left)):''}
  ${events.length?'':'<p>На этот день записей нет.</p>'}
@@ -1612,7 +1659,7 @@ function calendar12(){
  const idx=plans12().indexOf(p),linked=p?.link&&db.orders.find(x=>x.id===p.link);
  return `<article><b>${esc(label)}${p?.hours?' · '+p.hours+' ч':''}</b>
  ${o?`<p>${desc(o)}</p>${orderBtn12(o)}`:`<p>${linked?desc(linked)+' · '+esc(linked.status):p.link?'Заказ удалён':''}</p><button class="sub12" onclick="slot12(${idx})">Изменить</button><button class="sub12" onclick="erase12(${idx})">Убрать</button>`}</article>`}).join('')}
- ${events.some(e=>e.p?.off)?'':'<button class="btn" onclick="slot12()">＋ Запланировать</button>'}
+ ${!smart||events.some(e=>e.p?.off)?'':'<button class="btn" onclick="slot12()">＋ Запланировать</button>'}
  </section>
  <section class="card" id="soon12"><h2>Ближайшие сроки</h2><p class="help">Сегодня и следующие три дня, а также просроченные заказы</p>
  ${soon.map(({day,label,o})=>`<button class="entry12" onclick="change12('${day}');window.scrollTo(0,0)">${day<now?'Просрочено · ':''}${date12(day)} · ${label}<small>${desc(o)}</small></button>`).join('')||'<p>Срочных дел нет.</p>'}</section></div>`
@@ -1624,7 +1671,7 @@ const choices=orders?statuses.orders.filter(status=>orderInArchive({status})===a
 const items=scope.filter(x=>filter==='Все'||x.status===filter);
 const tabs=orders?`<div class="stock-tabs" role="group" aria-label="Список заказов"><button type="button" class="${archiveOpen?'':'active'}" aria-pressed="${!archiveOpen}" onclick="showOrderArchive(false)">Текущие</button><button type="button" class="${archiveOpen?'active':''}" aria-pressed="${archiveOpen}" onclick="showOrderArchive(true)">Архив · ${db.orders.filter(orderInArchive).length}</button></div>`:'';
 
-$('#app').innerHTML=heading(title,sub,addBtn(type,'Добавить'))+(orders?tools12+alerts12():'')+tabs+`<div class="toolbar"><select aria-label="Фильтр по статусу" onchange="filter=this.value;list('${type}')">${['Все',...choices].map(s=>`<option ${s===filter?'selected':''}>${s}</option>`).join('')}</select><button class="btn light" onclick="templates('${type}')">▧ Шаблоны</button></div><div class="records">${items.map(x=>`<article class="card record"><div class="record-top"><div><h2>${esc(x.title)}</h2><p class="tiny">${esc(x.client||x.category||x.channel||'')} ${x.date?' · '+esc(x.date.split('-').reverse().join('.')):''}</p></div><span class="badge">${esc(x.status)}</span></div>${type==='orders'?`<div class="row"><span>Стоимость <strong>${rub(x.price)}</strong></span><span>Получено ${rub(x.paid)}<br><small>Осталось получить ${rub(balanceDue(x)/100)}</small></span></div><p class="help">Ожидаемая прибыль: ${money(Number(x.price)-Number(x.cost||0))} · затраты по заказу: ${money(x.cost||0)}</p>`:type==='expenses'?`<div class="value">${money(x.amount)}</div>`:''}${type==='orders'&&x.deliveryAddress?`<p class="help"><strong>Доставка:</strong> ${esc(x.deliveryAddress)}</p>`:''}${x.text?`<p>${esc(x.text)}</p>`:''}<div class="actions">${type==='orders'?`${storyDone(x.status)?`<button onclick="workForm13(null,db.orders[${db.orders.indexOf(x)}])">В портфолио</button>`:''}<button onclick="openRows('${x.id}')">Счётчик рядов</button><button onclick="openEstimate(db.orders.find(o=>o.id==='${x.id}'))">📄 Сформировать смету для клиента</button>`:''}<button onclick="edit('${type}','${x.id}')">Изменить</button><button onclick="saveTemplate('${type}','${x.id}')">В шаблоны</button><button class="delete" onclick="remove('${type}','${x.id}')">Удалить</button></div></article>`).join('')||`<section class="card">${empty(orders&&archiveOpen&&filter==='Все'?'Архив пока пуст':filter==='Все'?'Пока здесь чистый лист':'Нет записей с таким статусом',orders&&archiveOpen?'Здесь собраны готовые, переданные и отменённые заказы.':'Нажмите «Добавить», чтобы начать.')}</section>`}</div>`;}
+$('#app').innerHTML=heading(title,sub,addBtn(type,'Добавить'))+(orders?(tier14()===2?tools12:tools12.replace('Умное планирование','Календарь заказов'))+alerts12():'')+tabs+`<div class="toolbar"><select aria-label="Фильтр по статусу" onchange="filter=this.value;list('${type}')">${['Все',...choices].map(s=>`<option ${s===filter?'selected':''}>${s}</option>`).join('')}</select><button class="btn light" onclick="templates('${type}')">▧ Шаблоны</button></div><div class="records">${items.map(x=>`<article class="card record"><div class="record-top"><div><h2>${esc(x.title)}</h2><p class="tiny">${esc(x.client||x.category||x.channel||'')} ${x.date?' · '+esc(x.date.split('-').reverse().join('.')):''}</p></div><span class="badge">${esc(x.status)}</span></div>${type==='orders'?`<div class="row"><span>Стоимость <strong>${rub(x.price)}</strong></span><span>Получено ${rub(x.paid)}<br><small>Осталось получить ${rub(balanceDue(x)/100)}</small></span></div><p class="help">Ожидаемая прибыль: ${money(Number(x.price)-Number(x.cost||0))} · затраты по заказу: ${money(x.cost||0)}</p>`:type==='expenses'?`<div class="value">${money(x.amount)}</div>`:''}${type==='orders'&&x.deliveryAddress?`<p class="help"><strong>Доставка:</strong> ${esc(x.deliveryAddress)}</p>`:''}${x.text?`<p>${esc(x.text)}</p>`:''}<div class="actions">${type==='orders'?`${storyDone(x.status)?`<button onclick="workForm13(null,db.orders[${db.orders.indexOf(x)}])">В портфолио</button>`:''}<button onclick="openRows('${x.id}')">Счётчик рядов</button><button onclick="openEstimate(db.orders.find(o=>o.id==='${x.id}'))">📄 Сформировать смету для клиента</button>`:''}<button onclick="edit('${type}','${x.id}')">Изменить</button><button onclick="saveTemplate('${type}','${x.id}')">В шаблоны</button><button class="delete" onclick="remove('${type}','${x.id}')">Удалить</button></div></article>`).join('')||`<section class="card">${empty(orders&&archiveOpen&&filter==='Все'?'Архив пока пуст':filter==='Все'?'Пока здесь чистый лист':'Нет записей с таким статусом',orders&&archiveOpen?'Здесь собраны готовые, переданные и отменённые заказы.':'Нажмите «Добавить», чтобы начать.')}</section>`}</div>`;}
 document.addEventListener('input',event=>{
   const field=event.target;
   if(field.type==='number' && field.closest('#calcform,#form') && /^0+\d/.test(field.value)){
@@ -1638,7 +1685,7 @@ const qty = n => Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:6});
 const stock = () => Array.isArray(db.yarn) ? db.yarn : [];
 const otherStock = () => Array.isArray(db.materials) ? db.materials : [];
 const yarnLabel = y => y.name + (y.color ? ' ('+y.color+')' : '');
-function commit(next) {if(!gateReady)return false;
+function commit(next) {const restore14=arguments[1]===true;if(!gateReady||(!restore14&&!check14(db,next)))return false;
   try { storeBusinessValue(storageKey, JSON.stringify(next)); }
   catch { alert('Не удалось сохранить. Возможно, память заполнена. Попробуйте сохранить без фото.'); return false; }
   db = next; return true;
@@ -1702,7 +1749,7 @@ async function smallPhoto(file,limit=400) {
 function stockDatalist(arr,id){return `<datalist id="${id}">${[...new Set(arr.filter(Boolean).map(s=>String(s).trim()))].map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>`;}
 function componentFields(list){return (list||[]).map((c,i)=>`<div class="fiber-row"><input aria-label="Волокно ${i+1}" placeholder="Например, вискоза" class="fiber-name" value="${esc(c.name)}" list="fiber-suggestions"><input aria-label="Процент ${i+1}" type="number" min="0.01" max="100" step="0.01" class="fiber-percent" value="${esc(c.percent)}" placeholder="%"><button type="button" class="btn light" onclick="this.parentElement.remove()" aria-label="Удалить компонент">×</button></div>`).join('');}
 function addFiberRow(){const el=document.createElement('div');el.innerHTML=componentFields([{name:'',percent:''}]);$('#fiber-rows').append(el.firstElementChild);}
-function addYarn(id='',duplicate=false){
+function addYarn(id='',duplicate=false){if((!id||duplicate)&&!allow14('yarn'))return;
   const source=stock().find(x=>x.id===id)||{},x=duplicate?{...source,color:'',grams:0,photo:''}:source;
   const form=$('#form'),num=(key,label,value,min)=>field(key,label,value??'','number','required min="'+min+'" max="1000000" step="0.01"');
   form.innerHTML=`<h2>${duplicate?'Копия карточки пряжи':id?'Редактировать пряжу':'Добавить пряжу'}</h2>`+
@@ -1735,7 +1782,7 @@ function addYarn(id='',duplicate=false){
   };
   $('#modal').showModal();
 }
-function addMaterial(id='',duplicate=false){
+function addMaterial(id='',duplicate=false){if((!id||duplicate)&&!allow14('materials'))return;
   const src=otherStock().find(x=>x.id===id)||{},x=duplicate?{...src,amount:0,photo:''}:src,form=$('#form');
   form.innerHTML=`<h2>${duplicate?'Копия материала':id?'Редактировать материал':'Новый материал'}</h2>`+
     field('name','Название',x.name||'','text','required maxlength="150" list="material-names" placeholder="Например, пуговицы для кардигана"')+stockDatalist(otherStock().map(m=>m.name),'material-names')+
@@ -1896,19 +1943,19 @@ function refreshMaterialUses(previous){
   $('#material-subtotal').textContent='Всего материалы: '+money(next.reduce((sum,u)=>sum+(u.source==='stock'?Number(otherStock().find(m=>m.id===u.id)?.unitPrice||0):Number(u.unitPrice||0))*(Number.isFinite(u.quantity)?u.quantity:0),0));
   return !error;
 }
-function saveOrder(order,previous){
-  const prev=orderYarnUses(previous),next=readUsages();
-  const error=validateUsages(prev,next);
+function saveOrder(order,previous){if(!tier14())order.person12=previous?.person12||'';
+  const prev=orderYarnUses(previous),next=tier14()?readUsages():prev;
+  const error=tier14()&&validateUsages(prev,next);
   if(error){$('#y-error').textContent=error;return false;}
-  const prevMaterials=orderMaterialUses(previous),nextMaterials=readMaterialUses();
-  const mError=materialUsageError(prevMaterials,nextMaterials);
+  const prevMaterials=orderMaterialUses(previous),nextMaterials=tier14()?readMaterialUses():prevMaterials;
+  const mError=tier14()&&materialUsageError(prevMaterials,nextMaterials);
   if(mError){$('#material-error').textContent=mError;return false;}
   const day=today(),prevById=new Map(prev.map(u=>[u.id,u]));
   const yarnUses=next.map(u=>storyUsage(prevById.get(u.id),u,day,previous?.date));
   const completedOn=storyDone(order.status)?(order.completedOn||(storyDone(previous?.status)?(previous.completedOn??previous.date??''):day)):'';
   order={...previous,...order,created12:previous?previous.created12||'':day,completedOn,yarnUse:null,yarnUses,materialUses:nextMaterials};
   const plan=book121(order,previous);if(!plan)return false;
-  return commit({...db,...plan,yarn:ledgerMulti(prev,next),materials:materialLedger(prevMaterials,nextMaterials),orders:previous?db.orders.map(o=>o.id===order.id?order:o):[order,...db.orders]});
+  return commit({...db,...plan,yarn:tier14()?ledgerMulti(prev,next):db.yarn,materials:tier14()?materialLedger(prevMaterials,nextMaterials):db.materials,orders:previous?db.orders.map(o=>o.id===order.id?order:o):[order,...db.orders]});
 }
 function deleteYarnOrder(order){
   const form=$('#form');
@@ -1923,7 +1970,7 @@ function deleteYarnOrder(order){
   $('#modal').showModal();
 }
 
-function edit(type,id,preset){let x=preset||db[type].find(x=>x.id===id)||{},numeric=(n,l,v=0)=>field(n,l,x[n]??v,'number','min="0" step="0.01" required');$('#form').innerHTML=`<h2>${id?'Изменить запись':'Новая запись'}</h2>${field('title',type==='orders'?'Что заказали?':'Название',x.title||'','text','required maxlength="150"')}${type==='orders'?orderFields12(x)+field('client','Клиент / контакт',x.client||'')+field('deliveryAddress','Адрес доставки (необязательно)',x.deliveryAddress||'','text','maxlength="400" placeholder="Город, адрес, индекс или пункт выдачи" autocomplete="off"')+`<div class="form-grid"><div>${numeric('price','Стоимость заказа, ₽')}</div><div>${numeric('paid','Получено, ₽')}</div><div>${numeric('cost','Все затраты на заказ, ₽')}</div><div>${field('paidDate','Дата полученной оплаты',x.paidDate||today(),'date')}</div></div><p class="help">«Получено» — общая сумма оплат по заказу. При доплате увеличьте общую сумму и укажите дату доплаты. При передаче заказа можно подтвердить оплату в отдельном окне. Расходы для общей сводки записывайте отдельно в «Расходах».</p>`:''}${type==='expenses'?numeric('amount','Сумма, ₽')+field('category','Категория (например, пряжа)',x.category||''):''}${type==='ideas'?field('channel','Где опубликовать?',x.channel||'','text','placeholder="Например, Reels или Telegram"'):''}${type==='orders'?usageFields(orderYarnUses(x))+materialUseFields(x):''}${field('date',type==='orders'?'Срок готовности':type==='expenses'?'Дата расхода':'Дата / срок (необязательно)',x.date|| (type==='expenses'?today():''),'date',type==='expenses'?'required':'')}<label for="f-status">Статус</label><select id="f-status" name="status">${statuses[type].map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select>${type==='orders'?(id?'':estimate121())+dates12(x)+fields11(x):''}<label for="f-text">Подробности</label><textarea id="f-text" name="text" placeholder="Всё, что важно не забыть">${esc(x.text||'')}</textarea><div class="form-actions"><button type="button" class="btn light" onclick="$('#modal').close()">Отмена</button><button class="btn">Сохранить</button></div>`;
+function edit(type,id,preset){if(!id&&!allow14(type))return;let x=preset||db[type].find(x=>x.id===id)||{},numeric=(n,l,v=0)=>field(n,l,x[n]??v,'number','min="0" step="0.01" required');$('#form').innerHTML=`<h2>${id?'Изменить запись':'Новая запись'}</h2>${field('title',type==='orders'?'Что заказали?':'Название',x.title||'','text','required maxlength="150"')}${type==='orders'?orderFields12(x)+field('client','Клиент / контакт',x.client||'')+field('deliveryAddress','Адрес доставки (необязательно)',x.deliveryAddress||'','text','maxlength="400" placeholder="Город, адрес, индекс или пункт выдачи" autocomplete="off"')+`<div class="form-grid"><div>${numeric('price','Стоимость заказа, ₽')}</div><div>${numeric('paid','Получено, ₽')}</div><div>${numeric('cost','Все затраты на заказ, ₽')}</div><div>${field('paidDate','Дата полученной оплаты',x.paidDate||today(),'date')}</div></div><p class="help">«Получено» — общая сумма оплат по заказу. При доплате увеличьте общую сумму и укажите дату доплаты. При передаче заказа можно подтвердить оплату в отдельном окне. Расходы для общей сводки записывайте отдельно в «Расходах».</p>`:''}${type==='expenses'?numeric('amount','Сумма, ₽')+field('category','Категория (например, пряжа)',x.category||''):''}${type==='ideas'?field('channel','Где опубликовать?',x.channel||'','text','placeholder="Например, Reels или Telegram"'):''}${type==='orders'?usageFields(orderYarnUses(x))+materialUseFields(x):''}${field('date',type==='orders'?'Срок готовности':type==='expenses'?'Дата расхода':'Дата / срок (необязательно)',x.date|| (type==='expenses'?today():''),'date',type==='expenses'?'required':'')}<label for="f-status">Статус</label><select id="f-status" name="status">${statuses[type].map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select>${type==='orders'?(id?'':estimate121())+dates12(x)+fields11(x):''}<label for="f-text">Подробности</label><textarea id="f-text" name="text" placeholder="Всё, что важно не забыть">${esc(x.text||'')}</textarea><div class="form-actions"><button type="button" class="btn light" onclick="$('#modal').close()">Отмена</button><button class="btn">Сохранить</button></div>`;
 if(type==='orders'){
   const paymentDate=$('#f-paidDate');
   const paidInput=$('#f-paid');
@@ -1957,6 +2004,12 @@ if(type==='orders'){
   });
   $('#material-add-row').onclick=()=>{materialRows.insertAdjacentHTML('beforeend',materialUseRow({},materialRows.querySelectorAll('[data-mat-row]').length));refreshMaterialUses(prevMaterials);};
   refreshMaterialUses(prevMaterials);
+  if(!tier14()){
+   for(const node of [rows,materialRows]){const fs=node.closest('fieldset');fs.disabled=true;fs.hidden=true}
+   const person=$('#f-person12');person.disabled=true;
+   if(prev.length||prevMaterials.length)rows.closest('fieldset').insertAdjacentHTML('beforebegin','<p class="help">Материалы заказа · '+esc(materials12(x))+'</p>');
+   rows.closest('fieldset').insertAdjacentHTML('beforebegin','<p class="help">Списание со склада доступно с тарифа «Мастер». Ранее списанные материалы сохранятся.</p>')
+  }
 }
 $('#form').onsubmit=e=>{e.preventDefault();let v=Object.fromEntries(new FormData(e.target));if(!v.title.trim())return;['price','paid','cost','amount'].forEach(k=>{if(k in v)v[k]=Number(v[k])});if(type==='orders'&&v.paid>v.price){alert('Полученная оплата не может превышать стоимость заказа.');return}if(type==='orders' && preset?.materialSum!==undefined)v.materialSum=preset.materialSum;v.id=id||recordId();if(type==='orders'){
   const previous=id?x:null;
@@ -1981,7 +2034,7 @@ $('#form').onsubmit=e=>{e.preventDefault();let v=Object.fromEntries(new FormData
 function remove(type,id){const order=type==='orders'&&db.orders.find(o=>o.id===id);if(order&&(orderYarnUses(order).length||orderMaterialUses(order).some(u=>u.source==='stock'))){deleteYarnOrder(order);return;}if(!confirm('Удалить запись? Это действие нельзя отменить.'))return;if(!commit({...db,[type]:db[type].filter(x=>x.id!==id)}))return;list(type);toast('Запись удалена')}
 function saveTemplate(type,id){let x=db[type].find(x=>x.id===id);const item={id:recordId(),type,name:x.title,data:{...x,yarnUse:undefined,yarnUses:undefined,materialUses:undefined,rows:undefined,part:undefined,id:undefined,created12:undefined,fit12:undefined,ship12:undefined,completedOn:undefined,hours11:undefined,date:'',paid:0,paidDate:'',payments:[]}};if(!commit({...db,templates:[...db.templates,item]}))return;toast('Шаблон сохранён')}
 function templates(type){$('#form').innerHTML=`<h2>Шаблоны</h2>${db.templates.filter(t=>t.type===type).map(t=>`<div class="row"><button type="button" onclick="useTemplate('${t.id}')">${esc(t.name)} ↗</button><button type="button" class="link" onclick="deleteTemplate('${t.id}','${type}')">Удалить</button></div>`).join('')||empty('Шаблонов пока нет','Сохраните любую запись как шаблон.')}<div class="form-actions"><button type="button" class="btn light" onclick="$('#modal').close()">Закрыть</button></div>`;$('#form').onsubmit=e=>e.preventDefault();$('#modal').showModal()}
-function useTemplate(id){let t=db.templates.find(t=>t.id===id);$('#modal').close();if(t.type==='calc'){mode=t.data.mode;calcDraft={...t.data};savePriceDraft();go('calc')}else edit(t.type,null,{...t.data,fit12:undefined,ship12:undefined,completedOn:undefined,hours11:undefined})}
+function useTemplate(id){let t=db.templates.find(t=>t.id===id);$('#modal').close();if(t.type==='calc'){if(!tier14()&&(t.data.mode==='digital'||t.data.source==='stock'||t.data.fittingLines?.length))return alert('Расчёт сохранён. Для его использования нужен «Мастер».');mode=t.data.mode;calcDraft={...t.data};savePriceDraft();go('calc')}else edit(t.type,null,{...t.data,fit12:undefined,ship12:undefined,completedOn:undefined,hours11:undefined})}
 function deleteTemplate(id,type){if(confirm('Удалить шаблон?')){if(!commit({...db,templates:db.templates.filter(t=>t.id!==id)}))return;$('#modal').close();templates(type)}}
 const rub = value => value.toLocaleString('ru-RU',{maximumFractionDigits:2})+' '+currencySymbol();
 function priceYarnLines(d){
@@ -2128,7 +2181,7 @@ function estimatePdf(canvas){
   append('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
   return new File(parts,'smeta.pdf',{type:'application/pdf'});
 }
-function openEstimate(o) {
+function openEstimate(o) {if(!tier14())return ask14();
   const yarns=orderYarnUses(o).map(use=>stock().find(item=>item.id===use.id)).filter(Boolean),profile=db.quoteProfile||{},form=$('#form');
   form.innerHTML='<h2>Смета для клиента</h2>'+field('studio','Мастерская / имя мастера',profile.studio||'','text','maxlength="100"')+
     field('contact','Контакты мастера',profile.contact||'','text','maxlength="180"')+
@@ -2228,10 +2281,18 @@ function openEstimate(o) {
   $('#close-quote').onclick=()=>$('#modal').close();$('#modal').showModal();preview();
 }
 
-function calculator(){let digital=mode==='digital';$('#app').innerHTML=heading('Цена с уважением к себе','Учтите затраты, своё время и желаемую прибыль.')+`<div class="grid"><section class="card"><div class="mode"><button class="${!digital?'active':''}" onclick="switchMode('physical')">Изделие</button><button class="${digital?'active':''}" onclick="switchMode('digital')">МК / PDF / цифровой</button></div><form id="calcform">${field('name','Название расчёта',calcDraft.name||'','text','placeholder="Например, чепчик с ушками"')}${digital?`<div class="form-grid">${(digital?[['materials','Доп. затраты на создание, ₽',0],['hours','Время создания, часов',0],['rate','Стоимость часа, ₽',500],['sales','Ожидаемые продажи, шт.',20],['pack','Расход на одну продажу, ₽',0],['profit','Желаемая прибыль с продажи, ₽',300],['fee','Комиссия с выручки, %',5]]:[['materials','Материалы, ₽',0],['hours','Время работы, часов',0],['rate','Стоимость часа, ₽',500],['pack','Упаковка, ₽',0],['profit','Желаемая прибыль, ₽',500],['fee','Комиссия с выручки, %',5]]).map(([n,l,v])=>`<div>${field(n,l,calcDraft[n]??v,'number',`min="${n==='sales'?1:0}" ${n==='fee'?'max="99.99"':''} step="${n==='sales'?1:'0.01'}" required ${digital && n==='pack'?'aria-describedby="sale-cost-help"':''}`)}${digital && n==='pack'?'<small id="sale-cost-help" class="help" style="display:block;margin-top:5px">Сколько вы тратите при каждой продаже МК. Например, 50 ₽ помощнице за отправку файла. Если таких расходов нет, оставьте 0. Процент комиссии укажите отдельно.</small>':''}</div>`).join('')}</div>`:physicalFields()}</form><p class="help">${digital?'Стоимость создания делится на ожидаемое число продаж. Это план: если продаж меньше, затраты могут не окупиться.':'Стоимость вашего времени уже включена в затраты. Прибыль добавляется сверх оплаты труда.'} Комиссия считается от конечной цены. Налоги можно включить в общий процент.</p><p class="help">Последний расчёт сохраняется автоматически на этом устройстве.</p><div class="actions"><button onclick="saveCalc()">Сохранить отдельный шаблон</button><button onclick="templates('calc')">Мои шаблоны</button></div></section><section class="card calc-result" id="result" aria-live="polite"></section></div>`;const form=$('#calcform');
+function calculator(){if(!tier14()&&mode==='digital'){mode='physical';calcDraft={...db.priceDrafts?.physical}}let digital=mode==='digital';$('#app').innerHTML=heading('Цена с уважением к себе','Учтите затраты, своё время и желаемую прибыль.')+`<div class="grid"><section class="card"><div class="mode"><button class="${!digital?'active':''}" onclick="switchMode('physical')">Изделие</button><button class="${digital?'active':''}" onclick="switchMode('digital')">МК / PDF / цифровой</button></div><form id="calcform">${field('name','Название расчёта',calcDraft.name||'','text','placeholder="Например, чепчик с ушками"')}${digital?`<div class="form-grid">${(digital?[['materials','Доп. затраты на создание, ₽',0],['hours','Время создания, часов',0],['rate','Стоимость часа, ₽',500],['sales','Ожидаемые продажи, шт.',20],['pack','Расход на одну продажу, ₽',0],['profit','Желаемая прибыль с продажи, ₽',300],['fee','Комиссия с выручки, %',5]]:[['materials','Материалы, ₽',0],['hours','Время работы, часов',0],['rate','Стоимость часа, ₽',500],['pack','Упаковка, ₽',0],['profit','Желаемая прибыль, ₽',500],['fee','Комиссия с выручки, %',5]]).map(([n,l,v])=>`<div>${field(n,l,calcDraft[n]??v,'number',`min="${n==='sales'?1:0}" ${n==='fee'?'max="99.99"':''} step="${n==='sales'?1:'0.01'}" required ${digital && n==='pack'?'aria-describedby="sale-cost-help"':''}`)}${digital && n==='pack'?'<small id="sale-cost-help" class="help" style="display:block;margin-top:5px">Сколько вы тратите при каждой продаже МК. Например, 50 ₽ помощнице за отправку файла. Если таких расходов нет, оставьте 0. Процент комиссии укажите отдельно.</small>':''}</div>`).join('')}</div>`:physicalFields()}</form><p class="help">${digital?'Стоимость создания делится на ожидаемое число продаж. Это план: если продаж меньше, затраты могут не окупиться.':'Стоимость вашего времени уже включена в затраты. Прибыль добавляется сверх оплаты труда.'} Комиссия считается от конечной цены. Налоги можно включить в общий процент.</p><p class="help">Последний расчёт сохраняется автоматически на этом устройстве.</p><div class="actions"><button onclick="saveCalc()">Сохранить отдельный шаблон</button><button onclick="templates('calc')">Мои шаблоны</button></div></section><section class="card calc-result" id="result" aria-live="polite"></section></div>`;const form=$('#calcform');
   form.oninput=()=>{calc();savePriceDraft();};
   if(!digital){
     const fittingRows=$('#price-fittings');
+    if(!tier14()){
+     form.elements.source.value='manual';form.elements.source.querySelector('option[value="stock"]').disabled=true;
+     fittingRows.replaceChildren();fittingRows.closest('fieldset').hidden=true;
+     $('#manual-cost').insertAdjacentHTML('beforeend','<p class="help">Для нескольких видов пряжи укажите общую сумму или сложите затраты ниже.</p><div id="sum14"></div><button type="button" class="btn light" id="add14">＋ Добавить сумму за пряжу</button>');
+     const box=$('#sum14');
+     box.oninput=()=>{form.elements.materials.value=(Array.from(box.querySelectorAll('input')).reduce((a,b)=>a+cents(b.value),0)/100).toFixed(2)};
+     $('#add14').onclick=()=>{if(!box.children.length)box.innerHTML='<input type="number" aria-label="Первая сумма" min="0" step="0.01" value="'+Number(form.elements.materials.value)+'">';box.insertAdjacentHTML('beforeend','<input type="number" aria-label="Ещё одна сумма" min="0" step="0.01" placeholder="Сумма за пряжу">');box.lastChild.focus()}
+    }
     const addFitting=$('#add-price-fitting');
     if(addFitting)addFitting.onclick=()=>{fittingRows.insertAdjacentHTML('beforeend',priceFittingRow());form.oninput();};
     fittingRows.onclick=e=>{const btn=e.target.closest('[data-remove-fitting]');if(btn){btn.closest('[data-price-fitting]').remove();form.oninput();}};
@@ -2245,14 +2306,15 @@ function calculator(){let digital=mode==='digital';$('#app').innerHTML=heading('
   }
   calc();}
 function savePriceDraft(){
+ if(!tier14()&&(mode==='digital'||calcDraft.source==='stock'||calcDraft.fittingLines?.length))return false;
   return commit({...db,priceMode:mode,priceDrafts:{...db.priceDrafts,[mode]:{...calcDraft}}});
 }
-function switchMode(m){
+function switchMode(m){if(m==='digital'&&!tier14())return ask14();
   if(mode===m)return;
   mode=m;calcDraft={...db.priceDrafts?.[m]};savePriceDraft();calculator();
 }
 function calc(){let f=$('#calcform');if(mode==='physical'){physicalResult(f);return;}calcDraft=Object.fromEntries(new FormData(f));if(!f.checkValidity()){$('#result').innerHTML='<h2>Проверьте поля</h2><p>Введите неотрицательные числа. Комиссия должна быть меньше 100%, продажи — целым числом от 1.</p>';return}let d=Object.fromEntries(new FormData(f));calcDraft=d;let labor=+d.hours*+d.rate,creation=+d.materials+labor,base=(mode==='digital'?creation/+d.sales:creation)+ +d.pack,price=(base+ +d.profit)/(1- +d.fee/100);price=Math.ceil(price);let commission=price*+d.fee/100,profit=price-base-commission;$('#result').innerHTML=`<div class="eyebrow">РЕКОМЕНДУЕМАЯ ЦЕНА ${mode==='digital'?'ЗА ОДНУ ПРОДАЖУ':''}</div><div class="value">${money(price)}</div><p class="subtitle">Ваш труд имеет ценность ♡</p>${[['Оплата вашего времени',money(labor)],...(mode==='digital'?[['Затраты на создание',money(creation)]]:[]),['Себестоимость '+(mode==='digital'?'одной продажи':''),money(base)],['Комиссия',money(commission)],['Прибыль сверх оплаты труда',money(profit)]].map(([l,v])=>`<div class="row"><span>${l}</span><b>${v}</b></div>`).join('')}<p class="help">Цена округлена вверх до целой единицы валюты.${mode==='digital'?' Затраты на создание распределены на '+esc(d.sales)+' продаж.':''}</p><button type="button" class="btn" id="calc-order">Создать заказ</button>`;$('#calc-order').onclick=()=>edit('orders',null,{title:d.name,price,cost:Number((base+commission).toFixed(2))});}
-function saveCalc(){if(!$('#calcform').reportValidity())return;const item={id:recordId(),type:'calc',name:calcDraft.name||'Расчёт '+(mode==='digital'?'цифрового продукта':'изделия'),data:{...calcDraft,mode}};if(!commit({...db,templates:[...db.templates,item]}))return;toast('Расчёт сохранён в шаблоны')}
+function saveCalc(){if(!tier14()&&(mode==='digital'||calcDraft.source==='stock'||calcDraft.fittingLines?.length))return ask14();if(!$('#calcform').reportValidity())return;const item={id:recordId(),type:'calc',name:calcDraft.name||'Расчёт '+(mode==='digital'?'цифрового продукта':'изделия'),data:{...calcDraft,mode}};if(!commit({...db,templates:[...db.templates,item]}))return;toast('Расчёт сохранён в шаблоны')}
 let coneDraft={meters:'1500',grams:'100',strands:'3',target:'500',length:'',second:''};
 function coneResults(d){
   const single=100*Number(d.meters)/Number(d.grams);
@@ -2336,11 +2398,23 @@ function openAndroidGuide(link,chapters){
   }
 }
 function showGuide(){
-  const chapters=[["Где найти нужный раздел","В «Финансах» открываются расходы и калькулятор цены. В «Мастерской» собраны Мастерская МК, счётчик с таймером и PDF, склад и расчёты для вязания. В «Ещё» находятся идеи контента, задачи, заметки, итоги в сторис, доступ и резервная копия."],["Обзор и заказы", "В «Обзоре» нажмите «+ Заказ». Укажите изделие, клиента, срок, стоимость и полученную сумму. В карточке заказа можно открыть его счётчик и сформировать смету. При смене статуса на «Передан» нажмите «Сохранить». Если есть остаток, выберите полную оплату, введите доплату или нажмите «Ожидаю оплату». В «Финансах» поступления учитываются по датам, а «Ожидается к оплате» показывает весь непогашенный остаток. По мере работы меняйте статус заказа. Готовые, переданные и отменённые заказы появятся во вкладке «Архив». Чтобы продолжить работу, откройте заказ в архиве и через «Изменить» поставьте статус «В работе».", "Для покупки пряжи или упаковки откройте «Финансы» → «Расходы». Финансовая сводка учитывает оплаченные расходы. Период сводки выбирается на главной."], ["Счётчик для личного вязания", "Откройте «Обзор» → «Счётчик рядов». В списке изделий выберите «Личное вязание · новый или текущий черновик». Введите название, например «Моя шапка», и деталь, например «После резинки». Нажмите «Сохранить».", "После каждого «+1 ряд» или «−» число запоминается. Чтобы продолжить после перерыва, выберите изделие в группе «Мои проекты». Для второго изделия снова выберите личный черновик и сохраните его под другим названием. Старый счётчик «Без заказа» вы найдёте в этом же черновике.", "Если вяжете на заказ, откройте счётчик прямо из карточки заказа. У каждого заказа своё число рядов."], ["Таймер и чтение описания", "В счётчике проверьте название в поле «Проект таймера». Нажмите «Старт», а перед перерывом — «Пауза». Кнопка «Посчитать цену по этому времени» перенесёт часы в расчёт изделия.", "По кнопке «Открыть PDF-описание» выберите файл с телефона. В ридере можно передвигать линейку и отмечать ряды и раппорты. Это отдельные счётчики для открытого описания."], ["Склад и бобинная пряжа", "В «Складе материалов» есть вкладки «Пряжа» и «Фурнитура». Для мотка или бобины укажите вес одной единицы и количество. Две бобины по 500 г дают 1000 г на складе. Для фурнитуры заведите отдельные позиции, например пуговицы и бирки.", "Калькулятор бобинной пряжи открывается со склада или через «Ещё» → «В помощь мастеру». Введите метраж с этикетки, вес и число сложений. Например, 1500 м в 100 г в три одинаковые нити дают 500 м в 100 г. Можно добавить другую нить и рассчитать вес на изделие."], ["Цена и валюта", "Для расчёта выберите «Изделие» или режим цифрового продукта. Для изделия добавьте каждую пряжу отдельной строкой через «Добавить ещё пряжу». Если берёте фурнитуру со склада, выберите позицию и количество. Расходы, которые указали вручную, учитывайте только один раз.", "Добавьте часы и оплату труда. Текущий расчёт хранится как черновик. Для повторного использования сохраните расчёт в шаблоны. Валюта задаётся в «Ещё». При смене валюты меняется обозначение у записей, суммы по курсу не пересчитываются. Для белорусских рублей выберите BYN."], ["Смета для клиента", "Сформируйте смету из «Цены» или из карточки заказа. Проверьте стоимость изделия, предоплату и остаток. На Android нажмите «Сохранить PDF на Android» и подтвердите скачивание в Telegram.", "Если удобнее отправить сумму прямо в переписку, нажмите «Текст для сообщения» и скопируйте готовый текст клиенту."], ["Плотность и замена пряжи", "В «Обзоре» откройте «Расчёт под свою плотность». Сравните плотность из описания с плотностью вашего выстиранного образца, чтобы пересчитать петли и ряды. В калькуляторе замены пряжи сравните метраж и запас."], ["Контент, заметки и итоги", "Сюжеты для будущих публикаций сохраняйте в «Контент», а рабочие записи, мерки и удачные сочетания — в «Заметки».", "В «Мои итоги в сторис» выберите период и оформление. Перед сохранением карточки решите, показывать ли сумму заказов."], ["Мастерская МК и скачивание", "Создайте проект, укажите название модели и свой бренд в поле автора. Добавьте материалы, мерки, этапы и фотографии. В предпросмотре проверьте расчёты и кадр на обложке.", "Нажмите «Скачать PDF». Когда появится «PDF создан», на Android нажмите «Скачать PDF на Android» и подтвердите загрузку. В обновлённой Мастерской имя файла составляется из бренда автора и названия МК. Фото обложки кадрируется с сохранением пропорций."], ["Телефон и планшет", "Открывайте приложение из одного и того же аккаунта Telegram. Запишите изменения и дождитесь отметки «Сохранено» внизу страницы. На втором устройстве нажмите на отметку облака, чтобы проверить обновления сразу.", "Открытое приложение проверяет изменения каждые 30 секунд, пока вы находитесь на странице и не вводите данные. Закройте окно редактирования, чтобы увидеть обновления.", "Если появилось «Две версии», сохраните копии с обоих устройств. Выбор одной версии заменит другую целиком. Если сомневаетесь, нажмите «Решить позже»."], ["Сохранение и резервная копия", "Чтобы сделать копию записей «Моего маленького бизнеса», откройте «Ещё». Если устройство не предлагает сохранить файл, нажмите «Показать текст копии», скопируйте весь текст и сохраните его в обычный файл .txt.", "«Восстановить из копии» заменяет текущие записи данными из выбранного файла. Для продолжения обычной работы достаточно открыть свой проект. Правовые документы приложения также доступны через «Ещё»."]];
+  const chapters=[["С чего начать", "В «Обзоре» нажмите «+ Заказ». Запишите, что нужно связать, для кого и к какому дню. Сохраните заказ. Он появится в списке активных.", "В «Заказах» можно менять статус, в «Финансах» — рассчитать цену и записать расходы. В «Мастерской» вы найдёте склад, инструменты для вязания, портфолио и редактор МК.", "В разделе «Ещё» собраны задачи, заметки, контент, итоги, тарифы и резервные копии. Вернуться к инструкции можно с главной страницы или через «Ещё»."], ["Заказы, оплата и архив", "Откройте карточку заказа. Укажите полную цену и сумму, которую уже получили. Проверьте дату оплаты. Если за кардиган стоимостью 9 000 ₽ внесли 3 000 ₽, к оплате останется 6 000 ₽.", "При статусе «Передан» сохраните заказ и выберите полную оплату, доплату или «Ожидаю оплату». Готовые, переданные и отменённые заказы попадают в «Архив». Чтобы вернуть заказ, нажмите «Изменить» и выберите «В работе».", "Для покупки пряжи или упаковки откройте «Финансы» → «Расходы». Финансовая сводка учитывает оплаченные расходы. Период сводки выбирается на главной."], ["Мои клиенты", "Откройте «Заказы» → «Мои клиенты» → «Добавить клиента». Запишите имя и удобный способ связи. Добавьте мерки, любимые цвета, пряжу и пожелания.", "Отметьте заказы этой клиентки и сохраните карточку. В ней появятся история покупок, оплаченная сумма и долг. Для нового заказа выберите клиентку из списка.", "Если клиентка снова хочет такой же кардиган, откройте его в истории и нажмите «Повторить заказ». Сверьте мерки, цену и новый срок. Предыдущая оплата не переносится.", "В «Мастере» можно создать 10 карточек, в «Профи» количество не ограничено."], ["Календарь заказов", "В карточке заказа укажите срок готовности. Раскройте «Примерка и отправка», впишите нужные даты и сохраните заказ.", "В «Заказах» откройте «Календарь заказов» на тарифе «Мастер» или «Умное планирование» на тарифе «Профи». Нажмите на отмеченный день, чтобы увидеть события.", "Например, 10-го числа у вас примерка, а 15-го — отправка. Появятся две отметки. Сами по себе они не занимают рабочие часы. Чтобы изменить дату, отредактируйте заказ."], ["Умное планирование", "В «Профи» откройте «Заказы» → «Умное планирование» → «Настроить график». Отметьте рабочие дни, часы в день и среднее время на один заказ.", "Выберите дату и нажмите «Запланировать». Укажите работу, заказ и часы. Для дня отдыха отметьте «Выходной». В «Плане на месяц» складываются часы из записей на конкретные дни.", "Например, 20 рабочих дней по 4 часа дают 80 часов. Если вы отвели 12 часов на кардиган и 8 на шапки, загрузка составит 20 из 80 часов, или 25%.", "Для прогноза при создании заказа укажите, сколько часов потребуется и когда можно начать. Проверьте предложенный срок и отметьте «Распределить часы при сохранении»."], ["Аналитика бизнеса", "В «Финансах» откройте «Аналитика бизнеса» и выберите месяц. В «Профи» можно сравнить месяцы, посмотреть график за год, категории расходов и долги клиентов.", "Поступления попадают в месяц оплаты. Из них вычитаются оплаченные расходы. Аванс за незаконченный кардиган уже виден в поступлениях.", "Для расчёта прибыли и среднего чека важна дата выполнения заказа. Укажите её, когда заказ готов. В прибыли учитываются затраты по заказу без отдельно указанной стоимости вашего труда. Общие расходы повторно не вычитаются."], ["Заработок за час", "Запускайте таймер из нужного заказа и ставьте на паузу во время перерывов. Проверьте часы и затраты в карточке. После завершения заказа откройте аналитику за соответствующий месяц.", "Кардиган стоит 9 000 ₽. На материалы и другие прямые затраты ушло 2 500 ₽. Осталось 6 500 ₽. Если вы вязали 20 часов, это 325 ₽ за час.", "Чепчик за 2 500 ₽ при затратах 500 ₽ и трёх часах работы даёт около 667 ₽ за час. Сравните изделия в рейтинге. Если время не указано, ставку за час рассчитать нельзя."], ["Финансовая цель", "Откройте «Финансы» → «Моя финансовая цель». Выберите месяц и нажмите «Поставить цель». Введите желаемый заработок после затрат по выполненным заказам.", "При цели 100 000 ₽ и заработке 64 000 ₽ шкала покажет 64%. Осталось заработать 36 000 ₽. Авансы за незавершённые заказы шкалу не заполняют.", "Если один заказ приносит в среднем 6 000 ₽, понадобится ещё 6 заказов. Когда истории пока нет, впишите ожидаемый заработок с заказа вручную. Приложение округлит количество заказов вверх."], ["Цена и валюта", "Откройте «Финансы» → «Калькулятор цены» → «Изделие». Укажите общую стоимость материалов или добавьте суммы за разные виды пряжи.", "В «Мастере» и «Профи» можно выбрать пряжу и фурнитуру со склада. Не включайте их второй раз в ручные расходы. Для расчёта цены мастер-класса выберите режим цифрового продукта.", "Добавьте часы и оплату труда. Текущий расчёт хранится как черновик. Для повторного использования сохраните расчёт в шаблоны. Валюта задаётся в «Ещё». При смене валюты меняется обозначение у записей, суммы по курсу не пересчитываются. Для белорусских рублей выберите BYN."], ["Смета для клиента", "Для «Мастера» и «Профи». Сформируйте смету из «Цены» или из карточки заказа. Проверьте стоимость изделия, предоплату и остаток. На Android нажмите «Сохранить PDF на Android» и подтвердите скачивание в Telegram.", "Если удобнее отправить сумму прямо в переписку, нажмите «Текст для сообщения» и скопируйте готовый текст клиенту."], ["Склад и бобинная пряжа", "В «Складе материалов» есть вкладки «Пряжа» и «Фурнитура». Для мотка или бобины укажите вес одной единицы и количество. Две бобины по 500 г дают 1000 г на складе. Для фурнитуры заведите отдельные позиции, например пуговицы и бирки.", "Калькулятор бобинной пряжи открывается со склада или через «Ещё» → «В помощь мастеру». Введите метраж с этикетки, вес и число сложений. Например, 1500 м в 100 г в три одинаковые нити дают 500 м в 100 г. Можно добавить другую нить и рассчитать вес на изделие.", "В «Мастере» и «Профи» для списания выберите партию и расход в заказе. Проверьте единицу измерения перед сохранением."], ["Счётчик для личного вязания", "Откройте «Обзор» → «Счётчик рядов». В списке изделий выберите «Личное вязание · новый или текущий черновик». Введите название, например «Моя шапка», и деталь, например «После резинки». Нажмите «Сохранить».", "После каждого «+1 ряд» или «−» число запоминается. Чтобы продолжить после перерыва, выберите изделие в группе «Мои проекты». Для второго изделия снова выберите личный черновик и сохраните его под другим названием. Старый счётчик «Без заказа» вы найдёте в этом же черновике.", "Если вяжете на заказ, откройте счётчик прямо из карточки заказа. У каждого заказа своё число рядов. На бесплатном тарифе можно сохранить один личный счётчик."], ["Таймер и чтение описания", "В счётчике проверьте название в поле «Проект таймера». Нажмите «Старт», а перед перерывом — «Пауза». Кнопка «Посчитать цену по этому времени» перенесёт часы в расчёт изделия.", "По кнопке «Открыть PDF-описание» выберите файл с телефона. В ридере можно передвигать линейку и отмечать ряды и раппорты. Это отдельные счётчики для открытого описания."], ["Плотность и замена пряжи", "В «Обзоре» откройте «Расчёт под свою плотность». Сравните плотность из описания с плотностью вашего выстиранного образца, чтобы пересчитать петли и ряды. В калькуляторе замены пряжи сравните метраж и запас."], ["Контент, заметки и итоги", "Сюжеты для будущих публикаций сохраняйте в «Контент», а рабочие записи, мерки и удачные сочетания — в «Заметки».", "В «Мои итоги в сторис» выберите период и оформление. Перед сохранением карточки решите, показывать ли сумму заказов."], ["Моё портфолио", "Откройте «Мастерская» → «Моё портфолио» → «Добавить работу». Можно также добавить готовое изделие из архива заказов.", "Добавьте фотографии, название, описание, материалы, размер, стоимость и время изготовления. Сохраните работу. В «Мастере» доступно 5 работ, в «Профи» ограничений по количеству нет.", "Попросили связать похожее изделие? Откройте работу и нажмите «Создать похожий заказ». Укажите нового клиента, проверьте цену и срок. Сама работа останется в портфолио."], ["Карточка для публикации", "На тарифе «Профи» зайдите в «Мастерская» → «Оформление мастерской». Добавьте название, подпись, контакт для публикаций и логотип. Выберите палитру и сохраните.", "Откройте в портфолио работу с фото. Нажмите «Карточка для публикации». Выберите формат 4:5 для поста или 9:16 для сторис. В «Мастере» доступен один стиль без логотипа.", "Решите, показывать ли цену и время изготовления. Проверьте текст и кадр. Нажмите «Сохранить JPG» или «Поделиться». Приложение ничего не публикует автоматически."], ["Мастерская МК и PDF", "Откройте «Мастерская» → «Мастерская МК». Создайте проект, укажите название и автора. Добавьте фотографии, материалы, расчёты и этапы работы. Проверьте обложку и предпросмотр.", "На бесплатном тарифе доступен один черновик. В «Мастере» — три. Перед нажатием «Скачать PDF» проверьте проект. Первый успешно созданный PDF закрепит за вами этот МК на 30 дней, даже если вы отмените скачивание.", "Исправляйте и скачивайте тот же проект повторно. Удаление проекта не сбрасывает срок. В «Профи» можно экспортировать разные МК, распознавать текст с фото и редактировать его с ИИ. Проверяйте каждую цифру.", "На Mac при затруднениях выберите «Через браузер». На Android подтвердите загрузку. Сохраните исходный проект отдельно для будущих правок."], ["Тарифы и доступ", "В «Обзоре» нажмите «Тарифы» → «Сравнить все возможности». Свой текущий доступ вы увидите в «Ещё» → «Мой доступ». Пока идёт тестирование, оплата отключена.", "Бесплатно · 0 ₽. До 3 активных заказов, расчёт цены изделия, учёт расходов, 10 карточек пряжи, 5 карточек фурнитуры и один стиль сторис.", "Мастер · 490 ₽ за 30 дней. Заказы и склад без лимита по количеству, сметы, 10 клиентов, календарь, 5 работ и один проект МК для экспорта в PDF за 30 дней.", "Профи · 990 ₽ за 30 дней. Всё из «Мастера», аналитика и цели, планирование часов, оформление, ИИ и экспорт разных МК. Количество клиентов и работ не ограничено.", "Когда доступ закончится, записи сохранятся. Можно завершить старые заказы. Если достигнут лимит, для новой записи потребуется свободное место или другой тариф."], ["Телефон и планшет", "Открывайте приложение из одного и того же аккаунта Telegram. Запишите изменения и дождитесь отметки «Сохранено» внизу страницы. На втором устройстве нажмите на отметку облака, чтобы проверить обновления сразу.", "Открытое приложение проверяет изменения каждые 30 секунд, пока вы находитесь на странице и не вводите данные. Закройте окно редактирования, чтобы увидеть обновления.", "Если появилось «Две версии», сохраните копии с обоих устройств. Выбор одной версии заменит другую целиком. Если сомневаетесь, нажмите «Решить позже»."], ["Сохранение и резервная копия", "Чтобы сделать копию записей «Моего маленького бизнеса», откройте «Ещё». Если устройство не предлагает сохранить файл, нажмите «Показать текст копии», скопируйте весь текст и сохраните его в обычный файл .txt.", "«Восстановить из копии» заменяет текущие записи данными из выбранного файла. Для продолжения обычной работы достаточно открыть свой проект. Правовые документы приложения также доступны через «Ещё»."], ["Обратная связь", "Откройте «Ещё» → «Обратная связь». Ваши вопросы и пожелания принимаем на электронную почту sveta_schmalz@mail.ru.", "Если почта не открылась, скопируйте адрес и вставьте его в поле получателя в своём почтовом приложении.", "Укажите устройство, версию приложения и раздел. Расскажите, что нажали и что увидели. На снимке экрана закройте контакты, адреса и другие личные данные клиентов."]];
   $('#app').innerHTML=heading('Как работать с приложением','Выберите, с чем нужна помощь.', '<button class="btn light" onclick="go(&quot;home&quot;)">← Обзор</button>')+
-    chapters.map(([title,...steps])=>`<details class="card" style="margin-bottom:10px"><summary><strong>${esc(title)}</strong></summary>${steps.map(step=>`<p>${esc(step)}</p>`).join('')}</details>`).join('')+
-    '<a class="btn light" href="./guide-payments.pdf" target="_blank" rel="noopener">Открыть инструкцию в PDF</a>';
-  const link=$('#app a[href="./guide-payments.pdf"]');
+    '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px"><a class="btn" href="./BoGattiGuide14.pdf" target="_blank" rel="noopener">Открыть инструкцию в PDF</a><button class="btn light" onclick="go(&quot;plans&quot;)">Сравнить тарифы</button></div>'+
+    '<label for="help141">Поиск по инструкции</label><input id="help141" type="search" placeholder="Например, цель или портфолио"><p id="empty141" hidden>Попробуйте другое слово или очистите поиск.</p><div id="chapters141" style="margin-top:16px">'+
+    chapters.map(([title,...steps])=>`<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer"><strong>${esc(title)}</strong></summary>${steps.map(step=>`<p>${esc(step)}</p>`).join('')}</details>`).join('')+'</div>';
+  const plain141=t=>t.toLowerCase().replaceAll('ё','е').trim();
+  $('#help141').oninput=e=>{
+    const words=plain141(e.target.value).split(/\s+/);
+    let found=0;
+    Array.from($('#chapters141').children).forEach((el,i)=>{
+      const body=plain141(chapters[i].join(' '));
+      el.hidden=!words.every(w=>body.includes(w));el.style.display=el.hidden?'none':'block';
+      if(!el.hidden)found++;
+    });
+    $('#empty141').hidden=!!found
+  };
+  const link=$('#app a[href="./BoGattiGuide14.pdf"]');
   link.onclick=event=>{
     if((isAndroidTelegram()||/android/i.test(navigator.userAgent))&&typeof HTMLDialogElement!=='undefined'){
       openAndroidGuide(link,chapters);
@@ -2431,7 +2505,7 @@ async function restore(file){if(!file)return;try{let v=JSON.parse(await file.tex
  const a=v.data[k];if(a===undefined)continue;
  if(!Array.isArray(a)||a.some(x=>!x||typeof x.id!=='string'||!x.id||(k==='clients12'?typeof x.name!=='string':!/^\d{4}-\d{2}-\d{2}$/.test(x.day)||!Number.isFinite(x.hours)))||new Set(a.map(x=>x.id)).size!==a.length)throw 0
 }if(v.data.works13!==undefined&&(!Array.isArray(v.data.works13)||v.data.works13.some(x=>!x||typeof x.id!=='string'||typeof x.title!=='string'||!Array.isArray(x.photos)||x.photos.length>3||x.photos.some(p=>!image13(p)))))throw 0;
-if(!confirm('Заменить все текущие записи данными из копии?'))return;if(!commit(v.data))return;mode=db.priceMode==='digital'?'digital':'physical';calcDraft={...db.priceDrafts?.[mode]};settings();toast('Данные восстановлены')}catch{alert('Не удалось прочитать копию. Выберите JSON-файл, скачанный из этого приложения.')}}
+if(!confirm('Заменить все текущие записи данными из копии?'))return;if(!commit(v.data,true))return;mode=db.priceMode==='digital'?'digital':'physical';calcDraft={...db.priceDrafts?.[mode]};settings();toast('Данные восстановлены')}catch{alert('Не удалось прочитать копию. Выберите JSON-файл, скачанный из этого приложения.')}}
 ;(()=>{
   const picker=document.createElement('input');
   picker.type='file';picker.accept='application/pdf';picker.hidden=true;
@@ -2795,7 +2869,7 @@ function openWorkshop(){if(!gateReady)return;
   mkBackWasVisible=!!mkNativeBack?.isVisible;
   mkNativeBack?.onClick(closeWorkshop);mkNativeBack?.show();
   mkPanel.showModal();
-  if(!mkFrame.hasAttribute('src'))mkFrame.setAttribute('src','./mk.html');
+  if(!mkFrame.hasAttribute('src'))mkFrame.setAttribute('src','./mk.html?v=14');
   sendWorkshopContext();
   mkFrame.focus();
 }
@@ -2916,20 +2990,20 @@ function restoreCloud(state){
   }
   db=restored.db;mode=db.priceMode==='digital'?'digital':'physical';calcDraft={...db.priceDrafts?.[mode]};render();
 }
-const planGroups=[["Заказы и финансы", ["Карточки клиентов и повтор заказа","—","—","✓"], ["Умное планирование","—","—","✓"], ["Аналитика и заработок за час","—","—","✓"], ["Финансовые цели","—","—","✓"], ["Активные заказы", "3", "∞", "∞"], ["Архив заказов", "✓", "✓", "✓"], ["Учёт доходов и расходов", "✓", "✓", "✓"], ["Учёт задолженности", "✓", "✓", "✓"], ["Выбор валюты", "✓", "✓", "✓"], ["Шаблоны заказов", "2", "∞", "∞"]], ["Склад материалов", ["Карточки пряжи", "10", "∞", "∞"], ["Карточки фурнитуры", "5", "∞", "∞"], ["Автоматическое списание", "—", "✓", "✓"]], ["Калькулятор цены", ["Расчёт стоимости изделия", "✓", "✓", "✓"], ["Несколько видов пряжи", "✓", "✓", "✓"], ["Выбор материалов со склада", "—", "✓", "✓"], ["Сохранённые расчёты", "1", "∞", "∞"], ["Смета для клиента в PDF", "—", "✓", "✓"], ["Расчёт цены цифровых продуктов", "—", "✓", "✓"]], ["Инструменты мастера", ["Портфолио и карточки для публикации","—","—","✓"], ["Оформление мастерской","—","—","✓"], ["Личные счётчики рядов", "1", "∞", "∞"], ["Таймер работы", "✓", "✓", "✓"], ["PDF-ридер с линейкой", "✓", "✓", "✓"], ["Пересчёт плотности", "✓", "✓", "✓"], ["Калькулятор замены пряжи", "✓", "✓", "✓"], ["Калькулятор бобинной пряжи", "✓", "✓", "✓"]], ["Планирование", ["Заметки", "5", "∞", "∞"], ["Идеи контента", "5", "∞", "∞"], ["Задачи", "5", "∞", "∞"], ["Стили для сторис", "1", "3", "3"]], ["Мастерская МК", ["Черновики мастер-классов", "1", "3", "∞"], ["Оформление обложки", "✓", "✓", "✓"], ["Предпросмотр мастер-класса", "✓", "✓", "✓"], ["Экспорт МК в PDF", "—", "1 за 30 дней", "∞"], ["ИИ-редактор*", "—", "—", "✓"], ["Все функции Мастерской", "—", "—", "✓"]], ["Хранение данных", ["Облачная синхронизация", "✓", "✓", "✓"], ["Резервное копирование", "✓", "✓", "✓"], ["Работа с нескольких устройств", "✓", "✓", "✓"]]];
+const planGroups=[["Заказы и финансы", ["Карточки клиентов и повтор заказа", "—", "10", "∞"], ["Календарь заказов, примерок и отправок", "—", "✓", "✓"], ["Умное планирование", "—", "—", "✓"], ["Аналитика и заработок за час", "—", "—", "✓"], ["Финансовые цели", "—", "—", "✓"], ["Активные заказы", "3", "∞", "∞"], ["Архив заказов", "✓", "✓", "✓"], ["Учёт доходов и расходов", "✓", "✓", "✓"], ["Учёт задолженности", "✓", "✓", "✓"], ["Выбор валюты", "✓", "✓", "✓"], ["Шаблоны заказов", "2", "∞", "∞"]], ["Склад материалов", ["Карточки пряжи", "10", "∞", "∞"], ["Карточки фурнитуры", "5", "∞", "∞"], ["Автоматическое списание", "—", "✓", "✓"]], ["Калькулятор цены", ["Расчёт стоимости изделия", "✓", "✓", "✓"], ["Несколько видов пряжи", "✓", "✓", "✓"], ["Выбор материалов со склада", "—", "✓", "✓"], ["Сохранённые расчёты", "1", "∞", "∞"], ["Смета для клиента в PDF", "—", "✓", "✓"], ["Расчёт цены цифровых продуктов", "—", "✓", "✓"]], ["Инструменты мастера", ["Работы в портфолио", "—", "5", "∞"], ["Стили карточек для публикации", "—", "1", "Все"], ["Оформление мастерской", "—", "—", "✓"], ["Личные счётчики рядов", "1", "∞", "∞"], ["Таймер работы", "✓", "✓", "✓"], ["PDF-ридер с линейкой", "✓", "✓", "✓"], ["Пересчёт плотности", "✓", "✓", "✓"], ["Калькулятор замены пряжи", "✓", "✓", "✓"], ["Калькулятор бобинной пряжи", "✓", "✓", "✓"]], ["Планирование", ["Заметки", "5", "∞", "∞"], ["Идеи контента", "5", "∞", "∞"], ["Задачи", "5", "∞", "∞"], ["Стили для сторис", "1", "3", "3"]], ["Мастерская МК", ["Черновики мастер-классов", "1", "3", "∞"], ["Оформление обложки", "✓", "✓", "✓"], ["Предпросмотр мастер-класса", "✓", "✓", "✓"], ["Экспорт МК в PDF", "—", "1 МК за 30 дней", "∞"], ["Распознавание текста с фото", "—", "—", "✓"], ["ИИ-редактор*", "—", "—", "✓"], ["Все функции Мастерской", "—", "—", "✓"]], ["Хранение данных", ["Облачная синхронизация", "✓", "✓", "✓"], ["Резервное копирование", "✓", "✓", "✓"], ["Работа с нескольких устройств", "✓", "✓", "✓"], ["Обратная связь", "✓", "✓", "✓"]]];
 function showPlans(){
   const cards=[
-    ['Бесплатно','0 ₽','Для первых заказов','До 3 активных заказов, расчёт цены изделия и один стиль для сторис «Уютный кашемир».'],
-    ['Мастер','490 ₽','Для регулярной работы','Заказы и склад без лимита, сметы для клиентов, три стиля для сторис и один экспорт МК в PDF за 30 дней.'],
-    ['Профи','990 ₽','Для авторов мастер-классов','Всё из «Мастера», сколько угодно черновиков и экспортов МК в PDF, ИИ-редактор, аналитика бизнеса, заработок за час, финансовые цели, карточки клиентов, «Умное планирование», портфолио и оформление мастерской.']
+    ['Бесплатно','0 ₽','Для тех, кто делает первые шаги','Рассчитывайте стоимость изделий, ведите до 3 активных заказов, учитывайте расходы и пользуйтесь инструментами для вязания. Для сторис доступен стиль «Уютный кашемир».'],
+    ['Мастер','490 ₽','Для тех, кто регулярно работает на заказ','Заказы и склад без ограничения количества, сметы, 10 карточек клиентов, календарь заказов, 5 работ в портфолио и один стиль карточек. Три стиля сторис, 3 черновика МК и экспорт одного МК в PDF за 30 дней.'],
+    ['Профи','990 ₽','Для тех, кто развивает собственное дело','Всё из «Мастера», аналитика, заработок за час, финансовые цели и умное планирование. Клиенты, портфолио, черновики и экспорт МК без ограничения количества. Оформление мастерской, карточки с логотипом и ИИ-редактор.']
   ];
-  $('#app').innerHTML=heading('Тарифы','Идёт тестирование. Оплата и ограничения пока отключены.')+`
+  $('#app').innerHTML=heading('Тарифы','Оплата пока отключена. Ваш доступ — '+['Бесплатно','Мастер','Профи'][tier14()]+'')+`
   <div data-no-currency-rewrite class="tariffBox">
     <h2>Как выбрать тариф</h2>
     <div class="tiers10">${cards.map(([name,price,who,what])=>`
       <article class="card"><h3>${name}<span>${price}</span></h3>
       <strong>${who}</strong><p>${what}</p></article>`).join('')}</div>
-    <p>Планируемые цены указаны за 30 дней. Лимит обращений к ИИ уточним до запуска.</p>
+    <p>Цены указаны за 30 дней. В «Мастере» 30 дней отсчитываются с первого успешного создания PDF. В этот период можно исправлять и повторно скачивать тот же проект. Удаление проекта не сбрасывает срок. Лимит обращений к ИИ уточним до запуска.</p>
     <section class="card"><h3>Как попробовать «Профи»</h3>
     <p>Пробный доступ — 3 дня. По ссылке блогера — 7 дней вместо 3. После окончания пробного или подарочного доступа деньги автоматически не списываются.</p>
     <button class="btn light" onclick="go('settings');document.getElementById('myAccess').parentElement.scrollIntoView()">Мой доступ</button></section>
@@ -2940,14 +3014,14 @@ function showPlans(){
       ${rows.map(([name,...cells])=>`<tr><th scope="row">${name}</th>${cells.map(x=>'<td>'+x+'</td>').join('')}</tr>`).join('')}</tbody>`).join('')}
     </table><p>* Лимит обращений к ИИ уточним до запуска.</p></details>
     <section class="card"><h3>Что будет с записями?</h3>
-    <p>Созданные заказы сохранятся. Их можно будет завершить. Если достигнут лимит, для новой записи нужно будет освободить место или сменить тариф.</p></section>
+    <p>Все записи сохранятся. Старые заказы останутся доступны. Их можно будет завершить. Если достигнут лимит, для новой записи нужно будет освободить место или сменить тариф.</p></section>
     <button class="btn" onclick="go('home')">К обзору</button>
   </div>`;
 }
 async function accessCall(action='me',target=null,period=null,prior=null){
  if(!telegram?.initData)throw Error('reopen_telegram');
  const {data,error}=await businessClient().rpc('business_access',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData)),action,target,period,prior});
- if(error||!data)throw error||Error('empty');return data
+ if(error||!data)throw error||Error('empty');if(action==='me')update14(data);return data
 }
 function accessError(e){
  return ({member_blocked:'Доступ ограничен. Сначала снимите блокировку.',invalid_target:'Проверьте ID. Менять доступ владельца нельзя.',invalid_period:'Выберите дату не раньше сегодняшней.',stale_access:'Статус изменился. Проверьте ID повторно.',reopen_telegram:'Откройте приложение заново в Telegram.',invalid_identity:'Не удалось подтвердить вход. Откройте приложение из бота.',forbidden:'Доступ только для владельца.'})[e.message]||'Не удалось проверить доступ. Проверьте подключение и повторите проверку.'
@@ -2958,7 +3032,7 @@ function memberPlanLabel(v){
  if(['pro','профи'].includes(v.paid_plan))return 'Тариф «Профи»';
  if(v.trial_active)return 'Пробный «Профи» до '+new Date(v.trial_until).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})+' (МСК)';
  if(['master','мастер'].includes(v.paid_plan))return 'Тариф «Мастер»';
- return v.trial_until?'Бесплатный тариф · пробный период завершён':giftLabel(v);
+ return v.trial_until?'Бесплатный тариф · пробный период завершён':'Тариф «Бесплатно»';
 }
 function giftLabel(v){return v.admin?'Владелец · полный доступ':v.active?'Подарочный «Профи» '+giftUntil(v.expires):v.revoked?'Подарок отозван':v.version?'Срок подарка истёк':'Активного подарка нет'}
 async function myAccess(){
@@ -2996,7 +3070,7 @@ function openGift(value){
  no.onclick=()=>d.remove();d.onclose=()=>d.remove();
  if(d.showModal)d.showModal();else d.setAttribute('open','');
  yes.onclick=async()=>{yes.disabled=true;msg.textContent='Проверяем ссылку…';
- try{let v=await inviteRpc('claim',{code},referral?'business_blogger':'business_invite');yes.remove();msg.textContent=referral?(v.message||'Ваш «Профи» '+giftUntil(v.expires)):giftLabel(v);if($('#myAccess'))void myAccess()}
+ try{let v=await inviteRpc('claim',{code},referral?'business_blogger':'business_invite');void accessCall().catch(()=>{});yes.remove();msg.textContent=referral?(v.message||'Ваш «Профи» '+giftUntil(v.expires)):giftLabel(v);if($('#myAccess'))void myAccess()}
  catch(e){msg.textContent=inviteErr(e);yes.disabled=false}}
 }
 function startInvites(){
@@ -3147,7 +3221,7 @@ async function ownerPage(){
  out.innerHTML=`<p><b>${action==='find'?'Статус':'Сохранено'} · ID ${esc(id)}</b><br>${esc(giftLabel(v))}</p>
  <label>Новый срок с сегодняшнего дня<select id="gperiod">${[7,14,30,90,180,365].map(n=>'<option value="'+n+'">'+n+' дней</option>').join('')}<option value="date">До выбранной даты включительно</option><option value="forever">Бессрочно</option></select></label>
  <div id="dateBlock" hidden><label>Последний день по Москве<input id="gdate" type="date"></label></div>
- <p>Новый срок заменит предыдущий. Пока идёт тестирование, все функции открыты для всех.</p>
+ <p>Новый срок заменит предыдущий. Подарок открывает «Профи».</p>
  <button class="btn" id="grantGift">${v.active?'Изменить срок':'Подарить «Профи»'}</button> ${v.active?'<button class="btn light" id="revokeGift">Отозвать подарок</button>':''}`;
  const periodBox=$('#gperiod');periodBox.onchange=()=>$('#dateBlock').hidden=periodBox.value!=='date';
  $('#grantGift').onclick=()=>{const p=periodBox.value==='date'?$('#gdate').value:periodBox.value;if(!p){$('#gdate').focus();return}
