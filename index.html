@@ -285,6 +285,35 @@ main>header .avatar{flex-shrink:0}
 #email131{font-weight:600;font-size:16px;user-select:text;-webkit-user-select:text}
 .address131 button{min-height:44px;color:#784c43;text-decoration:underline;text-underline-offset:4px;padding:4px 0;font-size:15px}
 #reply131{color:#5a504c;font-size:14px}
+</style><style>.bg17{color:#302622;line-height:1.43;font-size:16px}
+.bg17 .status17{background:#f4e3de;padding:18px;border-radius:18px;margin:0 0 12px}
+.bg17 .status17 strong{color:#72483e;font-size:15px}
+.bg17 h2,.bg17 h3{margin:6px 0;font-size:21px;line-height:1.28;letter-spacing:-.3px}
+.bg17 p{font-size:16px;color:#433530;margin:8px 0 0}
+.bg17 .grid17{display:grid;gap:12px;margin:16px 0}
+.bg17 .grid17 article{margin:0;padding:17px;border-radius:18px;border:1px solid #e8dfd9;background:#fff}
+.bg17 .grid17 .current17{border:2px solid #90645a;background:#fffaf7;padding:16px}
+.bg17 .line17{display:flex;align-items:flex-start;justify-content:space-between;font-size:22px;font-weight:700;color:#704741}
+.bg17 .line17 h3{font-size:22px;color:#302622;margin:0}
+.bg17 small{display:block;font-size:14px;font-weight:500;text-align:right}
+.bg17 .badge17{display:table;background:#f0dfda;color:#684239;border-radius:20px;padding:4px 11px;font-size:14px;margin:-12px 0 12px}
+.bg17 ul{list-style:none;padding:0;margin:8px 0 0}
+.bg17 li{position:relative;padding-left:23px;margin-top:6px;text-align:left}
+.bg17 li:before{content:'✓';position:absolute;left:0;color:#446153;font-weight:bold}
+.bg17 .notice17{margin:8px 0 24px;font-size:15px}
+.bg17 .faq17{border-bottom:1px solid #dccdc6;padding:14px 0}
+.bg17 summary{cursor:pointer;font-size:16px;font-weight:650}
+.bg17 .btn{margin-top:20px}
+@media(min-width:1050px){.bg17 .grid17{grid-template-columns:repeat(3,1fr)}}
+
+.bg17 .status17 h2 span{display:block;font-size:17px;font-weight:550;margin-top:4px}
+.bg17 .compare10 th:nth-child(2){width:25%}
+.bg17 .compare10 td{font-size:15px}
+.bg17 .compare10 th[scope=row]{font-size:14px}
+.bg17 .compare10 th:first-child{width:35%}
+.bg17 .line17>div{text-align:right}
+.bg17 .faq17 summary{min-height:28px}
+.bg17 .badge17{margin:0 0 10px}
 </style></head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><style>
 .bo-legal{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;padding:clamp(20px,5vw,36px);color:#322a28;background:#fffaf7;border:1px solid #e8d9d3;border-radius:20px}
 .bo-legal::backdrop{background:rgba(47,37,35,.48)}
@@ -312,7 +341,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.2 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.3 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -386,8 +415,9 @@ function tier14(v=access14,now=Date.now()){
 }
 function update14(v){
  if(!v?.id||String(v.id)!==String(telegramId))return;
- const old=seen142;access14=v;seen142=tier14();
+ const old=seen142,prevPlans=gateReady&&page==='plans'?planInfo17(access14)[0]:null;access14=v;seen142=tier14();
  if(gateReady&&page==='settings'&&$('#myAccess p'))$('#myAccess p').textContent=memberPlanLabel(v);
+ if(prevPlans!==null&&old===tier14()&&prevPlans!==planInfo17(v)[0])showPlans();
  if(gateReady&&old!==tier14()&&['plans','analytics','calendar12','orders','portfolio','studio'].includes(page))render()
 }
 function ask14(n=1,detail=''){
@@ -3204,32 +3234,47 @@ function restoreCloud(state){
   db=restored.db;mode=db.priceMode==='digital'?'digital':'physical';calcDraft={...db.priceDrafts?.[mode]};render();
 }
 const planGroups=[["Заказы и финансы", ["Карточки клиентов и повтор заказа", "—", "10", "∞"], ["Календарь заказов, примерок и отправок", "—", "✓", "✓"], ["Умное планирование", "—", "—", "✓"], ["Аналитика и заработок за час", "—", "—", "✓"], ["Финансовые цели", "—", "—", "✓"], ["Активные заказы", "3", "∞", "∞"], ["Архив заказов", "✓", "✓", "✓"], ["Учёт доходов и расходов", "✓", "✓", "✓"], ["Учёт задолженности", "✓", "✓", "✓"], ["Выбор валюты", "✓", "✓", "✓"], ["Шаблоны заказов", "2", "∞", "∞"]], ["Склад материалов", ["Карточки пряжи", "10", "∞", "∞"], ["Карточки фурнитуры", "5", "∞", "∞"], ["Автоматическое списание", "—", "✓", "✓"]], ["Калькулятор цены", ["Расчёт стоимости изделия", "✓", "✓", "✓"], ["Несколько видов пряжи", "✓", "✓", "✓"], ["Выбор материалов со склада", "—", "✓", "✓"], ["Сохранённые расчёты", "1", "∞", "∞"], ["Смета для клиента в PDF", "—", "✓", "✓"], ["Расчёт цены цифровых продуктов", "—", "✓", "✓"]], ["Инструменты мастера", ["Работы в портфолио", "—", "5", "∞"], ["Стили карточек для публикации", "—", "1", "Все"], ["Оформление мастерской", "—", "—", "✓"], ["Личные счётчики рядов", "1", "∞", "∞"], ["Таймер работы", "✓", "✓", "✓"], ["PDF-ридер с линейкой", "✓", "✓", "✓"], ["Пересчёт плотности", "✓", "✓", "✓"], ["Калькулятор замены пряжи", "✓", "✓", "✓"], ["Калькулятор бобинной пряжи", "✓", "✓", "✓"]], ["Планирование", ["Заметки", "5", "∞", "∞"], ["Идеи контента", "5", "∞", "∞"], ["Задачи", "5", "∞", "∞"], ["Стили для сторис", "1", "3", "3"]], ["Мастерская МК", ["Черновики мастер-классов", "1", "3", "∞"], ["Оформление обложки", "✓", "✓", "✓"], ["Предпросмотр мастер-класса", "✓", "✓", "✓"], ["Экспорт МК в PDF", "—", "1 МК за 30 дней", "∞"], ["Распознавание текста с фото", "—", "—", "✓"], ["ИИ-редактор*", "—", "—", "✓"], ["Все функции Мастерской", "—", "—", "✓"]], ["Хранение данных", ["Облачная синхронизация", "✓", "✓", "✓"], ["Резервное копирование", "✓", "✓", "✓"], ["Работа с нескольких устройств", "✓", "✓", "✓"], ["Обратная связь", "✓", "✓", "✓"]]];
+function planInfo17(v){
+ const now=Date.now(),live=x=>!x||Date.parse(x)>now;
+ const until=x=>x?' до '+visitDate04(x)+' МСК':'';
+ const paid=v.paid_until||v.subscription_until;
+ if(active142(v))return [label142(v),'После теста вернётся доступ, действующий на тот момент.'];
+ if(v.admin)return ['Доступ владельца','Вам открыты все возможности «Профи».'];
+ if(v.active&&live(v.expires))return ['Подарочный «Профи»'+until(v.expires),'Когда подарок закончится, деньги за него не спишутся.'];
+ if(['pro','профи'].includes(String(v.paid_plan).toLowerCase())&&live(paid))return ['«Профи»'+until(paid),''];
+ if(v.trial_active&&live(v.trial_until))return ['Пробный «Профи»'+until(v.trial_until),'Попробуйте все возможности. За пробные дни деньги не спишутся.'];
+ if(['master','мастер'].includes(String(v.paid_plan).toLowerCase())&&live(paid))return ['«Мастер»'+until(paid),''];
+ if(!v.id)return ['Откройте приложение в Telegram','Там вы увидите свой тариф и срок доступа.'];
+ return ['Бесплатно','Можно вести до трёх активных заказов. Срок не ограничен.'];
+}
 function showPlans(){
-  const cards=[
-    ['Бесплатно','0 ₽','Для тех, кто делает первые шаги','Рассчитывайте стоимость изделий, ведите до 3 активных заказов, учитывайте расходы и пользуйтесь инструментами для вязания. Для сторис доступен стиль «Уютный кашемир».'],
-    ['Мастер','490 ₽','Для тех, кто регулярно работает на заказ','Заказы и склад без ограничения количества, сметы, 10 карточек клиентов, календарь заказов, 5 работ в портфолио и один стиль карточек. Три стиля сторис, 3 черновика МК и экспорт одного МК в PDF за 30 дней.'],
-    ['Профи','990 ₽','Для тех, кто развивает собственное дело','Всё из «Мастера», аналитика, заработок за час, финансовые цели и умное планирование. Клиенты, портфолио, черновики и экспорт МК без ограничения количества. Оформление мастерской, карточки с логотипом и ИИ-редактор.']
-  ];
-  $('#app').innerHTML=heading('Тарифы','Оплата пока отключена. Ваш доступ — '+['Бесплатно','Мастер','Профи'][tier14()]+'')+`
-  <div data-no-currency-rewrite class="tariffBox">
-    <h2>Как выбрать тариф</h2>
-    <div class="tiers10">${cards.map(([name,price,who,what])=>`
-      <article class="card"><h3>${name}<span>${price}</span></h3>
-      <strong>${who}</strong><p>${what}</p></article>`).join('')}</div>
-    <p>Цены указаны за 30 дней. В «Мастере» 30 дней отсчитываются с первого успешного создания PDF. В этот период можно исправлять и повторно скачивать тот же проект. Удаление проекта не сбрасывает срок. Лимит обращений к ИИ уточним до запуска.</p>
-    <section class="card"><h3>Как попробовать «Профи»</h3>
-    <p>Пробный доступ — 3 дня. По ссылке блогера — 7 дней вместо 3. После окончания пробного или подарочного доступа деньги автоматически не списываются.</p>
-    <button class="btn light" onclick="go('settings');document.getElementById('myAccess').parentElement.scrollIntoView()">Мой доступ</button></section>
-    <details class="compare10"><summary>Сравнить все возможности</summary>
-    <p>✓ Входит · — Недоступно · ∞ Без ограничений</p>
-    <table><thead><tr><th>Функция</th><th>Бесплатно</th><th>Мастер</th><th>Профи</th></tr></thead>
-    ${planGroups.map(([title,...rows])=>`<tbody><tr><th scope="rowgroup" colspan="4">${title}</th></tr>
-      ${rows.map(([name,...cells])=>`<tr><th scope="row">${name}</th>${cells.map(x=>'<td>'+x+'</td>').join('')}</tr>`).join('')}</tbody>`).join('')}
-    </table><p>* Лимит обращений к ИИ уточним до запуска.</p></details>
-    <section class="card"><h3>Что будет с записями?</h3>
-    <p>Все записи сохранятся. Старые заказы останутся доступны. Их можно будет завершить. Если достигнут лимит, для новой записи нужно будет освободить место или сменить тариф.</p></section>
-    <button class="btn" onclick="go('home')">К обзору</button>
-  </div>`;
+ const [title,note]=planInfo17(access14);
+ const cards=[
+ ['Бесплатно','0 ₽','Для первых заказов',['До 3 активных заказов','Расчёт цены и учёт расходов','Счётчик рядов, таймер и PDF с линейкой']],
+ ['Мастер','490 ₽','Если вы регулярно вяжете на заказ',['Заказы и склад без ограничений','Календарь заказов, сметы и 10 карточек клиентов','5 работ в портфолио, 3 черновика МК и 1 мастер-класс в PDF за 30 дней']],
+ ['Профи','990 ₽','Если вы развиваете мастерскую',['Всё, что входит в «Мастер»','Заработок за час, финансовые цели и умное планирование','Без ограничений на клиентов, портфолио, черновики и экспорт МК в PDF']]
+ ];
+ const current=access14.id?tier14():-1;
+ $('#app').innerHTML=heading('Тарифы','')+`
+ <div data-no-currency-rewrite class="tariffBox bg17">
+ <section class="status17"><strong>Ваш доступ</strong><h2>${esc(title).replace(' до ','<span>до ')+(title.includes(' до ')?'</span>':'')}</h2>${note?'<p>'+esc(note)+'</p>':''}</section>
+ <details class="compare10"><summary>Сравнить все возможности</summary>
+ <p>✓ Входит · — Недоступно · ∞ Без ограничений</p>
+ <table><thead><tr><th>Функция</th><th>Бесплатно</th><th>Мастер</th><th>Профи</th></tr></thead>
+ ${planGroups.map(([title,...rows])=>`<tbody><tr><th scope="rowgroup" colspan="4">${title}</th></tr>
+ ${rows.map(([name,...cells])=>`<tr><th scope="row">${name}</th>${cells.map(x=>'<td>'+x+'</td>').join('')}</tr>`).join('')}</tbody>`).join('')}
+ </table><p>* Лимит обращений к ИИ уточним до запуска.</p></details>
+ <div class="grid17">${cards.map(([name,price,who,items],i)=>`
+ <article class="card ${current===i?'current17':''}">
+ <div class="line17"><h3>${name}</h3><div>${price}<small>${i?'за 30 дней':'без оплаты'}</small></div></div>
+ ${current===i?'<b class="badge17">Ваш тариф</b>':''}
+ <p><strong>${who}</strong></p><ul>${items.map(x=>'<li>'+x+'</li>').join('')}</ul></article>`).join('')}</div>
+ <p class="notice17">Оформление платных тарифов пока недоступно.</p>
+ <h2>Частые вопросы</h2>
+ <details class="faq17"><summary>Как попробовать «Профи»?</summary><p>При первом знакомстве с приложением вы получаете 3 дня «Профи». По специальной ссылке блогера — 7 дней вместо 3. Пробный доступ заканчивается без списаний.</p></details>
+ <details class="faq17"><summary>Как работает лимит PDF в «Мастере»?</summary><p>За 30 дней можно сохранить в PDF один мастер-класс. Этот срок начинается с первого успешного экспорта. В течение этих 30 дней можно исправлять и скачивать тот же проект сколько угодно раз. Удаление проекта не обнуляет лимит.</p></details>
+ <details class="faq17"><summary>Что будет с моими записями?</summary><p>Записи сохранятся. Вы сможете завершить старые заказы. Если лимит достигнут, для новой записи нужно будет освободить место или сменить тариф.</p></details>
+     <button class="btn light" onclick="go('settings');document.getElementById('myAccess').parentElement.scrollIntoView()">Мой доступ</button> <button class="btn" onclick="go('home')">К обзору</button></div>`;
 }
 async function accessCall(action='me',target=null,period=null,prior=null){
  if(!telegram?.initData)throw Error('reopen_telegram');
