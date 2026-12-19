@@ -306,6 +306,9 @@ main>header .avatar{flex-shrink:0}
 .bg17 .btn{margin-top:20px}
 @media(min-width:1050px){.bg17 .grid17{grid-template-columns:repeat(3,1fr)}}
 
+.bg17 .manage1427{border-top:1px solid #d8bfb7;margin-top:14px;padding-top:14px}
+.bg17 .manage1427 a{display:block;text-align:center;background:#784e43;color:#fff;border-radius:12px;padding:13px 8px;font-size:16px;font-weight:700;line-height:1.35;text-decoration:none}
+.bg17 .manage1427 p{font-size:15px;line-height:1.45;color:#543930;margin:10px 0 0}
 .bg17 .renew1425{border-top:1px solid #e8dfd9;padding-top:12px;margin-top:14px;font-size:15px}
 .bg17 .buy1424{display:block;text-align:center;padding:14px 6px;color:white;background:#704741;border-radius:12px;font-weight:bold;text-decoration:none;margin-top:16px}
 .bg17 .buy1424:focus-visible{outline:3px solid #337966;outline-offset:3px}
@@ -348,7 +351,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.6 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.8 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -3255,6 +3258,7 @@ function planInfo17(v){
  return ['Бесплатно','Можно вести до трёх активных заказов. Срок не ограничен.'];
 }
 const tributeLinks1424=Object.freeze({
+ manage:'https://t.me/tribute/app',
  master:'https://t.me/tribute/app?startapp=s1gvg',
  pro:'https://t.me/tribute/app?startapp=s1gvk'
 });
@@ -3293,7 +3297,12 @@ function showPlans(){
  $('#app').innerHTML=heading('Тарифы + доступы','')+`
  <div data-no-currency-rewrite class="tariffBox bg17">
  <section class="status17"><strong>Ваш доступ</strong><h2>${esc(title).replace(' до ','<span>до ')+(title.includes(' до ')?'</span>':'')}</h2>${note?'<p>'+esc(note)+'</p>':''}<button type="button" class="btn light" onclick="checkTribute1424(this)">Проверить доступ</button>
- <p id="check1424" role="status" aria-live="polite"></p></section>
+ <p id="check1424" role="status" aria-live="polite"></p>
+ <div class="manage1427">
+ <a href="${tributeLinks1424.manage}" target="_blank" rel="noopener noreferrer" onclick="openTribute1424(event,'manage')">Управление подпиской ↗</a>
+ <p>В Tribute откройте «Мои покупки» и выберите свой тариф. Там можно посмотреть дату следующего списания.</p>
+ <p>Чтобы отключить автопродление, нажмите «Отменить подписку» и подтвердите отмену. Доступ сохранится до конца оплаченного периода.</p>
+ </div></section>
  <details class="compare10"><summary>Сравнить все возможности</summary>
  <p>✓ Входит · — Недоступно · ∞ Без ограничений</p>
  <table><thead><tr><th>Функция</th><th>Бесплатно</th><th>Мастер</th><th>Профи</th></tr></thead>
@@ -3355,11 +3364,26 @@ function inviteErr(e){return ({inactive_blogger_link:'Эта ссылка уже
 function giftEntry(){
  return `<details style="margin-top:16px"><summary>У меня есть подарочная ссылка</summary><p>Вставьте ссылку из личного сообщения.</p><input aria-label="Подарочная ссылка" id="giftPaste" autocomplete="off"><button class="btn light" onclick="openGift(document.getElementById('giftPaste').value)">Продолжить</button></details>`
 }
-function openGift(value){
+let checkingGift1428=false;
+async function openGift(value,automatic=false){
  const referral=String(value||'').trim().match(/^(?:https:\/\/t\.me\/mimi_business_app_bot(?:\/bogattibo)?\?startapp=)?ref_([0-9a-f]{48})$/);
 
  const code=referral?.[1]||extractGift(value);if(!code){toast('Проверьте ссылку и вставьте её целиком.');return}
- if($('#presentDialog'))return;
+ if($('#presentDialog')||checkingGift1428)return;
+ if(!referral){
+  checkingGift1428=true;
+  try{
+   const check=await inviteRpc('preview',{code},'business_gift_preview');
+   if(check.available!==true){
+    if(!automatic)toast('Ссылка недействительна или подарок уже использован.');
+    return;
+   }
+   if($('#presentDialog'))return;
+  }catch{
+   toast('Не удалось проверить подарок. Откройте ссылку ещё раз позже.');
+   return;
+  }finally{checkingGift1428=false}
+ }
  const d=document.createElement('dialog');d.id='presentDialog';d.className='card';
  d.innerHTML='<h2>Вам подарили «Профи»</h2><p>Подарок привяжется к вашему аккаунту Telegram. Оплата не нужна.</p><div role="status"></div><button class="btn">Активировать подарок</button> <button class="btn light">Закрыть</button>';
  if(referral){
@@ -3371,12 +3395,16 @@ function openGift(value){
  if(d.showModal)d.showModal();else d.setAttribute('open','');
  yes.onclick=async()=>{yes.disabled=true;msg.textContent='Проверяем ссылку…';
  try{let v=await inviteRpc('claim',{code},referral?'business_blogger':'business_invite');void accessCall().catch(()=>{});yes.remove();msg.textContent=referral?(v.message||'Ваш «Профи» '+giftUntil(v.expires)):giftLabel(v);if($('#myAccess'))void myAccess()}
- catch(e){msg.textContent=inviteErr(e);yes.disabled=false}}
+ catch(e){
+  if(!referral&&['bad_link','longer_gift','owner_claim'].includes(e.message)){
+   d.remove();toast(inviteErr(e));return
+  }
+  msg.textContent=inviteErr(e);yes.disabled=false}}
 }
 function startInvites(){
  if(!telegram?.initData)return;
  const v=new URLSearchParams(telegram.initData).get('start_param')||new URLSearchParams(location.search).get('tgWebAppStartParam');
- if(v?.startsWith('gift_')||v?.startsWith('ref_'))openGift(v);
+ if(v?.startsWith('gift_')||v?.startsWith('ref_'))void openGift(v,true);
  // The signed access check registers the profile. No second request is required.
 }
 function visitDate04(t){
