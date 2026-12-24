@@ -337,6 +337,28 @@ main>header .avatar{flex-shrink:0}
 .bg17 .line17>div{text-align:right}
 .bg17 .faq17 summary{min-height:28px}
 .bg17 .badge17{margin:0 0 10px}
+</style><style>#stats12{margin:15px 0 22px;padding:16px;color:#312523;background:#fff;text-align:left;min-width:0}
+#stats12 summary{cursor:pointer;font-weight:700;font-size:16px;padding:8px 0}
+#stats12>summary{font-size:20px}
+#stats12 p{font-size:15px;line-height:1.45;margin:13px 0;color:#513c36}
+#stats12 h3{font-size:18px;margin:22px 0 12px}
+#stats12 button{background:#fff;border:1px solid #ad8b7d;color:#583a30;font:inherit;font-size:15px;font-weight:bold;border-radius:12px;min-height:42px;padding:9px 14px;cursor:pointer}
+#stats12 button[aria-pressed=true],#stats12 .refresh12{background:#694638;color:white}
+#stats12 .refresh12{margin:10px 0 14px;width:100%}
+.metrics12,.ranges12{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.metrics12>div{background:#f8efeb;border-radius:13px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere;font-size:15px}
+.metrics12 b{font-size:26px;margin-top:6px}
+.str12,.axis12{display:flex;justify-content:space-between;gap:6px;padding:9px 0;border-bottom:1px solid #ede1da}
+.graph12{display:flex;align-items:flex-end;min-height:120px;background:linear-gradient(#fff,#fcf7f4);font-size:12px}
+.graph12>div{flex:1;min-width:0;text-align:center}
+.graph12 i{display:block;margin:4px auto;width:76%;background:#996554;border-radius:5px 5px 0 0}
+.graph12>div:last-child i{background:#245848}
+.g30 span,.g30 b{display:none}
+.axis12,#stats12 .when12{font-size:13px;color:#68534b}
+#stats12 table{width:100%;font-size:14px;table-layout:fixed;border-collapse:collapse}
+#stats12 th,#stats12 td{padding:8px 3px;overflow-wrap:anywhere;text-align:center;border-bottom:1px solid #ecdcd3}
+@media(max-width:380px){#stats12{padding:10px}.metrics12>div{padding:9px;font-size:14px}.graph12{font-size:10px}}
+@media(max-width:380px){.g7 span{font-size:0}.g7 span:after{content:attr(data-day);font-size:12px}.g7 b{font-size:11px}}
 </style></head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><style>
 .bo-legal{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;padding:clamp(20px,5vw,36px);color:#322a28;background:#fffaf7;border:1px solid #e8d9d3;border-radius:20px}
 .bo-legal::backdrop{background:rgba(47,37,35,.48)}
@@ -364,7 +386,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.11 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.12 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -3568,13 +3590,52 @@ function accessCard(){
  setTimeout(myAccess,0);
  return `<section class="card" style="margin-bottom:18px"><h2>Мой доступ</h2>${telegramId?`<p>Мой Telegram ID · <b style="user-select:all;-webkit-user-select:all">${esc(String(telegramId))}</b></p>`:''}<div id="myAccess" aria-live="polite"></div><button style="margin-top:12px" class="btn light" onclick="go('plans')">Тарифы + доступы</button>${switchGuide29(true)}${giftEntry()}</section>${partners29()}`
 }
+function statsView12(s,period=7){
+ const days=s.days.slice(-period),paid=s.master+s.pro;
+ const num=x=>x.toLocaleString('ru-RU'),pct=(x,n)=>n?(100*x/n).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%':'—';
+ const date=d=>d.slice(8)+'.'+d.slice(5,7);
+ const sum=key=>days.reduce((n,d)=>n+d[key],0);
+ const peak=Math.max(1,...days.map(d=>d.n));
+ const row=(title,n)=>'<div class="str12"><span>'+title+'</span><b>'+num(n)+'</b></div>';
+ return '<div class="metrics12">'+[['Всего',s.total],['Новые сегодня',s.today],['Входили сегодня',s.active],['Платный тариф',paid]].map(([t,n])=>'<div><span>'+t+'</span><b>'+num(n)+'</b></div>').join('')+'</div>'+
+ '<p>Доля на платном тарифе <b>'+pct(paid,s.total)+'</b></p><h3>Новые пользователи</h3>'+
+ '<div class="ranges12">'+[7,30].map(n=>'<button type="button" data-period="'+n+'" aria-pressed="'+(period===n)+'">'+n+' дней</button>').join('')+'</div>'+
+ '<p>'+date(days[0].date)+' – '+date(days[days.length-1].date)+' · впервые зашли <b>'+num(sum('n'))+'</b></p>'+
+ '<div class="graph12 g'+period+'" aria-hidden="true">'+days.map(d=>'<div><b>'+num(d.n)+'</b><i style="height:'+Math.max(d.n?2:0,94*d.n/peak)+'px"></i><span data-day="'+d.date.slice(8)+'">'+date(d.date)+'</span></div>').join('')+'</div>'+
+ (period===30?'<div class="axis12"><span>'+date(days[0].date)+'</span><span>'+date(days[14].date)+'</span><span>'+date(days[29].date)+'</span></div>':'')+
+ '<p>Из них сейчас на платном тарифе <b>'+num(sum('paid'))+'</b> из '+num(sum('n'))+' ('+pct(sum('paid'),sum('n'))+')</p>'+
+ '<details><summary>По дням</summary><table><thead><tr><th>Первый вход</th><th>Новые</th><th>Из них платных сейчас</th></tr></thead><tbody>'+days.slice().reverse().map(d=>'<tr><td>'+date(d.date)+'</td><td>'+num(d.n)+'</td><td>'+num(d.paid)+'</td></tr>').join('')+'</tbody></table></details>'+
+ '<h3>Тарифы и доступы сейчас</h3>'+row('«Мастер»',s.master)+row('«Профи»',s.pro)+row('Пробный «Профи»',s.trial)+row('Бесплатный',s.free)+row('Подарочный доступ',s.gift)+row('Тестовый доступ',s.test)+
+ '<details><summary>Как считаются показатели</summary><p>Учитываем аккаунты с зафиксированным входом в приложение через Telegram. Владелец, заблокированные и удалённые аккаунты исключены. Повторные входы за день считаются один раз.</p><p>Один человек попадает в одну группу. Сначала учитываем действующий платный тариф, затем тест, подарок, пробные 72 часа и бесплатный доступ. Например, купившие «Мастер» во время пробного периода уже учтены в «Мастере».</p><p>Доля платных показывает текущие тарифы по данным приложения. После окончания подписки доля может уменьшиться. Суммы платежей и продления смотрите в Tribute.</p><p>График показывает первые входы по Москве из всех источников. Комментарии, просмотры сайта и переходы без входа сюда не попадают.</p></details>'+
+ '<p class="when12">Обновлено '+visitDate04(s.stamp)+' МСК</p>';
+}
+function mountStats12(root){
+ let period=7,data=null;
+ const out=root.querySelector('.out12'),btn=root.querySelector('.refresh12');
+ async function fetchStats(){
+  btn.disabled=true;out.textContent='Загружаем статистику…';
+  try{
+   const res=await businessClient().rpc('bo_stats14212',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData))});
+   if(res.error)throw res.error;
+   const x=res.data,valid=n=>Number.isSafeInteger(n)&&n>=0;
+   if(!x||!['total','today','active','master','pro','trial','gift','free','test'].every(k=>valid(x[k]))||!Array.isArray(x.days)||x.days.length!==30||!x.days.every(d=>/^\d{4}-\d\d-\d\d$/.test(d.date)&&valid(d.n)&&valid(d.paid)))throw Error('bad_data');
+   data=x;out.innerHTML=statsView12(x,period);
+  }catch(e){
+   data=null;out.textContent=['PGRST202','42883'].includes(e.code)?'Выполните Supabase-Stats.txt в SQL Editor и нажмите «Обновить».':'Не удалось получить статистику. Откройте приложение заново в Telegram и повторите попытку.';
+  }finally{btn.disabled=false}
+ }
+ btn.onclick=fetchStats;
+ out.onclick=e=>{const n=Number(e.target.dataset.period);if(data&&[7,30].includes(n)){period=n;out.innerHTML=statsView12(data,n);out.querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
+ root.ontoggle=()=>{if(root.open&&!data&&!btn.disabled)fetchStats()};
+}
+
 async function ownerPage(){
- $('#app').innerHTML=heading('Управление доступом','Подарки и тестовые тарифы')+`<button class="btn light" onclick="go('settings')">← Ещё</button><section class="card" style="margin-top:16px" id="giftPanel">Проверяем права…</section>`;
+ $('#app').innerHTML=heading('Управление доступом','Статистика, подарки и тестовые тарифы')+`<button class="btn light" onclick="go('settings')">← Ещё</button><section class="card" style="margin-top:16px" id="giftPanel">Проверяем права…</section>`;
  const root=$('#giftPanel');
  try{
  const me=await accessCall();if(!me.admin)throw Error('forbidden');if(!root.isConnected)return;
  if(me.profile_ok===undefined){root.textContent='Для новых карточек выполните admin-04.txt в Supabase и откройте панель заново.';return}
- root.innerHTML=`<div id="inviteTools"></div><h2>Выдать или изменить доступ</h2><p>Выберите участницу выше или введите её Telegram ID вручную. Перед выдачей сверьте ID.</p>
+ root.innerHTML=`<details class="card" id="stats12"><summary>Статистика приложения</summary><button type="button" class="refresh12">Обновить</button><div class="out12"></div></details><div id="inviteTools"></div><h2>Выдать или изменить доступ</h2><p>Выберите участницу выше или введите её Telegram ID вручную. Перед выдачей сверьте ID.</p>
  <label>Telegram ID участницы<input inputmode="numeric" maxlength="16" id="gid" autocomplete="off"></label><button class="btn" id="gfind">Проверить ID</button><div id="giftResult" aria-live="polite"></div><h3 style="margin-top:26px">Последние активные подарки</h3><div id="glist"></div>`;
  const field=$('#gid'),out=$('#giftResult'),list=$('#glist'),find=$('#gfind');let busy=false;
  async function refreshList(){
@@ -3582,6 +3643,7 @@ async function ownerPage(){
  for(const x of data.items){let b=document.createElement('button');b.className='btn light';b.style.cssText='width:100%;margin:6px 0;white-space:normal';b.textContent=x.uid+' · '+giftUntil(x.expires);b.onclick=()=>{if(!busy){field.value=x.uid;find.click();field.scrollIntoView({block:'center'})}};list.appendChild(b)}
  }catch(e){list.textContent=accessError(e)}
  }
+ mountStats12(root.querySelector("#stats12"));
  const refreshDirectory=mountInvites($('#inviteTools'),uid=>{if(!busy){field.value=uid;find.click();field.scrollIntoView({block:'center'})}},refreshList);
  field.oninput=()=>out.replaceChildren();
  async function request(action,id,period=null,prior=null){
