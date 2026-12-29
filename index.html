@@ -359,6 +359,20 @@ main>header .avatar{flex-shrink:0}
 #stats12 th,#stats12 td{padding:8px 3px;overflow-wrap:anywhere;text-align:center;border-bottom:1px solid #ecdcd3}
 @media(max-width:380px){#stats12{padding:10px}.metrics12>div{padding:9px;font-size:14px}.graph12{font-size:10px}}
 @media(max-width:380px){.g7 span{font-size:0}.g7 span:after{content:attr(data-day);font-size:12px}.g7 b{font-size:11px}}
+</style><style>
+#mail13{padding:15px;margin-bottom:18px;overflow-wrap:anywhere}
+#mail13 summary{font-size:19px;font-weight:bold;cursor:pointer}
+#mail13 button{color:#fff;background:#704c40;padding:12px 8px;border-radius:12px;width:100%;border:none;min-height:45px;margin:5px 0;font:inherit;font-weight:600;cursor:pointer;white-space:normal}
+#mail13 .mailbar{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:15px}
+#mail13 .mailbar button,#mail13 .choice13{background:#f5e8e2;color:#54352e;font-size:15px}
+#mail13 textarea,#mail13 select{width:100%;font-size:16px;line-height:1.45;margin:8px 0;padding:10px;box-sizing:border-box}
+#mail13 input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+#mail13 p,#mail13 label{font-size:15px;line-height:1.45;display:block;margin:10px 0}
+#mail13 .mnote{font-weight:600;color:#754234}
+#mail13 .bubble13,#mail13 .choice13,#mail13 section{border-radius:13px;padding:12px;margin:8px 0;white-space:pre-wrap;background:#f9f2ee;color:#392720}
+#mail13 .mine13{background:#e8f1e9}
+#mail13 .chat13{max-height:42vh;overflow:auto}
+#mail13[aria-busy=true] button:not([data-cmd=pause]){opacity:.55;pointer-events:none}
 </style></head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><style>
 .bo-legal{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;padding:clamp(20px,5vw,36px);color:#322a28;background:#fffaf7;border:1px solid #e8d9d3;border-radius:20px}
 .bo-legal::backdrop{background:rgba(47,37,35,.48)}
@@ -386,7 +400,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.12 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.13 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -3629,13 +3643,111 @@ function mountStats12(root){
  root.ontoggle=()=>{if(root.open&&!data&&!btn.disabled)fetchStats()};
 }
 
+function mail13(root){
+ const el=q=>root.querySelector(q),segments={optin:'Согласились в боте',optfree:'Согласились · бесплатный тариф',free:'Бесплатный тариф',trial:'Пробные 72 часа',master:'Мастер',pro:'Профи',away:'Не заходили 7 дней и дольше',all:'Все доступные пользователи'};
+ const sample='Привет! Это Светлана, BO GATTI 🤎\n\nСпасибо, что заглянули в «Мой маленький бизнес». Я очень хочу понять, как вам в приложении. Что получилось попробовать? А что пока мешает пользоваться им чаще?\n\nБуду благодарна за честный ответ. Всё прочитаю сама.';
+ const choices=['Пользуюсь, всё нравится','Пока сложно разобраться','Ещё не было времени','Хватает бесплатной версии','Для меня дороговато','Не хватает нужной функции','Что-то не работает','Мне это пока не нужно','Другое — напишу в чат'];
+ const button=(id,text)=>'<button type="button" data-cmd="'+id+'">'+esc(text)+'</button>';
+ const field=(q)=>el(q).value.trim();
+ root.innerHTML='<summary>Рассылки и обратная связь</summary><div class="mailbar">'+button('status','Связь с ботом')+button('draft','Создать')+button('list','Рассылки')+button('inbox','Входящие')+'</div><p class="mnote" role="status"></p><div class="mbody"></div>';
+ const box=el('.mbody'),msg=el('.mnote');
+ let busy=false,halt=false,active=null,uid='',init=false;
+ const key='bogatti13draft:'+telegramId;
+ function clear(){active=null;try{localStorage.removeItem(key)}catch{}}
+ function remember(v){active=v;try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
+ async function api(op,args={}){
+  const res=await businessClient().functions.invoke('bogatti-mail',{body:{op,...args,data:Object.fromEntries(new URLSearchParams(telegram.initData))}});
+  if(res.error||!res.data)throw Error('deploy');
+  if(res.data.error)throw Error(res.data.error);
+  return res.data
+ }
+ const errors={deploy:'Проверьте, что функция bogatti-mail опубликована и проверка JWT выключена только для неё. Затем откройте приложение заново.',database:'Проверьте установку Supabase-14.2.13.txt и наличие токена в Vault.',bot:'Не удалось проверить бота в Telegram.',conflict:'У бота уже есть другая интеграция. Она сохранена. Сначала проверьте, какая система принимает сообщения.',forbidden:'Доступ не подтверждён. Откройте приложение заново в Telegram.',delivery:'Telegram не принял ответ. Проверьте, доступен ли чат.',start:'Откройте @mimi_business_app_bot, нажмите «Старт» или отправьте /start. Затем повторите проверку.',setup:'Сначала откройте «Связь с ботом» и подключите бота.',not_ready:'Запуск недоступен. Проверьте историю рассылок.',unfinished:'Есть незавершённая рассылка. Продолжите её или отмените остаток в разделе «Рассылки».',busy:'Партия уже отправляется. Через 2 минуты обновите список и продолжите. Не создавайте копию.',invalid_input:'Проверьте текст и варианты ответа.'};
+ function editor(){
+  box.innerHTML='<h3>Новое сообщение</h3><label>Кому<select id="segment13">'+Object.entries(segments).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>Текст<textarea id="text13" maxlength="2400" rows="8"></textarea></label><label><input type="checkbox" id="poll13" checked> Добавить опрос</label><div id="opts13"><label>От 2 до 9 вариантов, каждый с новой строки<textarea id="answers13" rows="9"></textarea></label><label><input type="checkbox" id="bonus13" checked> Подарить 7 дней «Профи» за выбор варианта</label><p>Один подарок за опрос. Если уже действует пробный период или подарок, неделя прибавится к сроку. Платная подписка не отменяется. Свободный текст без выбора варианта попадёт во входящие без подарка.</p></div><p>Первые две группы учитывают явную подписку в чате бота. Для остальных групп согласие проверяйте отдельно. Отправляйте только тем, кто согласен получать сообщения. Telegram может не разрешить доставку. К сообщению добавится кнопка отказа.</p>'+button('preview','Предпросмотр');
+  el('#text13').value=sample;el('#answers13').value=choices.join('\n');
+  el('#poll13').onchange=e=>el('#opts13').hidden=!e.target.checked
+ }
+ function showPreview(){
+  const d=active;
+  box.innerHTML='<h3>'+esc(segments[d.segment])+'</h3><div class="bubble13">'+esc(d.body)+'</div>'+d.choices.map((v,i)=>'<div class="choice13">'+(i+1)+'. '+esc(v)+'</div>').join('')+
+   (d.choices.length?'<p>Выберите один ответ кнопкой или отправьте его номер. Подробности можно написать в этот чат.</p>':'<p>Можно ответить текстом в этом чате.</p>')+
+   (d.bonus?'<p>За выбор варианта — 7 дней «Профи» в подарок, один раз за этот опрос.</p>':'')+'<div class="choice13">Отключить рассылки</div>'+
+   button('edit','Изменить')+button('new','Начать заново')+(d.cid?'<p>В списке на момент проверки <b>'+Number(d.size)+'</b>. Доставка зависит от разрешений Telegram. Нажмите «Подтвердить проверку» в чате бота, затем вернитесь сюда.</p>'+button('verify','Проверить ответ бота'):button('test','Отправить только себе'))
+ }
+ async function history(){
+  const {items}=await api('list');
+  box.innerHTML='<h3>Последние рассылки</h3>'+button('list','Обновить результаты')+'<p>«Принято» означает, что Telegram принял сообщение. Прочтение не отслеживается. Неясные отправки повторно не отправляются.</p>'+(items.length?'':'Пока рассылок нет.')+
+  items.map(c=>'<section><b>'+visitDate04(c.started)+' · '+esc(segments[c.segment])+'</b><p>'+esc(c.body)+'</p><p>В списке '+c.size+' · Принято '+c.sent+' · Ошибок '+c.failed+' · Пропущено '+c.skipped+' · Статус неизвестен '+c.uncertain+' · В очереди '+c.pending+'</p>'+
+  (c.choices.length?'<b>Ответов '+(c.votes||[]).reduce((n,v)=>n+v.n,0)+(c.bonus?' · подарок 7 дней':'')+'</b>'+c.choices.map((v,i)=>'<p>'+esc(v)+' — <b>'+((c.votes||[]).find(x=>x.answer===i+1)?.n||0)+'</b></p>').join(''):'')+
+  (c.pending?button('continue:'+c.id,'Продолжить')+button('cancel:'+c.id,'Отменить остаток'):'')+'</section>').join('')
+ }
+ async function pump(cid){
+  halt=false;box.innerHTML='<p>Не закрывайте приложение. Если прервётесь, нажмите «Продолжить» в разделе «Рассылки».</p>'+button('pause','Приостановить');
+  let n=0;
+  while(root.isConnected&&root.open&&!halt){
+   const r=await api('batch',{cid});n+=r.n;msg.textContent='Обработано за этот запуск: '+n;
+   if(r.pause){msg.textContent='Telegram попросил паузу. Продолжите через '+r.pause+' сек.';break}
+   if(!r.more){msg.textContent='Обработка завершена. Проверьте результаты.';break}
+  }
+  if(halt||!root.open)msg.textContent='Рассылка приостановлена.';
+  await history()
+ }
+ async function thread(){
+  const r=await api('thread',{uid});
+  box.innerHTML=button('inbox','← Все диалоги')+'<p>Telegram ID '+esc(uid)+' · последние 100 сообщений</p><div class="chat13">'+r.items.map(m=>'<div class="bubble13 '+(m.outgoing?'mine13':'')+'"><small>'+(m.outgoing?'Вы':'Участник')+' · '+visitDate04(m.created)+'</small><br>'+esc(m.body)+'</div>').join('')+'</div><label>Ваш ответ<textarea id="reply13" rows="4" maxlength="3000"></textarea></label>'+button('reply','Отправить ответ');
+  const chat=el('.chat13');chat.scrollTop=chat.scrollHeight
+ }
+ async function act(cmd){
+  if(cmd==='pause'){halt=true;return}
+  if(busy)return;busy=true;msg.textContent='';root.setAttribute('aria-busy','true');
+  try{
+   const [op,id]=cmd.split(':');
+   if(op==='status'||op==='connect'){
+    let r;
+    if(op==='connect'){
+     if(!confirm('Подключить приём личных сообщений бота? Если бот обслуживает другая система, отмените подключение.'))return;
+     try{r=await api('connect')}catch(e){if(e.message!=='pending')throw e;if(!confirm('В Telegram есть необработанные сообщения. При подключении они могут получить ответ бота. Продолжить?'))return;r=await api('connect',{pendingOK:true})}
+    }else r=await api('status');
+    box.innerHTML=r.ready?'<b>Бот подключён</b><p>Ответы доступны в разделе «Входящие». Для обновления повторно нажмите «Входящие».</p>'+(r.issue?'<p>Telegram недавно сообщил об ошибке доставки ответов. Проверьте настройки функции.</p>':'')+button('draft','Подготовить сообщение'):'<p>Подключите приём ответов, только если этот бот не обслуживается другой системой. Платежи Tribute настраиваются отдельно.</p>'+button('connect','Подключить бота');
+   }else if(op==='draft'){
+    if(!active)try{active=JSON.parse(localStorage.getItem(key))}catch{}
+    if(active?.body)showPreview();else editor()
+   }else if(op==='new'){if(confirm('Очистить черновик и открыть шаблон?')){clear();editor()}}else if(op==='edit'){
+    const d=active;editor();el('#text13').value=d.body;el('#segment13').value=d.segment;el('#answers13').value=d.choices.join('\n')||choices.join('\n');el('#poll13').checked=!!d.choices.length;el('#opts13').hidden=!d.choices.length;el('#bonus13').checked=d.bonus;clear()
+   }else if(op==='preview'){
+    const poll=el('#poll13').checked,opts=poll?field('#answers13').split('\n').map(t=>t.trim()).filter(Boolean):[];
+    if(!field('#text13')||(poll&&(opts.length<2||opts.length>9||opts.some(x=>x.length>60)||new Set(opts).size!==opts.length))){msg.textContent='Введите текст и 2–9 разных вариантов до 60 символов.';return}
+    remember({segment:field('#segment13'),body:field('#text13'),choices:opts,bonus:poll&&el('#bonus13').checked});showPreview()
+   }else if(op==='test'){
+    const r=await api('test',active);remember({...active,...r});showPreview();msg.textContent='Проверка отправлена только вам. Нажмите «Подтвердить проверку» в боте.'
+   }else if(op==='verify'){
+    if(!(await api('verified',{cid:active.cid})).tested){msg.textContent='Подтверждения пока нет. Нажмите кнопку в последнем тесте. Если рассылка уже запущена, откройте «Рассылки».';return}
+    msg.textContent='Бот принял ответ. Тестовый голос не учитывается.';
+    el('[data-cmd=verify]').remove();if(active.size)box.insertAdjacentHTML('beforeend',button('launch','Отправить группе ('+active.size+')'));else msg.textContent='Нет подходящих получателей.'
+   }else if(op==='launch'){
+    if(!confirm('Отправить сообщение группе «'+segments[active.segment]+'»? В списке '+active.size+'. Отправленные сообщения нельзя отозвать из панели.'))return;
+    const cid=active.cid;await api('launch',{cid});clear();await pump(cid)
+   }else if(op==='continue'){if(confirm('Продолжить отправку оставшимся получателям?'))await pump(id)}
+   else if(op==='cancel'){if(confirm('Отменить все оставшиеся отправки?')){await api('stop',{cid:id});await history()}}
+   else if(op==='list')await history();
+   else if(op==='inbox'){
+    const {items}=await api('inbox');box.innerHTML='<h3>Входящие</h3>'+button('inbox','Обновить диалоги')+(items.length?items.map(m=>button('thread:'+m.uid,m.name+(m.unread?' · новых '+m.unread:''))).join(''):'<p>Пока ответов нет.</p>')
+   }else if(op==='thread'){uid=id;await thread()}
+   else if(op==='reply'&&field('#reply13')){await api('reply',{uid,body:field('#reply13')});el('#reply13').value='';await thread();msg.textContent='Ответ отправлен.'}
+  }catch(e){msg.textContent=errors[e.message]||'Связь прервалась. Проверьте историю и входящие перед повторной отправкой.'}
+  finally{busy=false;root.removeAttribute('aria-busy');if(root.open&&cmd!=='status'&&msg.getBoundingClientRect().top<0)root.scrollIntoView({block:'start'})}
+ }
+ root.onclick=e=>{const btn=e.target.closest('[data-cmd]');if(btn)act(btn.dataset.cmd)};
+ root.ontoggle=()=>{if(root.open&&!init){init=true;act('status')}if(!root.open)halt=true}
+}
+
 async function ownerPage(){
  $('#app').innerHTML=heading('Управление доступом','Статистика, подарки и тестовые тарифы')+`<button class="btn light" onclick="go('settings')">← Ещё</button><section class="card" style="margin-top:16px" id="giftPanel">Проверяем права…</section>`;
  const root=$('#giftPanel');
  try{
  const me=await accessCall();if(!me.admin)throw Error('forbidden');if(!root.isConnected)return;
  if(me.profile_ok===undefined){root.textContent='Для новых карточек выполните admin-04.txt в Supabase и откройте панель заново.';return}
- root.innerHTML=`<details class="card" id="stats12"><summary>Статистика приложения</summary><button type="button" class="refresh12">Обновить</button><div class="out12"></div></details><div id="inviteTools"></div><h2>Выдать или изменить доступ</h2><p>Выберите участницу выше или введите её Telegram ID вручную. Перед выдачей сверьте ID.</p>
+ root.innerHTML=`<details class="card" id="stats12"><summary>Статистика приложения</summary><button type="button" class="refresh12">Обновить</button><div class="out12"></div></details><details class="card" id="mail13" data-no-currency-rewrite></details><div id="inviteTools"></div><h2>Выдать или изменить доступ</h2><p>Выберите участницу выше или введите её Telegram ID вручную. Перед выдачей сверьте ID.</p>
  <label>Telegram ID участницы<input inputmode="numeric" maxlength="16" id="gid" autocomplete="off"></label><button class="btn" id="gfind">Проверить ID</button><div id="giftResult" aria-live="polite"></div><h3 style="margin-top:26px">Последние активные подарки</h3><div id="glist"></div>`;
  const field=$('#gid'),out=$('#giftResult'),list=$('#glist'),find=$('#gfind');let busy=false;
  async function refreshList(){
@@ -3643,7 +3755,7 @@ async function ownerPage(){
  for(const x of data.items){let b=document.createElement('button');b.className='btn light';b.style.cssText='width:100%;margin:6px 0;white-space:normal';b.textContent=x.uid+' · '+giftUntil(x.expires);b.onclick=()=>{if(!busy){field.value=x.uid;find.click();field.scrollIntoView({block:'center'})}};list.appendChild(b)}
  }catch(e){list.textContent=accessError(e)}
  }
- mountStats12(root.querySelector("#stats12"));
+ mountStats12(root.querySelector("#stats12"));mail13(root.querySelector("#mail13"));
  const refreshDirectory=mountInvites($('#inviteTools'),uid=>{if(!busy){field.value=uid;find.click();field.scrollIntoView({block:'center'})}},refreshList);
  field.oninput=()=>out.replaceChildren();
  async function request(action,id,period=null,prior=null){
