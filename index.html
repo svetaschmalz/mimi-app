@@ -373,6 +373,21 @@ main>header .avatar{flex-shrink:0}
 #mail13 .mine13{background:#e8f1e9}
 #mail13 .chat13{max-height:42vh;overflow:auto}
 #mail13[aria-busy=true] button:not([data-cmd=pause]){opacity:.55;pointer-events:none}
+</style><style>
+#contactDialog14{width:min(92%,460px);max-height:82vh;overflow:auto;overscroll-behavior:contain;border:1px solid #e7d7ce;border-radius:24px;background:#fffdfa;padding:18px;color:#30211f;margin:auto}
+#contactDialog14::backdrop{background:#29191180}
+.contact14[hidden]{display:none!important}
+.contact14{font-size:16px;line-height:1.48;overflow-wrap:anywhere;text-align:left;margin:16px 0}
+.contact14 section+section{border-top:1px solid #e8d8ce;margin-top:18px;padding-top:16px}
+.contact14 small,.contact14 [role=status]{color:#714538;font-weight:700}
+.contact14 h3{font-size:21px;line-height:1.26;margin:8px 0}
+.contact14 p{font-size:16px;color:#463935;margin:10px 0}
+.contact14 button.btn{white-space:normal;width:100%;padding:12px 14px;margin:4px 0;line-height:1.35;font-size:16px;min-height:46px}
+.contact14 button.light{background:#f7eee8;color:#59362f}
+.contact14 textarea{width:100%;font-size:16px;line-height:1.5;height:auto}
+.contact14 details{margin:12px 0}
+#contactDialog14 button[data-news^="v"]{text-align:left}
+#contactDialog14 button[data-news="dismiss"]{position:sticky;bottom:-18px;box-shadow:0 12px 0 10px #fffdfa;background:#fffdfa;border:1px solid #d5bcb0}
 </style></head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><style>
 .bo-legal{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;padding:clamp(20px,5vw,36px);color:#322a28;background:#fffaf7;border:1px solid #e8d9d3;border-radius:20px}
 .bo-legal::backdrop{background:rgba(47,37,35,.48)}
@@ -400,7 +415,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.13 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.14 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -3601,8 +3616,8 @@ function mountInvites(el,choose,refreshGifts){
 }
 
 function accessCard(){
- setTimeout(myAccess,0);
- return `<section class="card" style="margin-bottom:18px"><h2>Мой доступ</h2>${telegramId?`<p>Мой Telegram ID · <b style="user-select:all;-webkit-user-select:all">${esc(String(telegramId))}</b></p>`:''}<div id="myAccess" aria-live="polite"></div><button style="margin-top:12px" class="btn light" onclick="go('plans')">Тарифы + доступы</button>${switchGuide29(true)}${giftEntry()}</section>${partners29()}`
+ setTimeout(myAccess,0);setTimeout(()=>contactStart14(true),0);
+ return `<section class="card" style="margin-bottom:18px"><h2>Мой доступ</h2>${telegramId?`<p>Мой Telegram ID · <b style="user-select:all;-webkit-user-select:all">${esc(String(telegramId))}</b></p>`:''}<div id="myAccess" aria-live="polite"></div><button style="margin-top:12px" class="btn light" onclick="go('plans')">Тарифы + доступы</button>${switchGuide29(true)}${giftEntry()}</section><section class="card contact14" id="contactProfile14" data-no-currency-rewrite hidden></section>${partners29()}`
 }
 function statsView12(s,period=7){
  const days=s.days.slice(-period),paid=s.master+s.pro;
@@ -3623,11 +3638,77 @@ function statsView12(s,period=7){
  '<details><summary>Как считаются показатели</summary><p>Учитываем аккаунты с зафиксированным входом в приложение через Telegram. Владелец, заблокированные и удалённые аккаунты исключены. Повторные входы за день считаются один раз.</p><p>Один человек попадает в одну группу. Сначала учитываем действующий платный тариф, затем тест, подарок, пробные 72 часа и бесплатный доступ. Например, купившие «Мастер» во время пробного периода уже учтены в «Мастере».</p><p>Доля платных показывает текущие тарифы по данным приложения. После окончания подписки доля может уменьшиться. Суммы платежей и продления смотрите в Tribute.</p><p>График показывает первые входы по Москве из всех источников. Комментарии, просмотры сайта и переходы без входа сюда не попадают.</p></details>'+
  '<p class="when12">Обновлено '+visitDate04(s.stamp)+' МСК</p>';
 }
+async function callContact14(op='state',args={}){
+ const r=await businessClient().rpc('bo_contact14',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData)),op,args});
+ if(r.error||!r.data)throw Error('failed');return r.data
+}
+const contactBtn14=(cmd,label,light=false)=>'<button type="button" class="btn'+(light?' light':'')+'" data-news="'+cmd+'">'+esc(label)+'</button>';
+function contactView14(root,s,popup=false,note=''){
+ const b=contactBtn14,p=s.poll,show=p&&(!popup||p.show);
+ const opt=(!popup||(s.invite&&!show))?'<section><h3>Давайте будем на связи!</h3><p>'+(s.subscribed?'Вы подписаны на новости и опросы Bo Gatti в Telegram.':'Хотите получать от Светланы новости приложения, полезные советы и опросы в Telegram? Отписаться можно здесь в любой момент.')+'</p>'+
+ (s.subscribed?b('no','Отписаться',true):b('yes',s.invite?'Да, хочу!':'Подписаться')+(s.invite?b('later','Напомнить через неделю',true)+b('no','Нет, спасибо',true):''))+'</section>':'';
+ const poll=show?'<section><small>ОПРОС · BO GATTI</small><h3>'+esc(p.question)+'</h3><p>Выберите один ответ. Подписка на новости не нужна.</p>'+p.options.map((x,i)=>b('v'+(i+1),x,true)).join('')+(popup?b('postpone','Спросить через 3 дня',true)+b('skip','Пропустить',true):'')+'</section>':'';
+ root.innerHTML='<div role="status">'+esc(note)+'</div>'+poll+opt+(popup?b('dismiss','Закрыть',true):'');
+ root.onclick=async e=>{
+  const cmd=e.target.closest('[data-news]')?.dataset.news;if(!cmd||root.busy14)return;
+  if(cmd==='dismiss'){root.close();return}
+  root.busy14=true;
+  const status=root.querySelector('[role=status]');status.textContent='Сохраняем…';
+  try{
+   if(cmd==='yes'&&!telegram.initDataUnsafe?.user?.allows_write_to_pm){
+    let ok=false;
+    try{ok=await new Promise((resolve,reject)=>{const t=setTimeout(()=>resolve(false),30000);telegram.requestWriteAccess(v=>{clearTimeout(t);resolve(v)})})}catch{}
+    if(!ok){status.innerHTML='Подписка не оформлена. Разрешите сообщения или <a href="https://t.me/mimi_business_app_bot?start=news" target="_blank" rel="noopener">откройте бота</a> и нажмите «Старт» → «Получать новости и опросы».';root.scrollTop=0;return}
+   }
+   const vote=cmd[0]==='v',op=vote?'vote':cmd;
+   const next=await callContact14(op,{id:p?.id,answer:vote?Number(cmd.slice(1)):undefined});
+   contactView14(root,next,popup,vote?'Спасибо за ваш ответ!':({yes:'Вы подписались на новости и опросы.',no:'Рассылки отключены.',later:'Напомним через неделю.',postpone:'Спросим через 3 дня.',skip:'Опрос пропущен.'})[op]);
+   if(popup)root.scrollTop=0;
+  }catch{status.textContent='Не удалось подтвердить изменение. Откройте «Ещё» и проверьте статус.';root.scrollTop=0}
+  finally{root.busy14=false}
+ }
+}
+async function contactStart14(profile=false){
+ if(!telegram?.initData||access14?.admin)return;
+ const node=document.getElementById('contactProfile14');
+ try{
+  const s=await callContact14();if(s.admin)return;
+  if(profile){if(node?.isConnected){node.hidden=false;contactView14(node,s)}return}
+  if(!(s.invite||s.poll?.show)||!gateReady||gateBlocked||page!=='home'||document.hidden||document.querySelector('dialog[open],#contactDialog14'))return;
+  const d=document.createElement('dialog');d.id='contactDialog14';d.className='contact14';d.setAttribute('aria-label','Опрос и новости Bo Gatti');d.setAttribute('data-no-currency-rewrite','');document.body.append(d);
+  d.onclose=()=>{d.remove();if(page==='settings')void contactStart14(true)};
+  contactView14(d,s,true);d.showModal();d.scrollTop=0;
+ }catch{if(profile&&node){node.hidden=false;node.textContent='Новости и опросы временно недоступны. Откройте «Ещё» повторно.'}}
+}
+async function contactStats14(root){
+ if(!root)return;
+ const b=contactBtn14;
+ try{
+  const s=await callContact14('stats');if(!s.admin)return;
+  const live=s.polls.find(p=>p.live);
+  root.innerHTML='<h3>Обратная связь</h3><p>Согласились на рассылки · <b>'+s.total+'</b><br>Непрочитанных сообщений · <b>'+s.unread+'</b></p>'+
+   s.polls.map(p=>'<section><small>'+(p.live?'ОПРОС В ПРИЛОЖЕНИИ':'ЗАВЕРШЁН')+' · '+p.counts.reduce((a,v)=>a+v,0)+' отв.</small><h3>'+esc(p.question)+'</h3>'+p.options.map((o,i)=>'<p><b>'+p.counts[i]+'</b> · '+esc(o)+'</p>').join('')+(p.live?b('close','Завершить опрос',true):'')+'</section>').join('')+
+   (live?'':'<details><summary>Новый опрос в приложении</summary><p>Виден при входе и в разделе «Ещё», включая бесплатный тариф. Без подарков и сообщений в Telegram.</p><label>Вопрос<textarea rows="4" maxlength="500">Как вам «Мой маленький бизнес»? Что уже получилось попробовать?</textarea></label><label>От 2 до 9 ответов, каждый с новой строки<textarea rows="9">Пользуюсь, всё нравится\nНе поняла, с чего начать\nЕщё не было времени\nХватает бесплатной версии\nДля меня дороговато\nНе хватает нужной функции\nЧто-то не работает\nПока не вижу пользы</textarea></label>'+b('publish','Опубликовать в приложении')+'</details>')+'<p role="status"></p>';
+  root.onclick=async e=>{
+   const btn=e.target.closest('[data-news]');if(!btn)return;
+   const op=btn.dataset.news,fields=root.querySelectorAll('textarea'),msg=root.querySelector('[role=status]');
+   let args={id:live?.id};
+   if(op==='publish'){
+    args={question:fields[0].value.trim(),options:fields[1].value.split('\n').map(t=>t.trim()).filter(Boolean)};
+    const a=args.options;
+    if(!args.question||a.length<2||a.length>9||a.some(t=>t.length>90)||new Set(a.map(t=>t.toLowerCase())).size!==a.length){msg.textContent='Введите вопрос и 2–9 разных ответов до 90 знаков.';return}
+   }
+   if(!confirm(op==='publish'?'Показать опрос пользователям в приложении? Сообщения в Telegram не отправятся.':'Завершить опрос? Результаты сохранятся.'))return;
+   btn.disabled=true;try{await callContact14(op,args);await contactStats14(root)}catch{btn.disabled=false;msg.textContent='Проверьте соединение и обновите статистику.'}
+  }
+ }catch{root.textContent='Не удалось загрузить опросы. Проверьте установку Supabase-14.2.14.txt.'}
+}
+
 function mountStats12(root){
  let period=7,data=null;
  const out=root.querySelector('.out12'),btn=root.querySelector('.refresh12');
  async function fetchStats(){
-  btn.disabled=true;out.textContent='Загружаем статистику…';
+  void contactStats14(root.querySelector('.contact14'));btn.disabled=true;out.textContent='Загружаем статистику…';
   try{
    const res=await businessClient().rpc('bo_stats14212',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData))});
    if(res.error)throw res.error;
@@ -3644,7 +3725,7 @@ function mountStats12(root){
 }
 
 function mail13(root){
- const el=q=>root.querySelector(q),segments={optin:'Согласились в боте',optfree:'Согласились · бесплатный тариф',free:'Бесплатный тариф',trial:'Пробные 72 часа',master:'Мастер',pro:'Профи',away:'Не заходили 7 дней и дольше',all:'Все доступные пользователи'};
+ const el=q=>root.querySelector(q),segments={optin:'Согласились на рассылку',optfree:'Согласились · бесплатный тариф',free:'Бесплатный тариф',trial:'Пробные 72 часа',master:'Мастер',pro:'Профи',away:'Не заходили 7 дней и дольше',all:'Все доступные пользователи'};
  const sample='Привет! Это Светлана, BO GATTI 🤎\n\nСпасибо, что заглянули в «Мой маленький бизнес». Я очень хочу понять, как вам в приложении. Что получилось попробовать? А что пока мешает пользоваться им чаще?\n\nБуду благодарна за честный ответ. Всё прочитаю сама.';
  const choices=['Пользуюсь, всё нравится','Пока сложно разобраться','Ещё не было времени','Хватает бесплатной версии','Для меня дороговато','Не хватает нужной функции','Что-то не работает','Мне это пока не нужно','Другое — напишу в чат'];
  const button=(id,text)=>'<button type="button" data-cmd="'+id+'">'+esc(text)+'</button>';
@@ -3663,7 +3744,7 @@ function mail13(root){
  }
  const errors={deploy:'Проверьте, что функция bogatti-mail опубликована и проверка JWT выключена только для неё. Затем откройте приложение заново.',database:'Проверьте установку Supabase-14.2.13.txt и наличие токена в Vault.',bot:'Не удалось проверить бота в Telegram.',conflict:'У бота уже есть другая интеграция. Она сохранена. Сначала проверьте, какая система принимает сообщения.',forbidden:'Доступ не подтверждён. Откройте приложение заново в Telegram.',delivery:'Telegram не принял ответ. Проверьте, доступен ли чат.',start:'Откройте @mimi_business_app_bot, нажмите «Старт» или отправьте /start. Затем повторите проверку.',setup:'Сначала откройте «Связь с ботом» и подключите бота.',not_ready:'Запуск недоступен. Проверьте историю рассылок.',unfinished:'Есть незавершённая рассылка. Продолжите её или отмените остаток в разделе «Рассылки».',busy:'Партия уже отправляется. Через 2 минуты обновите список и продолжите. Не создавайте копию.',invalid_input:'Проверьте текст и варианты ответа.'};
  function editor(){
-  box.innerHTML='<h3>Новое сообщение</h3><label>Кому<select id="segment13">'+Object.entries(segments).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>Текст<textarea id="text13" maxlength="2400" rows="8"></textarea></label><label><input type="checkbox" id="poll13" checked> Добавить опрос</label><div id="opts13"><label>От 2 до 9 вариантов, каждый с новой строки<textarea id="answers13" rows="9"></textarea></label><label><input type="checkbox" id="bonus13" checked> Подарить 7 дней «Профи» за выбор варианта</label><p>Один подарок за опрос. Если уже действует пробный период или подарок, неделя прибавится к сроку. Платная подписка не отменяется. Свободный текст без выбора варианта попадёт во входящие без подарка.</p></div><p>Первые две группы учитывают явную подписку в чате бота. Для остальных групп согласие проверяйте отдельно. Отправляйте только тем, кто согласен получать сообщения. Telegram может не разрешить доставку. К сообщению добавится кнопка отказа.</p>'+button('preview','Предпросмотр');
+  box.innerHTML='<h3>Новое сообщение</h3><label>Кому<select id="segment13">'+Object.entries(segments).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>Текст<textarea id="text13" maxlength="2400" rows="8"></textarea></label><label><input type="checkbox" id="poll13" checked> Добавить опрос</label><div id="opts13"><label>От 2 до 9 вариантов, каждый с новой строки<textarea id="answers13" rows="9"></textarea></label><label><input type="checkbox" id="bonus13"> Подарить 7 дней «Профи» за выбор варианта</label><p>Один подарок за опрос. Если уже действует пробный период или подарок, неделя прибавится к сроку. Платная подписка не отменяется. Свободный текст без выбора варианта попадёт во входящие без подарка.</p></div><p>Первые две группы учитывают согласие в приложении или боте. Для остальных групп согласие проверяйте отдельно. Отправляйте только тем, кто согласен получать сообщения. Telegram может не разрешить доставку. К сообщению добавится кнопка отказа.</p>'+button('preview','Предпросмотр');
   el('#text13').value=sample;el('#answers13').value=choices.join('\n');
   el('#poll13').onchange=e=>el('#opts13').hidden=!e.target.checked
  }
@@ -3747,7 +3828,7 @@ async function ownerPage(){
  try{
  const me=await accessCall();if(!me.admin)throw Error('forbidden');if(!root.isConnected)return;
  if(me.profile_ok===undefined){root.textContent='Для новых карточек выполните admin-04.txt в Supabase и откройте панель заново.';return}
- root.innerHTML=`<details class="card" id="stats12"><summary>Статистика приложения</summary><button type="button" class="refresh12">Обновить</button><div class="out12"></div></details><details class="card" id="mail13" data-no-currency-rewrite></details><div id="inviteTools"></div><h2>Выдать или изменить доступ</h2><p>Выберите участницу выше или введите её Telegram ID вручную. Перед выдачей сверьте ID.</p>
+ root.innerHTML=`<details class="card" id="stats12"><summary>Статистика приложения</summary><button type="button" class="refresh12">Обновить</button><div class="contact14" data-no-currency-rewrite></div><div class="out12"></div></details><details class="card" id="mail13" data-no-currency-rewrite></details><div id="inviteTools"></div><h2>Выдать или изменить доступ</h2><p>Выберите участницу выше или введите её Telegram ID вручную. Перед выдачей сверьте ID.</p>
  <label>Telegram ID участницы<input inputmode="numeric" maxlength="16" id="gid" autocomplete="off"></label><button class="btn" id="gfind">Проверить ID</button><div id="giftResult" aria-live="polite"></div><h3 style="margin-top:26px">Последние активные подарки</h3><div id="glist"></div>`;
  const field=$('#gid'),out=$('#giftResult'),list=$('#glist'),find=$('#gfind');let busy=false;
  async function refreshList(){
@@ -4033,7 +4114,7 @@ async function memberStart(){
  if(seq!==gateSeq||gateReady)return;
  if(!await hasAcceptedDocuments()||seq!==gateSeq)return;
  gateReady=true;gateBlocked=false;document.body.classList.remove('locked03');
- scheduleCloud(0);render();
+ scheduleCloud(0);render();setTimeout(()=>contactStart14(),1500);
  void history142Store(true,list=>list.filter(x=>x.at>=Date.now()-7*86400000).slice(0,7)).catch(()=>{history142Error=true});
  startInvites()
  }catch(e){
