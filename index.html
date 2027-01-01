@@ -414,6 +414,11 @@ main>header .avatar{flex-shrink:0}
 @keyframes hide15{0%,86%{opacity:1}100%{opacity:0}}
 .banner15{display:flex;gap:14px;align-items:center;width:100%;padding:10px;text-align:left;background:#fff;border:1px solid #e2d7cf;border-radius:18px;margin:14px 0;font:inherit;color:#392824}
 .banner15 img{width:28%;height:78px;object-fit:cover;border-radius:12px}.banner15 small{display:block;color:#785146;margin-top:4px}
+#lib15 .lessons16 details{border-top:1px solid #eadcd5;margin:0;padding:4px 0}
+#lib15 .lessons16 summary{font-size:17px;line-height:1.35}
+#lib15 .calc16 label,#lib15 .part16 label{display:block}
+#cast16{display:block;padding:14px;border-radius:12px;color:#653e33;background:#f7ebe5;font-weight:bold;white-space:pre-line}
+#lib15 .part16{padding:8px 0;border-top:1px solid #eadcd5}
 </style>
 </head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><style>
 .bo-legal{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;padding:clamp(20px,5vw,36px);color:#322a28;background:#fffaf7;border:1px solid #e8d9d3;border-radius:20px}
@@ -442,7 +447,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.15 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.16 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -603,10 +608,10 @@ const titles={
   home:['⌂','Обзор'],orders:['▤','Заказы'],finance:['₽','Финансы'],
   studio:['✧','Мастерская'],settings:['☰','Ещё']
 };
-function activeTab(){
+function activeTab(){if(page==='library15')return ideas15.origin()==='owner'?'settings':ideas15.origin();
   if(['people12','calendar12'].includes(page))return 'orders';if(page in titles)return page;
   if(['calc','expenses','analytics'].includes(page))return 'finance';
-  if(['library15','yarn','masterHelp','portfolio'].includes(page))return 'studio';
+  if(['yarn','masterHelp','portfolio'].includes(page))return 'studio';
   return 'settings';
 }
 
@@ -1024,8 +1029,8 @@ const ideas15=(()=>{
  const photo=p=>piece(p)?'<img class="cover15" alt="" src="'+esc(piece(p))+'">':'<div class="knit15">BO GATTI</div>';
  const count=n=>'Участвуют · '+n;
  function dateMax(){return today()>'2027-12-31'?'2027-12-31':today()}
- let pending='';
- function open(id=''){pending=id;go('library15')}
+ let pending='',source='home',scroll=0;
+ function open(id=''){source=!id&&['studio','owner'].includes(page)?page:'home';scroll=id?0:window.scrollY;pending=id;go('library15')}
  async function rpc(op,args={}){
   const r=await businessClient().rpc('bo_ideas15',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData)),op,args});
   if(r.error||!r.data)throw r.error||Error('load');return r.data
@@ -1052,23 +1057,53 @@ const ideas15=(()=>{
   }
   c.restore();if(!story)text('BO GATTI   ·   2027',370,24)
  }
+ const lessons=[
+ ['Размеры готового шарфа','При ширине 25 см и плотности 18 петель в 10 см наберите 45 петель. Длину определит ваша плотность по вертикали. При 25 рядах в 10 см за 365 дней получится около 146 см без бахромы. Если хотите шарф длиннее, попробуйте образец с меньшим числом рядов в 10 см.'],
+ ['Подбор цветовой палитры','Разложите пряжу от холодных оттенков к тёплым. В «Город и палитра» можно сменить 12 цветов и подписать пряжу. Впишите нижнюю границу для каждого цвета, кроме первого. Например, между границами +5 и +10 при +9,5 °C берём первый из этих двух цветов, а при +10 °C уже следующий. Для тёплого климата сделайте больше интервалов выше нуля.'],
+ ['Как вязать шарф','Наберите рассчитанное количество петель нитью цвета первого дня. Набор петель не считаем рядом.\n\nВяжите поворотными рядами платочной вязкой. И в лицевых, и в изнаночных рядах провязывайте все петли лицевыми. Дойдите до конца ряда и поверните работу. На сегодня всё! Один рубчик — два ряда, то есть два дня.\n\nКаждый день вносите среднесуточную температуру за выбранную дату. После вязания отметьте «Ряд провязан» и сохраните день. Если сейчас нет времени вязать, сохраните температуру без галочки.'],
+ ['Как менять цвет нити','Если следующий ряд того же цвета, продолжайте рабочей нитью. Если цвет изменился, начните ряд новой нитью. Оставьте кончики около 15 см для заправки. Не затягивайте первую петлю.\n\nПосле каждого ряда вы меняете сторону работы. Если нужный клубок остался у противоположного края, не тяните нить поперёк шарфа. Присоедините её со стороны начала нового ряда. Кончики удобно заправлять постепенно.'],
+ ['Завершение работы и ВТО','После 365-го ряда свободно закройте петли, сохраняя эластичность края. Заправьте кончики иглой в петли близкого цвета. Проведите влажно-тепловую обработку по рекомендациям на этикетке пряжи. Аккуратно расправьте шарф и высушите горизонтально.'],
+ ['Частые вопросы','Можно присоединиться позже?\nДа. Найдите среднесуточные температуры с 1 января 2027 года в архиве погоды и заполните пропущенные даты. Вяжите по порядку.\n\nСколько купить пряжи?\nВзвесьте сухой образец. Для приблизительной оценки умножьте его вес на площадь шарфа и разделите на площадь образца. Добавьте запас на смены нитей и кончики. Расход по цветам зависит от погоды.\n\nМожно изменить палитру?\nДа. Изменения коснутся новых записей. Цвет уже сохранённого дня останется прежним.']
+ ];
+ function parts(p){
+  if(p.id===scarf&&p.guide==="1. Свяжите, постирайте и высушите образец платочной вязкой. Посчитайте ряды в 10 см. Например, при 25 рядах в 10 см длина шарфа из 365 рядов составит около 146 см без бахромы.\n2. Укажите город, выберите цвета пряжи и границы температур.\n3. Введите среднесуточную температуру за выбранную дату. Приложение подскажет цвет.\n4. Каждый день провязывайте один ряд платочной вязкой. И в лицевых, и в изнаночных рядах все петли вяжите лицевыми. Поверните работу. Следующий ряд относится уже к следующему дню. Один рубчик платочной вязки — это два ряда, то есть два дня.\n5. Отметьте «Ряд провязан» и сохраните день. Можно сначала записать температуру, а галочку поставить позже. Пропущенные дни заполняйте по архиву погоды.\n6. После 365-го ряда закройте петли, заправьте концы, постирайте и высушите шарф по инструкции к пряже.")return lessons;
+  return p.guide.trim().split(/^## /m).map((s,i)=>{const [title,...body]=s.split('\n');return i?[title.trim(),body.join('\n').trim()]:['Как вязать',s.trim()]}).filter(a=>a[1])
+ }
+ const fold=(t,s)=>'<details><summary>'+esc(t)+'</summary><p class="pre15">'+esc(s)+'</p></details>';
+ const measurements=['25','18','25'];
+ function calculator(){
+  return '<details class="calc16"><summary>Расчёт количества петель</summary><p>Свяжите образец платочной вязкой, постирайте и высушите. Посчитайте петли и ряды в 10 см по центру образца. Один рубчик считайте за два ряда.</p><p>Для примера возьмём ширину 25 см, 18 петель и 25 рядов в 10 см. Замените числа своими.</p>'+['Ширина шарфа, см','Петель в 10 см','Рядов в 10 см'].map((t,i)=>input('g'+i,t,measurements[i],'inputmode="decimal" maxlength="8"')).join('')+'<output aria-live="polite" id="cast16"></output><p>Число петель округляем до целого. Кромочные уже входят в расчёт. Длина указана без бахромы.</p></details>'
+ }
+ function guide(p){
+  const sections=parts(p);
+  return '<div class="lessons16">'+fold('О проекте',p.about)+fold('Материалы и инструменты',p.materials)+(p.id===scarf?calculator():'')+sections.map(a=>fold(...a)).join('')+'</div>'
+ }
+ function field16(t='',s=''){
+  return '<div class="part16"><label>Название раздела<input class="topic16" maxlength="100" value="'+esc(t)+'"></label><label>Текст раздела<textarea rows="6" class="lesson16">'+esc(s)+'</textarea></label>'+btn('drop16','Удалить раздел')+'</div>'
+ }
  function mount(){
   const start=pending;pending='';
   $('#app').innerHTML='<div id="lib15" data-no-currency-rewrite><div id="body15"></div><div class="notice15" role="status"></div></div>';
   const root=$('#lib15'),q=s=>root.querySelector(s),box=q('#body15'),msg=q('.notice15'),v=n=>q('#i15'+n).value.trim();
   new MutationObserver(()=>{if(msg.textContent){msg.style.animation='none';void msg.offsetWidth;msg.style.animation=''}}).observe(msg,{childList:true});
   let state,admin=false,busy=false,when=dateMax(),mine=false;
+ function compute(){
+  const out=q('#cast16');if(!out)return;
+  const [w,x,y]=measurements.map((_,i)=>{const value=measurements[i]=v('g'+i);return /^\d+([.,]\d+)?$/.test(value)?Number(value.replace(',','.')):0});
+  const n=Math.round(w*x/10);
+  out.textContent=w>0&&x>0&&y>0&&n>=1?'Петель для набора — '+n+'\nДлина за 365 рядов ≈ '+(3650/y).toLocaleString('ru-RU',{maximumFractionDigits:1})+' см':'Проверьте ширину и плотность. Введите три положительных числа.'
+ }
   function draw(html){box.innerHTML=html;msg.textContent='';if(root.isConnected)window.scrollTo(0,0)}
   async function act(fn){if(busy)return;busy=true;root.setAttribute('aria-busy','true');msg.textContent='Подождите…';
    try{await fn();if(msg.textContent==='Подождите…')msg.textContent=''}
-   catch(e){msg.textContent=e.message==='stale15'?'На другом устройстве есть изменения. Запись не перезаписана. Скопируйте свои правки и откройте проект заново.':e.message==='missing15'?'Проект недоступен. Вернитесь в библиотеку.':e.code==='PGRST202'?'Библиотека ещё не установлена в Supabase.':e.local||'Не удалось подтвердить действие. Проверьте интернет и откройте проект заново.';if(!box.innerHTML)box.innerHTML=btn('all','В библиотеку')+btn('studio','В мастерскую')}
+   catch(e){msg.textContent=e.message==='stale15'?'На другом устройстве есть изменения. Запись не перезаписана. Скопируйте свои правки и откройте проект заново.':e.message==='missing15'?'Проект недоступен. Вернитесь в библиотеку.':e.code==='PGRST202'?'Библиотека ещё не установлена в Supabase.':e.local||'Не удалось подтвердить действие. Проверьте интернет и откройте проект заново.';if(!box.innerHTML)box.innerHTML=btn('all','В библиотеку')+btn('studio','Назад')}
    finally{busy=false;root.removeAttribute('aria-busy')}
   }
   function bad(local){throw {local}}
   async function catalogue(){
    const r=await rpc('list');admin=r.admin;const items=r.items.filter(i=>!mine||i.joined);
-   draw(heading('Библиотека идей','Вяжем вместе · Bo Gatti')+'<div class="pair15">'+btn('all','Все проекты',!mine)+btn('mine','Мои проекты',mine)+'</div>'+(admin?btn('new','＋ Добавить проект'):'')+
-   items.map(i=>'<section class="card" data-id="'+i.id+'">'+photo(i)+'<small>'+(i.live?count(i.n):'В архиве')+(i.joined?' · Вы участвуете':'')+'</small><h2>'+esc(i.title)+'</h2><p>'+esc(i.about)+'</p>'+btn(i.id,i.joined?'Продолжить':'Открыть проект',true)+'</section>').join('')+(!items.length?'<p>Здесь появятся проекты, когда вы нажмёте «Участвовать».</p>':'')+btn('studio','Назад · Мастерская'));
+   draw(btn('studio','Назад')+heading('Библиотека идей','Вяжем вместе · Bo Gatti')+'<div class="pair15">'+btn('all','Все проекты',!mine)+btn('mine','Мои проекты',mine)+'</div>'+(admin?btn('new','＋ Добавить проект'):'')+
+   items.map(i=>'<section class="card" data-id="'+i.id+'">'+photo(i)+'<small>'+(i.live?count(i.n):'В архиве')+(i.joined?' · Вы участвуете':'')+'</small><h2>'+esc(i.title)+'</h2><p>'+esc(i.about)+'</p>'+btn(i.id,i.joined?'Продолжить':'Открыть проект',true)+'</section>').join('')+(!items.length?'<p>Здесь появятся проекты, когда вы нажмёте «Участвовать».</p>':''));
    void (async()=>{for(const i of items.filter(x=>x.hasPhoto)){
     const el=q('[data-id="'+i.id+'"]');if(!el?.isConnected)break;
     try{const a=await rpc('photo',{id:i.id});if(a.photo&&el.isConnected)el.firstElementChild.outerHTML=photo(a)}catch{}
@@ -1076,10 +1111,10 @@ const ideas15=(()=>{
   }
   function project(r){
    state=r;admin=r.admin;const p=r.item,d=r.doc,custom=p.id!==scarf;
-   const intro='<div class="card">'+photo(p)+'<small>'+count(r.n)+(p.live?'':' · Архив')+'</small><h2>'+esc(p.title)+'</h2><p>'+esc(p.about)+'</p><details><summary>Материалы и инструкция</summary><p class="pre15">'+esc(p.materials)+'</p><p class="pre15">'+esc(p.guide)+'</p></details></div>';
+   const intro='<div class="card">'+photo(p)+'<small>'+count(r.n)+(p.live?'':' · Архив')+'</small><h2>'+esc(p.title)+'</h2>'+(p.id===scarf?'<p>Один день — один ряд платочной вязкой.</p>':'')+guide(p)+'</div>';
    const work=!d?(p.live?btn('join','Участвовать бесплатно',true):''):custom?'<section class="card"><h2>Мой проект</h2>'+input('percent','Готовность, %',d.percent||0,'type="number" min="0" max="100"')+area('notes','Мои заметки',d.notes)+btn('notes','Сохранить прогресс',true)+'</section>':diary(d);
-   draw(btn('back','Назад · Библиотека идей')+intro+work+(p.live?btn('share','Пригласить в проект'):'')+(admin?'<section class="card"><h3>Управление проектом</h3>'+btn('edit','Изменить описание и фото')+btn('toggle',p.live?'Убрать в архив':'Вернуть в библиотеку')+'</section>':''));
-   if(d&&!custom){weave(q('canvas'),d);selectDay(when)}
+   draw(btn('back','Назад')+intro+work+(p.live?btn('share','Пригласить в проект'):'')+(admin?'<section class="card"><h3>Управление проектом</h3>'+btn('edit','Изменить описание и фото')+btn('toggle',p.live?'Убрать в архив':'Вернуть в библиотеку')+'</section>':''));
+   compute();if(d&&!custom){weave(q('canvas'),d);selectDay(when)}
   }
   function diary(d){
    const entries=Object.values(d.rows||{}),n=entries.filter(x=>x.done).length;
@@ -1100,11 +1135,11 @@ const ideas15=(()=>{
    q('#tone15').innerHTML=Number.isFinite(t)?'<i style="background:'+esc(same?a.color:color)+'"></i>'+esc(same?a.label:d.labels?.[i]||'Цвет '+(i+1)):'Введите температуру, чтобы увидеть цвет'
   }
   function palette(){
-   const d=state.doc; draw(btn('cancel','Назад · К шарфу')+'<section class="card"><h2>Город и палитра</h2>'+input('city','Мой город',d.city,'maxlength="60"')+'<p>Нажмите на цвет и впишите название пряжи. Для каждого оттенка укажите нижнюю границу в °C включительно. Первый цвет — для всех температур ниже второй границы.</p><p>Например, если соседние границы 5 и 10, этот цвет подходит от +5 до +9,99 °C.</p><div class="band15"><b>Цвет</b><b>От °C</b><b>Пряжа</b></div>'+
+   const d=state.doc; draw(btn('cancel','Назад')+'<section class="card"><h2>Город и палитра</h2>'+input('city','Мой город',d.city,'maxlength="60"')+'<p>Нажмите на цвет и впишите название пряжи. Для каждого оттенка укажите нижнюю границу в °C включительно. Первый цвет — для всех температур ниже второй границы.</p><p>Например, если соседние границы 5 и 10, этот цвет подходит от +5 до +9,99 °C.</p><div class="band15"><b>Цвет</b><b>От °C</b><b>Пряжа</b></div>'+
    tones.map((c,i)=>'<div class="band15"><input aria-label="Оттенок '+(i+1)+'" type="color" value="'+esc(d.colors?.[i]||c)+'">'+(i?'<input type="number" aria-label="От °C" value="'+(d.bounds||limits)[i-1]+'">':'<span>−∞</span>')+'<input type="text" aria-label="Пряжа" maxlength="32" placeholder="Цвет '+(i+1)+'" value="'+esc(d.labels?.[i])+'"></div>').join('')+'<p>Уже сохранённые дни останутся в прежних цветах.</p>'+btn('prefs','Сохранить настройки',true)+'</section>')
   }
   function editor(p={}){
-   draw(btn(p.id?'cancel':'all','Назад')+'<section class="card"><h2>'+(p.id?'Изменить проект':'Добавить проект')+'</h2>'+input('title','Название',p.title,'maxlength="85"')+area('about','Короткое описание',p.about,300)+area('materials','Что понадобится',p.materials,1200)+area('guide','Как вязать',p.guide,8000)+'<label>Обложка · по желанию<input type="file" accept="image/*" id="file15"></label>'+(p.photo?'<label class="done15"><input type="checkbox" id="clear15"> Убрать фото</label>':'')+'<p>Загружайте свои фотографии. Участницы увидят описание и смогут вести заметки и отмечать процент готовности.</p>'+btn(p.id?'update':'publish',p.id?'Сохранить изменения':'Опубликовать проект',true)+'</section>')
+   draw(btn(p.id?'cancel':'all','Назад')+'<section class="card"><h2>'+(p.id?'Изменить проект':'Добавить проект')+'</h2>'+input('title','Название',p.title,'maxlength="85"')+area('about','Короткое описание',p.about,300)+area('materials','Что понадобится',p.materials,1200)+'<h3>Разделы описания</h3><div id="parts16">'+(p.id?parts(p).map(a=>field16(...a)).join(''):field16('Как вязать'))+'</div>'+btn('add16','＋ Добавить раздел')+'<label>Обложка · по желанию<input type="file" accept="image/*" id="file15"></label>'+(p.photo?'<label class="done15"><input type="checkbox" id="clear15"> Убрать фото</label>':'')+'<p>Загружайте свои фотографии. Участницы увидят описание и смогут вести заметки и отмечать процент готовности.</p>'+btn(p.id?'update':'publish',p.id?'Сохранить изменения':'Опубликовать проект',true)+'</section>')
   }
   async function resize(file){
    const im=new Image(),src=URL.createObjectURL(file);try{im.src=src;await im.decode();const c=document.createElement('canvas'),k=Math.min(1,900/im.width,900/im.height);c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);for(const quality of [.82,.63,.42]){const url=c.toDataURL('image/jpeg',quality);if(url.length<=240000)return url}}catch{}finally{URL.revokeObjectURL(src)}
@@ -1112,17 +1147,17 @@ const ideas15=(()=>{
   }
   function story(){
    const c=document.createElement('canvas');weave(c,state.doc,true);
-   draw(btn('cancel','Назад · К шарфу')+'<p>Сохраните картинку и добавьте её в сторис. Ссылку на проект можно отправить отдельно.</p><img class="story15" alt="Мой шарф 2027">'+btn('download','Сохранить картинку',true)+btn('share','Пригласить в проект'));
+   draw(btn('cancel','Назад')+'<p>Сохраните картинку и добавьте её в сторис. Ссылку на проект можно отправить отдельно.</p><img class="story15" alt="Мой шарф 2027">'+btn('download','Сохранить картинку',true)+btn('share','Пригласить в проект'));
    q('.story15').src=c.toDataURL('image/png')
   }
   async function save(doc){project(await rpc('save',{id:state.item.id,rev:state.rev,doc}));msg.textContent='Сохранено'}
   box.onchange=e=>{if(e.target.id==='i15date')selectDay(e.target.value)};
-  box.oninput=e=>{if(e.target.id==='i15temp')tone()};
+  box.oninput=e=>{if(e.target.id==='i15temp')tone();if(e.target.closest('.calc16'))compute()};
   box.onclick=e=>{
    const op=e.target.closest('[data-idea]')?.dataset.idea;if(!op)return;
    act(async()=>{
     const p=state?.item,d=state?.doc,id=p?.id;
-    if(op==='studio')return go('studio');
+    if(op==='studio'){go(source);window.scrollTo(0,scroll);return}
     if(['mine','all','back'].includes(op)){if(op!=='back')mine=op==='mine';return catalogue()}
     if(op==='new'||op==='edit')return editor(op==='edit'?p:{});
     if(op==='cancel')return project(state);
@@ -1140,8 +1175,17 @@ const ideas15=(()=>{
     }
     if(op==='join'){when=dateMax();project(await rpc('join',{id}));if(id===scarf&&!state.doc.city)palette();return}
     if(op==='toggle'){if(confirm(p.live?'Скрыть от новых участниц? Текущим участницам проект останется доступен.':'Вернуть проект в библиотеку?'))project(await rpc('visibility',{id,rev:p.rev}));return}
+    if(op==='add16'){q('#parts16').insertAdjacentHTML('beforeend',field16());q('#parts16').lastElementChild.querySelector('input').focus();return}
+    if(op==='drop16'){if(confirm('Удалить раздел из формы? Изменения вступят в силу после сохранения.'))e.target.closest('.part16').remove();return}
     if(op==='publish'||op==='update'){
-     const data={};for(const n of ['title','about','materials','guide']){data[n]=v(n);if(!data[n])bad('Заполните все текстовые поля.')}
+     const data={};for(const n of ['title','about','materials']){data[n]=v(n);if(!data[n])bad('Заполните все текстовые поля.')}
+     data.guide=Array.from(box.querySelectorAll('.part16'),el=>{
+      const t=el.querySelector('input').value.trim(),b=el.querySelector('textarea').value.trim();
+      if(!t||!b)bad('Заполните название и текст каждого раздела.');
+      if(/^## /m.test(b))bad('Уберите двойную решётку в начале строки.');
+      return '## '+t+'\n'+b
+     }).join('\n');
+     if(!data.guide||data.guide.length>8000)bad('Нужен хотя бы один раздел. Общая длина разделов до 8000 знаков.');
      if(op==='update')Object.assign(data,{id,rev:p.rev,photo:q('#clear15')?.checked?'':p.photo});
      const file=q('#file15').files[0];if(file)data.photo=await resize(file);
      if(confirm(op==='publish'?'Опубликовать в библиотеке для всех участниц?':'Сохранить изменения?'))project(await rpc('publish',data));return
@@ -1171,9 +1215,9 @@ const ideas15=(()=>{
     when=dateMax();project(await rpc('get',{id:op}))
    })
   };
-  draw('<p>Открываем библиотеку…</p>'+btn('all','Все проекты'));act(async()=>start?project(await rpc('get',{id:start})):catalogue())
+  draw(btn('studio','Назад')+'<p>Открываем библиотеку…</p>'+btn('all','Все проекты'));act(async()=>start?project(await rpc('get',{id:start})):catalogue())
  }
- return {open,mount,range,weave,days}
+ return {origin:()=>source,open,mount,range,weave,days}
 })();
 
 function studioMenu(){
