@@ -419,6 +419,10 @@ main>header .avatar{flex-shrink:0}
 #lib15 .calc16 label,#lib15 .part16 label{display:block}
 #cast16{display:block;padding:14px;border-radius:12px;color:#653e33;background:#f7ebe5;font-weight:bold;white-space:pre-line}
 #lib15 .part16{padding:8px 0;border-top:1px solid #eadcd5}
+#lib15 .area17 label{display:block;margin:10px 0}
+#lib15 .area17 input{display:block;margin-top:4px}
+#scarf17,#yarn17{display:block;white-space:pre-line;font-size:16px;background:#faeee7;padding:14px;border-radius:14px;color:#633d34;font-weight:bold;line-height:1.55}
+#lib15 .calc16{scroll-margin-top:24px}
 </style>
 </head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><style>
 .bo-legal{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;padding:clamp(20px,5vw,36px);color:#322a28;background:#fffaf7;border:1px solid #e8d9d3;border-radius:20px}
@@ -447,7 +451,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.16 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.17 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -1058,25 +1062,50 @@ const ideas15=(()=>{
   c.restore();if(!story)text('BO GATTI   ·   2027',370,24)
  }
  const lessons=[
+ ['Подбор цветовой палитры','Под описанием шарфа нажмите «Участвовать бесплатно». Откроются настройки «Город и палитра». В поле «Мой город» впишите свой город.\n\nУже участвуете? В карточке проекта прокрутите вниз до блока «Мой шарф» и нажмите «Город и палитра».\n\nРазложите пряжу от холодных оттенков к тёплым. Нажмите на цвет, чтобы выбрать свой оттенок, и подпишите пряжу. Впишите нижнюю границу для каждого цвета, кроме первого. Например, между границами +5 и +10 при +9,5 °C берём первый из этих двух цветов, а при +10 °C уже следующий. Для тёплого климата сделайте больше интервалов выше нуля. Внизу нажмите «Сохранить настройки».'],
+ ['Как вязать шарф','Один день — один ряд. Каждый ряд вяжем пряжей того оттенка, который соответствует сегодняшней среднесуточной температуре в вашем городе.\n\nВ дневнике выберите дату и введите температуру вручную. Приложение подскажет цвет по вашей палитре. В первый день этой же нитью наберите рассчитанное количество петель. Набор петель за ряд не считаем.\n\nВяжем платочной вязкой. И в лицевых, и в изнаночных рядах все петли провязываем лицевыми. Дошли до конца ряда, повернули работу — на сегодня всё!\n\nПоставьте галочку «Ряд провязан» и нажмите «Сохранить день». Если пока не успели повязать, сохраните температуру без галочки.'],
+ ['Как менять цвет нити','Если следующий ряд того же цвета, продолжайте рабочей нитью. Если цвет изменился, начните ряд новой нитью. Оставьте кончики около 15 см для заправки. Не затягивайте первую петлю.\n\nПосле каждого ряда вы меняете сторону работы. Если нужный клубок остался у противоположного края, не тяните нить поперёк шарфа. Присоедините её со стороны начала нового ряда. Кончики удобно заправлять постепенно.'],
+ ['Завершение работы и ВТО','После 365-го ряда свободно закройте петли, сохраняя эластичность края. Заправьте кончики иглой в петли близкого цвета. Проведите влажно-тепловую обработку по рекомендациям на этикетке пряжи. Аккуратно расправьте шарф и высушите горизонтально.'],
+ ['Частые вопросы','Можно присоединиться позже?\nДа. Найдите среднесуточные температуры с 1 января 2027 года в архиве погоды и заполните пропущенные даты. Вяжите по порядку.\n\nСколько купить пряжи?\nИзмерьте и взвесьте весь сухой образец после стирки. Введите его размеры и вес. Расход по каждому цвету будет зависеть от погоды.\n\nМожно изменить палитру?\nДа. Изменения коснутся новых записей. Цвет уже сохранённого дня останется прежним.']
+ ];
+ function parts(p){
+  if(p.id===scarf&&p.guide==="1. Свяжите, постирайте и высушите образец платочной вязкой. Посчитайте ряды в 10 см. Например, при 25 рядах в 10 см длина шарфа из 365 рядов составит около 146 см без бахромы.\n2. Укажите город, выберите цвета пряжи и границы температур.\n3. Введите среднесуточную температуру за выбранную дату. Приложение подскажет цвет.\n4. Каждый день провязывайте один ряд платочной вязкой. И в лицевых, и в изнаночных рядах все петли вяжите лицевыми. Поверните работу. Следующий ряд относится уже к следующему дню. Один рубчик платочной вязки — это два ряда, то есть два дня.\n5. Отметьте «Ряд провязан» и сохраните день. Можно сначала записать температуру, а галочку поставить позже. Пропущенные дни заполняйте по архиву погоды.\n6. После 365-го ряда закройте петли, заправьте концы, постирайте и высушите шарф по инструкции к пряже.")return lessons;
+  const saved=p.guide.trim().split(/^## /m).map((s,i)=>{const [title,...body]=s.split('\n');return i?[title.trim(),body.join('\n').trim()]:['Как вязать',s.trim()]}).filter(a=>a[1])
+  if(p.id!==scarf)return saved;
+  const previous=[
  ['Размеры готового шарфа','При ширине 25 см и плотности 18 петель в 10 см наберите 45 петель. Длину определит ваша плотность по вертикали. При 25 рядах в 10 см за 365 дней получится около 146 см без бахромы. Если хотите шарф длиннее, попробуйте образец с меньшим числом рядов в 10 см.'],
  ['Подбор цветовой палитры','Разложите пряжу от холодных оттенков к тёплым. В «Город и палитра» можно сменить 12 цветов и подписать пряжу. Впишите нижнюю границу для каждого цвета, кроме первого. Например, между границами +5 и +10 при +9,5 °C берём первый из этих двух цветов, а при +10 °C уже следующий. Для тёплого климата сделайте больше интервалов выше нуля.'],
  ['Как вязать шарф','Наберите рассчитанное количество петель нитью цвета первого дня. Набор петель не считаем рядом.\n\nВяжите поворотными рядами платочной вязкой. И в лицевых, и в изнаночных рядах провязывайте все петли лицевыми. Дойдите до конца ряда и поверните работу. На сегодня всё! Один рубчик — два ряда, то есть два дня.\n\nКаждый день вносите среднесуточную температуру за выбранную дату. После вязания отметьте «Ряд провязан» и сохраните день. Если сейчас нет времени вязать, сохраните температуру без галочки.'],
  ['Как менять цвет нити','Если следующий ряд того же цвета, продолжайте рабочей нитью. Если цвет изменился, начните ряд новой нитью. Оставьте кончики около 15 см для заправки. Не затягивайте первую петлю.\n\nПосле каждого ряда вы меняете сторону работы. Если нужный клубок остался у противоположного края, не тяните нить поперёк шарфа. Присоедините её со стороны начала нового ряда. Кончики удобно заправлять постепенно.'],
  ['Завершение работы и ВТО','После 365-го ряда свободно закройте петли, сохраняя эластичность края. Заправьте кончики иглой в петли близкого цвета. Проведите влажно-тепловую обработку по рекомендациям на этикетке пряжи. Аккуратно расправьте шарф и высушите горизонтально.'],
  ['Частые вопросы','Можно присоединиться позже?\nДа. Найдите среднесуточные температуры с 1 января 2027 года в архиве погоды и заполните пропущенные даты. Вяжите по порядку.\n\nСколько купить пряжи?\nВзвесьте сухой образец. Для приблизительной оценки умножьте его вес на площадь шарфа и разделите на площадь образца. Добавьте запас на смены нитей и кончики. Расход по цветам зависит от погоды.\n\nМожно изменить палитру?\nДа. Изменения коснутся новых записей. Цвет уже сохранённого дня останется прежним.']
- ];
- function parts(p){
-  if(p.id===scarf&&p.guide==="1. Свяжите, постирайте и высушите образец платочной вязкой. Посчитайте ряды в 10 см. Например, при 25 рядах в 10 см длина шарфа из 365 рядов составит около 146 см без бахромы.\n2. Укажите город, выберите цвета пряжи и границы температур.\n3. Введите среднесуточную температуру за выбранную дату. Приложение подскажет цвет.\n4. Каждый день провязывайте один ряд платочной вязкой. И в лицевых, и в изнаночных рядах все петли вяжите лицевыми. Поверните работу. Следующий ряд относится уже к следующему дню. Один рубчик платочной вязки — это два ряда, то есть два дня.\n5. Отметьте «Ряд провязан» и сохраните день. Можно сначала записать температуру, а галочку поставить позже. Пропущенные дни заполняйте по архиву погоды.\n6. После 365-го ряда закройте петли, заправьте концы, постирайте и высушите шарф по инструкции к пряже.")return lessons;
-  return p.guide.trim().split(/^## /m).map((s,i)=>{const [title,...body]=s.split('\n');return i?[title.trim(),body.join('\n').trim()]:['Как вязать',s.trim()]}).filter(a=>a[1])
+  ];
+  return saved.filter(([t])=>t!=='Размеры готового шарфа').map(([t,b])=>{
+   const i=previous.findIndex(([title,body])=>title===t&&body===b);
+   return i>0?lessons[i-1]:[t,b]
+  })
  }
  const fold=(t,s)=>'<details><summary>'+esc(t)+'</summary><p class="pre15">'+esc(s)+'</p></details>';
  const measurements=['25','18','25'];
  function calculator(){
-  return '<details class="calc16"><summary>Расчёт количества петель</summary><p>Свяжите образец платочной вязкой, постирайте и высушите. Посчитайте петли и ряды в 10 см по центру образца. Один рубчик считайте за два ряда.</p><p>Для примера возьмём ширину 25 см, 18 петель и 25 рядов в 10 см. Замените числа своими.</p>'+['Ширина шарфа, см','Петель в 10 см','Рядов в 10 см'].map((t,i)=>input('g'+i,t,measurements[i],'inputmode="decimal" maxlength="8"')).join('')+'<output aria-live="polite" id="cast16"></output><p>Число петель округляем до целого. Кромочные уже входят в расчёт. Длина указана без бахромы.</p></details>'
+  return '<details class="calc16"><summary>Расчёт количества петель</summary><p>Свяжите образец платочной вязкой, постирайте и высушите. Посчитайте петли и ряды в 10 см по центру образца.</p><p>Для примера возьмём ширину 25 см, 18 петель и 25 рядов в 10 см. Замените числа своими.</p>'+['Ширина шарфа, см','Петель в 10 см','Рядов в 10 см'].map((t,i)=>input('g'+i,t,measurements[i],'inputmode="decimal" maxlength="8"')).join('')+'<output aria-live="polite" id="cast16"></output><p>Число петель округляем до целого. Кромочные уже входят в расчёт. Длина указана без бахромы.</p></details>'
+ }
+ const sample=['','','','10'];
+ function area17(){
+  return '<div class="area17"><div id="scarf17"></div>'+btn('adjust17','Изменить мерки шарфа')+
+  ['Ширина образца, см','Высота образца, см','Вес образца, г','Запас на кончики и смену нитей, %'].map((t,i)=>input('s'+i,t,sample[i],'inputmode="decimal" maxlength="8"')).join('')+
+  '<output id="yarn17" aria-live="polite"></output><p>Это примерный расход на весь шарф без бахромы. Запас можно изменить или поставить 0.</p></div>'
  }
  function guide(p){
   const sections=parts(p);
-  return '<div class="lessons16">'+fold('О проекте',p.about)+fold('Материалы и инструменты',p.materials)+(p.id===scarf?calculator():'')+sections.map(a=>fold(...a)).join('')+'</div>'
+  let placed=false;
+  const content=sections.map(([t,b])=>{
+   if(p.id!==scarf||placed||!b.includes('Сколько купить пряжи?'))return fold(t,b);
+   placed=true;
+   const start=b.indexOf('Сколько купить пряжи?'),end=b.indexOf('\n\n',start);
+   return '<details><summary>'+esc(t)+'</summary><p class="pre15">'+esc(b.slice(0,start).trim())+'</p><p class="pre15"><b>Сколько купить пряжи?</b>'+esc(b.slice(start+'Сколько купить пряжи?'.length,end<0?undefined:end))+'</p>'+area17()+(end<0?'':'<p class="pre15">'+esc(b.slice(end).trim())+'</p>')+'</details>'
+  }).join('');
+  return '<div class="lessons16">'+fold('О проекте',p.about)+fold('Материалы и инструменты',p.materials)+(p.id===scarf?calculator():'')+content+(p.id===scarf&&!placed?'<details><summary>Сколько купить пряжи?</summary>'+area17()+'</details>':'')+'</div>'
  }
  function field16(t='',s=''){
   return '<div class="part16"><label>Название раздела<input class="topic16" maxlength="100" value="'+esc(t)+'"></label><label>Текст раздела<textarea rows="6" class="lesson16">'+esc(s)+'</textarea></label>'+btn('drop16','Удалить раздел')+'</div>'
@@ -1089,9 +1118,23 @@ const ideas15=(()=>{
   let state,admin=false,busy=false,when=dateMax(),mine=false;
  function compute(){
   const out=q('#cast16');if(!out)return;
-  const [w,x,y]=measurements.map((_,i)=>{const value=measurements[i]=v('g'+i);return /^\d+([.,]\d+)?$/.test(value)?Number(value.replace(',','.')):0});
-  const n=Math.round(w*x/10);
-  out.textContent=w>0&&x>0&&y>0&&n>=1?'Петель для набора — '+n+'\nДлина за 365 рядов ≈ '+(3650/y).toLocaleString('ru-RU',{maximumFractionDigits:1})+' см':'Проверьте ширину и плотность. Введите три положительных числа.'
+  const read=(arr,key)=>arr.map((_,i)=>{
+   const value=arr[i]=v(key+i);
+   return /^\d+([.,]\d{1,3})?$/.test(value)?Number(value.replace(',','.')):NaN
+  });
+  const [w,x,y]=read(measurements,'g'),[sw,sh,weight,reserve]=read(sample,'s');
+  const n=Math.round(w*x/10),len=3650/y,area=w*len,surface=sw*sh;
+  const ok=w>0&&x>0&&y>0&&n>=1;
+  const fmt=num=>num.toLocaleString('ru-RU',{maximumFractionDigits:2});
+  out.textContent=ok?'Петель для набора — '+n+'\nДлина за 365 рядов ≈ '+len.toLocaleString('ru-RU',{maximumFractionDigits:1})+' см':'Проверьте ширину и плотность. Введите три положительных числа.';
+  q('#scarf17').textContent=ok?'Размер шарфа — '+fmt(w)+' × '+fmt(len)+' см\nПлощадь шарфа — '+fmt(area)+' см²':'Заполните «Расчёт количества петель» выше.';
+  const result=q('#yarn17');
+  if(!(sw>0&&sh>0)){result.textContent='Укажите ширину и высоту образца больше нуля.';return}
+  result.textContent='Площадь образца — '+fmt(surface)+' см²';
+  if(!ok)return;
+  if(!(weight>0&&reserve>=0)){result.textContent+='\nВведите вес больше нуля и запас от 0 %.';return}
+  const grams=weight*area/surface;
+  result.textContent+='\nБез запаса — '+fmt(grams)+' г\n'+(reserve?'С запасом '+fmt(reserve)+' %':'Округлено вверх')+' — '+fmt(Math.ceil(grams*(1+reserve/100)-1e-9))+' г'
  }
   function draw(html){box.innerHTML=html;msg.textContent='';if(root.isConnected)window.scrollTo(0,0)}
   async function act(fn){if(busy)return;busy=true;root.setAttribute('aria-busy','true');msg.textContent='Подождите…';
@@ -1152,11 +1195,12 @@ const ideas15=(()=>{
   }
   async function save(doc){project(await rpc('save',{id:state.item.id,rev:state.rev,doc}));msg.textContent='Сохранено'}
   box.onchange=e=>{if(e.target.id==='i15date')selectDay(e.target.value)};
-  box.oninput=e=>{if(e.target.id==='i15temp')tone();if(e.target.closest('.calc16'))compute()};
+  box.oninput=e=>{if(e.target.id==='i15temp')tone();if(e.target.closest('.calc16,.area17'))compute()};
   box.onclick=e=>{
    const op=e.target.closest('[data-idea]')?.dataset.idea;if(!op)return;
    act(async()=>{
     const p=state?.item,d=state?.doc,id=p?.id;
+    if(op==='adjust17'){q('.calc16').open=true;q('.calc16').scrollIntoView({block:'start'});return}
     if(op==='studio'){go(source);window.scrollTo(0,scroll);return}
     if(['mine','all','back'].includes(op)){if(op!=='back')mine=op==='mine';return catalogue()}
     if(op==='new'||op==='edit')return editor(op==='edit'?p:{});
