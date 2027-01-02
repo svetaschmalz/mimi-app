@@ -424,7 +424,16 @@ main>header .avatar{flex-shrink:0}
 #scarf17,#yarn17{display:block;white-space:pre-line;font-size:16px;background:#faeee7;padding:14px;border-radius:14px;color:#633d34;font-weight:bold;line-height:1.55}
 #lib15 .calc16{scroll-margin-top:24px}
 </style>
-</head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><style>
+<style>
+#stats12 .more18{margin-bottom:16px}#stats12 .more18>summary{background:#f6ece6;border-radius:12px;padding:14px}#stats12 .a18{border-bottom:1px solid #dbcac0;padding-bottom:20px;margin-bottom:22px}
+#stats12 .a18 h3{margin-top:16px}
+.a18row,.a18tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.a18row{font-size:15px;padding:9px 0;line-height:1.4;border-top:1px solid #f2e7e0}
+.a18row b{font-size:20px;color:#744939}
+#stats12 .a18tabs button{padding:8px 3px;flex:1;min-height:44px;min-width:0;font-size:14px}
+.a18bar{background:#f5ece7;height:6px;margin-bottom:10px}
+.a18bar div{background:#956957;height:100%}
+</style></head><body class="locked03"><section class="card" id="gate03"><h2>Мой маленький бизнес</h2><p id="gateMsg" role="status">Проверяем доступ…</p><button class="btn" id="gateRetry" hidden onclick="memberStart()">Проверить ещё раз</button></section><style>
 .bo-legal{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;padding:clamp(20px,5vw,36px);color:#322a28;background:#fffaf7;border:1px solid #e8d9d3;border-radius:20px}
 .bo-legal::backdrop{background:rgba(47,37,35,.48)}
 .bo-legal h2{margin:0 0 14px;line-height:1.2}.bo-legal p{line-height:1.5}
@@ -451,7 +460,7 @@ main>header .avatar{flex-shrink:0}
 <button class="btn light" type="button" onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <aside><div class="brand">✳ <span>Мой маленький<br>бизнес<small>ПРОСТРАНСТВО МАСТЕРА</small></span></div><nav id="nav"></nav><div class="aside-foot">Сделано с заботой<br>о вашем деле ♡</div></aside><main><header><button type="button" id="business-sync" aria-live="polite" aria-atomic="true">
 <span id="sync-label">Проверить синхронизацию</span>
-<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.17 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
+<small id="sync-time"></small></button><button class="avatar" onclick="go('settings')">МБ</button></header><div id="app"></div><footer>Версия 14.2.18 · Сохранение записей — в разделе «Ещё».<div class="author-credit">создано Bo Gatti автор Светлана Шмальц</div></footer></main><dialog id="mk-panel" aria-label="Мастерская МК"><p role="status"></p><div class="mk-content"><iframe id="mk-frame" title="Мастерская МК" style="width:100%;height:100%;border:none"></iframe></div></dialog><dialog id="modal"><form id="form"></form></dialog><div id="toast" role="status"></div><dialog id="sync-choice" aria-labelledby="sync-choice-title"><h2 id="sync-choice-title">Какую версию сохранить?</h2><p>Записи на этом устройстве и в облаке различаются. Выбранная версия заменит другую целиком.</p><div class="form-actions"><button type="button" class="btn" data-choice="local">Сохранить версию с устройства</button><button type="button" class="btn light" data-choice="cloud">Взять версию из облака</button><button type="button" class="btn light">Решить позже</button></div></dialog><script>
 const telegram = window.Telegram?.WebApp;
 if (telegram) {
   try { telegram.ready?.(); } catch {}
@@ -1111,7 +1120,7 @@ const ideas15=(()=>{
   return '<div class="part16"><label>Название раздела<input class="topic16" maxlength="100" value="'+esc(t)+'"></label><label>Текст раздела<textarea rows="6" class="lesson16">'+esc(s)+'</textarea></label>'+btn('drop16','Удалить раздел')+'</div>'
  }
  function mount(){
-  const start=pending;pending='';
+  const start=pending;pending='';activity18.mark('library');
   $('#app').innerHTML='<div id="lib15" data-no-currency-rewrite><div id="body15"></div><div class="notice15" role="status"></div></div>';
   const root=$('#lib15'),q=s=>root.querySelector(s),box=q('#body15'),msg=q('.notice15'),v=n=>q('#i15'+n).value.trim();
   new MutationObserver(()=>{if(msg.textContent){msg.style.animation='none';void msg.offsetWidth;msg.style.animation=''}}).observe(msg,{childList:true});
@@ -1195,7 +1204,7 @@ const ideas15=(()=>{
   }
   async function save(doc){project(await rpc('save',{id:state.item.id,rev:state.rev,doc}));msg.textContent='Сохранено'}
   box.onchange=e=>{if(e.target.id==='i15date')selectDay(e.target.value)};
-  box.oninput=e=>{if(e.target.id==='i15temp')tone();if(e.target.closest('.calc16,.area17'))compute()};
+  box.oninput=e=>{if(e.target.id==='i15temp')tone();if(e.target.closest('.calc16,.area17')){compute();if(e.target.closest('.calc16')&&q('#cast16').textContent.startsWith('Петель'))activity18.mark('gauge');if(e.target.closest('.area17')&&q('#yarn17').textContent.includes('Без запаса'))activity18.mark('area')}};
   box.onclick=e=>{
    const op=e.target.closest('[data-idea]')?.dataset.idea;if(!op)return;
    act(async()=>{
@@ -1254,7 +1263,7 @@ const ideas15=(()=>{
       const [i,color]=range(d,temp);
       rows[when]={...(rows[when]?.temp===temp?rows[when]:{temp,color,label:d.labels?.[i]||'Цвет '+(i+1)}),done:q('#done15').checked}
      }
-     await save({...d,rows});q('canvas').scrollIntoView({block:'center'});return
+     await save({...d,rows});if(rows[when]?.done&&!d.rows?.[when]?.done)activity18.mark('scarf');q('canvas').scrollIntoView({block:'center'});return
     }
     when=dateMax();project(await rpc('get',{id:op}))
    })
@@ -1407,7 +1416,7 @@ function mountWorkTimer(form, orderId) {
       r.accumulatedSeconds=0;r.startTime=null;
     }
     r.title=select.selectedOptions[0].text;
-    storeBusinessValue(prefix+selected,JSON.stringify(r));storeBusinessValue(lastKey,selected);refresh();
+    storeBusinessValue(prefix+selected,JSON.stringify(r));storeBusinessValue(lastKey,selected);refresh();if(button.hasAttribute('data-start'))activity18.mark('timer');
   });
   name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q('[data-add]').click();}};
   function tick(){
@@ -1457,7 +1466,7 @@ function changeRows(step) {
   const work = currentWork(), old = rowCount();
   if (!work) {openRows('');return;}
   work.rows = Math.max(0, old + step);
-  if (!Number.isSafeInteger(work.rows) || !persist()) work.rows = old;
+  if (!Number.isSafeInteger(work.rows) || !persist()) work.rows = old;else if(old!==work.rows)activity18.mark('counter');
   displayRows();
 }
 function resetRows() {
@@ -2128,7 +2137,7 @@ const yarnLabel = y => y.name + (y.color ? ' ('+y.color+')' : '');
 function commit(next) {const restore14=arguments[1]===true;if(!gateReady||(!restore14&&!check14(db,next)))return false;
   try { storeBusinessValue(storageKey, JSON.stringify(next)); }
   catch { alert('Не удалось сохранить. Возможно, память заполнена. Попробуйте сохранить без фото.'); return false; }
-  db = next; return true;
+  if(!restore14)activity18.committed(db,next);db = next; return true;
 }
 let stockTab='yarn';
 function warehouse() {
@@ -2722,7 +2731,7 @@ function openEstimate(o) {if(!tier14())return ask14();
 }
 
 function calculator(){if(!tier14()&&mode==='digital'){mode='physical';calcDraft={...db.priceDrafts?.physical}}let digital=mode==='digital';$('#app').innerHTML=heading('Цена с уважением к себе','Учтите затраты, своё время и желаемую прибыль.')+`<div class="grid"><section class="card"><div class="mode"><button class="${!digital?'active':''}" onclick="switchMode('physical')">Изделие</button><button class="${digital?'active':''}" onclick="switchMode('digital')">МК / PDF / цифровой</button></div><form id="calcform">${field('name','Название расчёта',calcDraft.name||'','text','placeholder="Например, чепчик с ушками"')}${digital?`<div class="form-grid">${(digital?[['materials','Доп. затраты на создание, ₽',0],['hours','Время создания, часов',0],['rate','Стоимость часа, ₽',500],['sales','Ожидаемые продажи, шт.',20],['pack','Расход на одну продажу, ₽',0],['profit','Желаемая прибыль с продажи, ₽',300],['fee','Комиссия с выручки, %',5]]:[['materials','Материалы, ₽',0],['hours','Время работы, часов',0],['rate','Стоимость часа, ₽',500],['pack','Упаковка, ₽',0],['profit','Желаемая прибыль, ₽',500],['fee','Комиссия с выручки, %',5]]).map(([n,l,v])=>`<div>${field(n,l,calcDraft[n]??v,'number',`min="${n==='sales'?1:0}" ${n==='fee'?'max="99.99"':''} step="${n==='sales'?1:'0.01'}" required ${digital && n==='pack'?'aria-describedby="sale-cost-help"':''}`)}${digital && n==='pack'?'<small id="sale-cost-help" class="help" style="display:block;margin-top:5px">Сколько вы тратите при каждой продаже МК. Например, 50 ₽ помощнице за отправку файла. Если таких расходов нет, оставьте 0. Процент комиссии укажите отдельно.</small>':''}</div>`).join('')}</div>`:physicalFields()}</form><p class="help">${digital?'Стоимость создания делится на ожидаемое число продаж. Это план: если продаж меньше, затраты могут не окупиться.':'Стоимость вашего времени уже включена в затраты. Прибыль добавляется сверх оплаты труда.'} Комиссия считается от конечной цены. Налоги можно включить в общий процент.</p><p class="help">Последний расчёт сохраняется автоматически на этом устройстве.</p><div class="actions"><button onclick="saveCalc()">Сохранить отдельный шаблон</button><button onclick="templates('calc')">Мои шаблоны</button></div></section><section class="card calc-result" id="result" aria-live="polite"></section></div>`;const form=$('#calcform');
-  form.oninput=()=>{calc();savePriceDraft();};
+  form.oninput=e=>{calc();if(e?.target?.name!=='name'&&document.querySelector('#new-price-order,#calc-order'))activity18.mark('price');savePriceDraft();};
   if(!digital){
     const fittingRows=$('#price-fittings');
     if(!tier14()){
@@ -2754,7 +2763,7 @@ function switchMode(m){if(m==='digital'&&!tier14())return ask14();
   mode=m;calcDraft={...db.priceDrafts?.[m]};savePriceDraft();calculator();
 }
 function calc(){let f=$('#calcform');if(mode==='physical'){physicalResult(f);return;}calcDraft=Object.fromEntries(new FormData(f));if(!f.checkValidity()){$('#result').innerHTML='<h2>Проверьте поля</h2><p>Введите неотрицательные числа. Комиссия должна быть меньше 100%, продажи — целым числом от 1.</p>';return}let d=Object.fromEntries(new FormData(f));calcDraft=d;let labor=+d.hours*+d.rate,creation=+d.materials+labor,base=(mode==='digital'?creation/+d.sales:creation)+ +d.pack,price=(base+ +d.profit)/(1- +d.fee/100);price=Math.ceil(price);let commission=price*+d.fee/100,profit=price-base-commission;$('#result').innerHTML=`<div class="eyebrow">РЕКОМЕНДУЕМАЯ ЦЕНА ${mode==='digital'?'ЗА ОДНУ ПРОДАЖУ':''}</div><div class="value">${money(price)}</div><p class="subtitle">Ваш труд имеет ценность ♡</p>${[['Оплата вашего времени',money(labor)],...(mode==='digital'?[['Затраты на создание',money(creation)]]:[]),['Себестоимость '+(mode==='digital'?'одной продажи':''),money(base)],['Комиссия',money(commission)],['Прибыль сверх оплаты труда',money(profit)]].map(([l,v])=>`<div class="row"><span>${l}</span><b>${v}</b></div>`).join('')}<p class="help">Цена округлена вверх до целой единицы валюты.${mode==='digital'?' Затраты на создание распределены на '+esc(d.sales)+' продаж.':''}</p><button type="button" class="btn" id="calc-order">Создать заказ</button>`;$('#calc-order').onclick=()=>edit('orders',null,{title:d.name,price,cost:Number((base+commission).toFixed(2))});}
-function saveCalc(){if(!tier14()&&(mode==='digital'||calcDraft.source==='stock'||calcDraft.fittingLines?.length))return ask14();if(!$('#calcform').reportValidity())return;const item={id:recordId(),type:'calc',name:calcDraft.name||'Расчёт '+(mode==='digital'?'цифрового продукта':'изделия'),data:{...calcDraft,mode}};if(!commit({...db,templates:[...db.templates,item]}))return;toast('Расчёт сохранён в шаблоны')}
+function saveCalc(){if(!tier14()&&(mode==='digital'||calcDraft.source==='stock'||calcDraft.fittingLines?.length))return ask14();if(!$('#calcform').reportValidity())return;const item={id:recordId(),type:'calc',name:calcDraft.name||'Расчёт '+(mode==='digital'?'цифрового продукта':'изделия'),data:{...calcDraft,mode}};if(!commit({...db,templates:[...db.templates,item]}))return;activity18.mark('price');toast('Расчёт сохранён в шаблоны')}
 let coneDraft={meters:'1500',grams:'100',strands:'3',target:'500',length:'',second:''};
 function coneResults(d){
   const single=100*Number(d.meters)/Number(d.grams);
@@ -3195,7 +3204,7 @@ if(!confirm('Заменить все текущие записи данными 
         if(password===null){release();status.textContent='Чтобы открыть этот PDF, нужен пароль.';}else update(password);
       };
       const doc=await loading.promise;if(session!==epoch)return;
-      pdf=doc;state.page=Math.min(state.page,pdf.numPages);await paint();
+      pdf=doc;state.page=Math.min(state.page,pdf.numPages);await paint();activity18.mark('pdf');
     }catch(e){if(session===epoch)status.textContent=e.message==='library'?'Для загрузки PDF-ридера нужен интернет. Проверьте соединение и откройте файл ещё раз.':'Не удалось открыть PDF. Проверьте файл и подключение к интернету.';}
   };
   reader.onclick=e=>{
@@ -3985,11 +3994,79 @@ async function contactStats14(root){
  }catch{root.textContent='Не удалось загрузить опросы. Проверьте установку Supabase-14.2.14.txt.'}
 }
 
+const activity18=(()=>{
+ const names={yarn:'Добавили пряжу',price:'Рассчитали цену',order:'Создали заказ',timer:'Запустили таймер',counter:'Изменили счётчик рядов',pdf:'Открыли PDF в ридере',expense:'Добавили расход',materials:'Добавили фурнитуру',task:'Создали задачу',library:'Открыли библиотеку или проект',scarf:'Сохранили провязанный ряд шарфа',gauge:'Рассчитали петли шарфа',area:'Рассчитали расход пряжи для шарфа'};
+ const day=()=>new Date(Date.now()+10800000).toISOString().slice(0,10);
+ const call=events=>businessClient().rpc('bo_activity18',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData)),events});
+ let date='',inFlight=false,retry=0,alarm=0;
+ const queue=new Set(),sent=new Set();
+ function mark(k){
+  try{
+   if(!gateReady||!telegram?.initData||!telegramId||access14?.admin)return;
+   if(day()!==date){date=day();queue.clear();sent.clear();retry=0}
+   if(sent.has(k))return;
+   queue.add(k);
+   if(!alarm&&!inFlight)alarm=setTimeout(flush,180)
+  }catch{}
+ }
+ async function flush(){
+  alarm=0;
+  if(inFlight||!queue.size||!gateReady||date!==day())return;
+  inFlight=true;
+  const batch=[...queue],at=date;
+  try{
+   const res=await call(batch);
+   if(res.error||res.data!==true)throw Error();
+   if(at===date){for(const k of batch){sent.add(k);queue.delete(k)}retry=0}
+  }catch{retry++}
+  finally{inFlight=false;if(queue.size&&retry<4)alarm=setTimeout(flush,retry?2000*retry:180)}
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)mark('visit')});
+ window.addEventListener('online',()=>{retry=0;if(queue.size&&!alarm&&!inFlight)void flush()});
+ function committed(before,after){
+  try{
+   for(const [field,key] of Object.entries({orders:'order',yarn:'yarn',expenses:'expense',tasks:'task',materials:'materials'})){
+    if(Array.isArray(after[field])&&after[field].length>(before[field]?.length||0)){
+     mark(key);if(field==='orders'&&!before.orders?.length)mark('first')
+    }
+   }
+  }catch{}
+ }
+ const dateRu=s=>s.split('-').reverse().join('.');
+ function view(r,n){
+  const w=r.periods[n],c=w.counts,s=r.snapshot,j=r.scarf;
+  const line=(name,num)=>'<div class="a18row"><span>'+name+'</span><b>'+Number(num||0)+'</b></div>';
+  const top=Object.keys(names).filter(k=>c[k]>0).sort((a,b)=>c[b]-c[a]);
+  return '<p>Уникальные пользователи за выбранный период. Ваш аккаунт исключён.</p>'+
+  '<div class="a18tabs">'+[1,7,30].map(k=>'<button type="button" data-span18="'+k+'" aria-pressed="'+(n===k)+'">'+(k===1?'Сегодня':k+' дней')+'</button>').join('')+'</div>'+
+  '<p class="when12">'+dateRu(w.since)+(w.since===r.today?'':' — '+dateRu(r.today))+' · МСК<br>Счётчик запущен '+dateRu(r.start)+'</p>'+
+  line('Заходили в обновлённую версию',c.visit)+line('Из них вернулись после дня первого входа',w.repeat)+
+  line(names.yarn,c.yarn)+line(names.price,c.price)+line('Создали первый заказ¹',w.first)+line('С бесплатного на платный²',w.converted)+
+  '<h3>Популярные функции</h3>'+(top.length?top.map(k=>line(names[k],c[k])+'<div class="a18bar"><div style="width:'+100*c[k]/c[top[0]]+'%"></div></div>').join(''):'<p>За этот период пока нет отмеченных действий.</p>')+
+  '<h3>Сейчас в облаке</h3><p>По всем доступным записям, независимо от периода выше.</p>'+
+  line('Заходили хотя бы в два разных дня',s.returned)+line('Вернулись сегодня',s.today_back)+line('Есть пряжа на складе',s.yarn)+line('Есть хотя бы один заказ',s.orders)+
+  '<h3>Температурный шарф · 2027</h3>'+line('Присоединились',j.joined)+line('Отметили хотя бы один ряд',j.knitted)+
+  (j.joined?'<p>Начали по отметкам в дневнике · <b>'+Math.round(j.knitted*100/j.joined)+'%</b></p>':'')+
+  '<details><summary>Как считаются показатели</summary><p>Действия учитываются с установки обновления. Один человек считается один раз в каждой строке. Периоды включают сегодня. Возврат — вход в другой календарный день после первого. В облаке учитываются и прежние записи.</p><p>Расчёт цены учитывается после изменения данных и получения результата или сохранения расчёта. Рейтинг сравнивает число пользователей отслеживаемых функций. Непереданные действия и действия в старой версии могут не попасть в отчёт.</p><p>¹ Первый замеченный заказ с пустым списком, если при запуске счётчика в облаке заказов не было. Удалённые ранее заказы восстановить нельзя.</p><p>² Первая новая подписка Tribute после зафиксированного бесплатного тарифа. Продления, подарки и переходы сразу с пробного доступа не учитываются. Общая доля платных пользователей показана отдельно в основной статистике.</p></details>'
+ }
+ async function report(el){
+  const token=el.ticket=(el.ticket||0)+1;
+  el.textContent='Загружаем активность…';
+  try{
+   const res=await call(null);if(token!==el.ticket)return;
+   if(res.error)throw res.error;
+   const show=n=>{el.period=n;el.innerHTML=view(res.data,n)};
+   show(el.period||7);el.onclick=e=>{const n=Number(e.target.dataset.span18);if([1,7,30].includes(n))show(n)}
+  }catch(e){if(token===el.ticket)el.textContent=e.code==='PGRST202'?'Установите SQL версии 14.2.18.':'Не удалось загрузить активность. Нажмите «Обновить».'}
+ }
+ return {mark,committed,report}
+})();
+
 function mountStats12(root){
  let period=7,data=null;
  const out=root.querySelector('.out12'),btn=root.querySelector('.refresh12');
  async function fetchStats(){
-  void contactStats14(root.querySelector('.contact14'));btn.disabled=true;out.textContent='Загружаем статистику…';
+  void activity18.report(root.querySelector('.a18'));void contactStats14(root.querySelector('.contact14'));btn.disabled=true;out.textContent='Загружаем статистику…';
   try{
    const res=await businessClient().rpc('bo_stats14212',{identity_data:Object.fromEntries(new URLSearchParams(telegram.initData))});
    if(res.error)throw res.error;
@@ -4109,7 +4186,7 @@ async function ownerPage(){
  try{
  const me=await accessCall();if(!me.admin)throw Error('forbidden');if(!root.isConnected)return;
  if(me.profile_ok===undefined){root.textContent='Для новых карточек выполните admin-04.txt в Supabase и откройте панель заново.';return}
- root.innerHTML=`<details class="card" id="stats12"><summary>Статистика приложения</summary><button type="button" class="refresh12">Обновить</button><div class="contact14" data-no-currency-rewrite></div><div class="out12"></div></details><details class="card" id="mail13" data-no-currency-rewrite></details><button class="library15 btn" onclick="ideas15.open()">Библиотека идей · Управление</button><div id="inviteTools"></div><h2>Выдать или изменить доступ</h2><p>Выберите участницу выше или введите её Telegram ID вручную. Перед выдачей сверьте ID.</p>
+ root.innerHTML=`<details class="card" id="stats12"><summary>Статистика приложения</summary><button type="button" class="refresh12">Обновить</button><details class="more18"><summary>Активность мастериц</summary><section class="a18" data-no-currency-rewrite></section></details><div class="contact14" data-no-currency-rewrite></div><div class="out12"></div></details><details class="card" id="mail13" data-no-currency-rewrite></details><button class="library15 btn" onclick="ideas15.open()">Библиотека идей · Управление</button><div id="inviteTools"></div><h2>Выдать или изменить доступ</h2><p>Выберите участницу выше или введите её Telegram ID вручную. Перед выдачей сверьте ID.</p>
  <label>Telegram ID участницы<input inputmode="numeric" maxlength="16" id="gid" autocomplete="off"></label><button class="btn" id="gfind">Проверить ID</button><div id="giftResult" aria-live="polite"></div><h3 style="margin-top:26px">Последние активные подарки</h3><div id="glist"></div>`;
  const field=$('#gid'),out=$('#giftResult'),list=$('#glist'),find=$('#gfind');let busy=false;
  async function refreshList(){
@@ -4395,7 +4472,7 @@ async function memberStart(){
  if(seq!==gateSeq||gateReady)return;
  if(!await hasAcceptedDocuments()||seq!==gateSeq)return;
  gateReady=true;gateBlocked=false;document.body.classList.remove('locked03');
- scheduleCloud(0);render();setTimeout(()=>contactStart14(),1500);
+ scheduleCloud(0);render();activity18.mark('visit');setTimeout(()=>contactStart14(),1500);
  void history142Store(true,list=>list.filter(x=>x.at>=Date.now()-7*86400000).slice(0,7)).catch(()=>{history142Error=true});
  startInvites()
  }catch(e){
